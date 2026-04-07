@@ -408,13 +408,18 @@ quoted: fkontak
 })
 }
 async function sendBtn(title, body, btns, footer) {
-    return sendButtons(conn, m.chat, {
-        title: title || '',
-        text: body,
-        footer: footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} | ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}`,
-        aimode: !m.isGroup,
-        buttons: btns,
-    });
+    try {
+        return await sendButtons(conn, m.chat, {
+            title: title || '',
+            text: body,
+            footer: footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} | ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}`,
+            aimode: !m.isGroup,
+            buttons: btns,
+        });
+    } catch (e) {
+        const fallbackText = (title ? `*${title}*\n\n` : '') + body + (footer ? `\n\n_${footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}`}_` : '');
+        return conn.sendMessage(m.chat, { text: fallbackText }, { quoted: m });
+    }
 }
  //////////React message///////////////
     const reaction = async (jidss, emoji) => {

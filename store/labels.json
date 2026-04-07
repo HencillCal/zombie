@@ -1,0 +1,10 @@
+[
+  {
+    "type": "add",
+    "association": {
+      "type": "label_jid",
+      "chatId": "52527919804567@lid",
+      "labelId": "4"
+    }
+  }
+]

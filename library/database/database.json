@@ -9,7 +9,8 @@
       "antilinkgc": false,
       "welcome": false,
       "goodbye": false,
-      "warn": {}
+      "warn": {},
+      "antilink": false
     },
     "120363426685688941@newsletter": {
       "antilinkgc": false,
@@ -126,6 +127,12 @@
       "warn": {}
     },
     "120363422355374628@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    },
+    "120363303045895814@newsletter": {
       "antilinkgc": false,
       "welcome": false,
       "goodbye": false,
