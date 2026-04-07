@@ -215,10 +215,15 @@ conn.sendPresenceUpdate('recording', m.chat)
 }
 if (db.data.settings[botNumber].autobio) {
 let setting = db.data.settings[botNumber]
-if (new Date() * 1 - setting.status > 1000) {
-let uptime = await runtime(process.uptime())
-await conn.updateProfileStatus(`✳️ 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 || ✅ Runtime : ${uptime}`)
-setting.status = new Date() * 1
+if (new Date() * 1 - (setting.lastBioUpdate || 0) > 30000) {
+  let uptime = await runtime(process.uptime())
+  const now = moment().tz('Africa/Nairobi')
+  const dateStr = now.format('DD/MM/YY')
+  const timeStr = now.format('HH:mm:ss')
+  const botName = global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'
+  const bioText = `⚡ ${botName} | ⏱ ${uptime} | 📅 ${dateStr} | 🕐 ${timeStr}`
+  await conn.updateProfileStatus(bioText)
+  setting.lastBioUpdate = new Date() * 1
 }
 }
     
