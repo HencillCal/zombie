@@ -13,8 +13,8 @@ let eagleplug = async (m, { conn, reply, sendBtn, prefix, command, quoted, mime,
 
     // ── info / sc / script ───────────────────────────────────────────
     if (['info', 'sc', 'script'].includes(command)) {
-        return sendBtn('📋 Bot Info', `╭══〘 *📋 BOT INFO* 〙═⊷\n┃❍ *Name:* ${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}\n┃❍ *Version:* ${global.botversion || '2.0.0'}\n┃❍ *Owner:* ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}\n┃❍ *Language:* Node.js\n┃❍ *Library:* toxic-baileys\n┃❍ *Repo:* https://github.com/Tennor-modz\n╰══════════════════⊷`, [
-            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '💻 Source Code', url: 'https://github.com/Tennor-modz' }) },
+        return sendBtn('📋 Bot Info', `╭══〘 *📋 BOT INFO* 〙═⊷\n┃❍ *Name:* ${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}\n┃❍ *Version:* ${global.botversion || '2.0.0'}\n┃❍ *Owner:* ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}\n┃❍ *Language:* Node.js\n┃❍ *Library:* toxic-baileys\n┃❍ *Repo:* https://github.com/lordeagle-tech/zynexv2\n╰══════════════════⊷`, [
+            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '💻 Source Code', url: 'https://github.com/lordeagle-tech/zynexv2' }) },
             { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
         ]);
     }

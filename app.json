@@ -1,10 +1,10 @@
 
 {
-    "name": "Trashcore",
-    "description": "A whatsApp bot based on Baileysjs linrary (Ts+Js) with Multi Device support",
-    "repository": "https://github.com/anonphoenix007/CH13",
-    "logo": "https://telegra.ph/file/7aa528767ed96ddc17bc2.jpg",
-    "keywords": ["nodejs", "bot", "whatsapp bot", "whatsapp automation", "multi device"],
+    "name": "ZYNEX-MD",
+    "description": "ZYNEX-MD — A multi-functional WhatsApp + Telegram bot by LORD EAGLE. Built on Node.js with toxic-baileys.",
+    "repository": "https://github.com/lordeagle-tech/zynexv2",
+    "logo": "https://files.catbox.moe/xwugjv.jpg",
+    "keywords": ["nodejs", "bot", "whatsapp bot", "whatsapp automation", "multi device", "zynex-md"],
     "buildpacks": [
       {
         "url": "heroku/nodejs"

@@ -1,7 +1,7 @@
 const axios = require('axios');
 const { S } = require('../library/lib/style');
 
-const GITHUB_REPO = 'Tennor-modz/conn-system';
+const GITHUB_REPO = 'lordeagle-tech/zynexv2';
 const GITHUB_API  = `https://api.github.com/repos/${GITHUB_REPO}/commits/main`;
 
 let eagleplug = async (m, { reply, isMainOwner }) => {

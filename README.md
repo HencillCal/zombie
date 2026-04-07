@@ -1,15 +1,19 @@
-This base was created by Trashcore 
+# 🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗
 
-`Installation`
-* [Heroku](  https://heroku.com/deploy?template=https://github.com/Tennor-modz/telexwa)
+A multi-functional WhatsApp + Telegram bot by **LORD EAGLE**.
 
+## Installation
+
+* [Heroku](https://heroku.com/deploy?template=https://github.com/lordeagle-tech/zynexv2)
 * [Bot hosting panel](https://bot-hosting.net/)
 
+## Links
 
-Credition script 
+* GitHub: https://github.com/lordeagle-tech/zynexv2
+* Telegram: https://t.me/Eagle1591
+* Website: https://website.lordeagle.tech
+* Contact Owner: https://wa.me/254717459770
 
+## Credits
 
-`Taira Makino`- Guider
-
-
-`Trashcore`-Scripter
+`LORD EAGLE` — Owner & Developer

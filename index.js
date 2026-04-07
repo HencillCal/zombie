@@ -961,7 +961,7 @@ bot.onText(/\/start/, (msg) => {
         ],
         [
           { text: '🌐 Website', url: 'https://website.lordeagle.tech' },
-          { text: '👨‍💻 GitHub', url: 'https://github.com/Tennor-modz' }
+          { text: '👨‍💻 GitHub', url: 'https://github.com/lordeagle-tech/zynexv2' }
         ],
         [
           { text: '📞 Contact Owner', url: 'https://wa.me/254717459770' },

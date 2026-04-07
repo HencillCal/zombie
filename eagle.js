@@ -390,7 +390,7 @@ async function replymenu(teks) {
 conn.sendMessage(m.chat, {
 image:trashpic,  
 caption: teks,
-sourceUrl: 'https://github.com/Tennor-modz',    
+sourceUrl: 'https://github.com/lordeagle-tech/zynexv2',    
 contextInfo: {
 forwardingScore: 9,
 isForwarded: true,
