@@ -6,14 +6,14 @@ if (fs.existsSync('.env')) require('dotenv').config({ path: __dirname+'/.env' })
 global.SESSION_ID = process.env.SESSION_ID || '' 
 // Owner Setting
 global.xprefix = process.env.BOT_PREFIX ||'.'
-global.owner = ["254703726139",]
+global.owner = ["254717459770",]
 global.error = ["6666",]
-global.ownername = process.env.OWNER_NAME ||'Trashcore'
+global.ownername = process.env.OWNER_NAME ||'𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'
 global.antidelete = process.env.ANTI_DELETE || true
 //━━━━━━━━━━━━━━━━━━━━━━━━//
 // Bot Setting
-global.botname = "Trashcore"
-global.botversion = "1.8.0"
+global.botname = "𝘇𝘆𝗻𝗲𝘅-𝗺𝗱"
+global.botversion = "2.0.0"
 global.typebot = "Plugin"
 global.session = "trashsession"
 global.connect = true
