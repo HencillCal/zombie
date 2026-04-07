@@ -98,6 +98,26 @@ function getSessionOwner(phoneNumber) {
     return null;
 }
 
+// Pending delete approvals: key = `requesterUserId~phoneNumber` → { requesterChatId }
+const pendingDelRequests = new Map();
+
+// Perform the actual session deletion and notify the user
+async function performDelete(notifyChatId, phoneNumber, ownerChatId) {
+    const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+    try {
+        if (fs.existsSync(sessionPath)) fs.rmSync(sessionPath, { recursive: true, force: true });
+        const ownerKey = String(ownerChatId);
+        if (connectedUsers[ownerKey]) {
+            connectedUsers[ownerKey] = connectedUsers[ownerKey].filter(u => u.phoneNumber !== phoneNumber);
+            if (connectedUsers[ownerKey].length === 0) delete connectedUsers[ownerKey];
+        }
+        saveConnectedUsers();
+        bot.sendMessage(notifyChatId, `✅ Session for *${phoneNumber}* has been deleted.`, { parse_mode: 'Markdown' });
+    } catch (e) {
+        bot.sendMessage(notifyChatId, `❌ Failed to delete: ${e.message}`);
+    }
+}
+
 let isFirstLog = true;
 
 async function startWhatsAppBot(phoneNumber, telegramChatId = null) {
@@ -867,6 +887,9 @@ bot.onText(/\/start/, (msg) => {
           { text: '⏱️ Runtime', callback_data: 'cmd_runtime' }
         ],
         [
+          { text: '📋 My Sessions', callback_data: 'my_sessions' }
+        ],
+        [
           { text: '🌐 Website', url: 'https://website.lordeagle.tech' },
           { text: '👨‍💻 GitHub', url: 'https://github.com/Tennor-modz' }
         ],
@@ -888,12 +911,108 @@ const CMD_INFO = {
   cmd_runtime: `╭══〘 *⏱️ RUNTIME* 〙═⊷\n┃❍ *Usage:* /runtime\n┃❍ *Shows:* How long the bot has been running\n╰══════════════════`,
 };
 
-bot.on('callback_query', (query) => {
+bot.on('callback_query', async (query) => {
   const chatId = query.message.chat.id;
+  const userId = String(query.from.id);
   const data = query.data;
+  bot.answerCallbackQuery(query.id);
+
+  // ── Command info buttons ──────────────────────────────────────────
   if (CMD_INFO[data]) {
-    bot.answerCallbackQuery(query.id);
-    bot.sendMessage(chatId, CMD_INFO[data], { parse_mode: 'Markdown' });
+    return bot.sendMessage(chatId, CMD_INFO[data], { parse_mode: 'Markdown' });
+  }
+
+  // ── My Sessions list ─────────────────────────────────────────────
+  if (data === 'my_sessions') {
+    const sessions = connectedUsers[chatId] || [];
+    if (!sessions.length) {
+      return bot.sendMessage(chatId,
+        `╭══〘 *📋 MY SESSIONS* 〙═⊷\n┃❍ No WhatsApp sessions connected yet.\n┃❍ Use /connect to add one.\n╰══════════════════`,
+        { parse_mode: 'Markdown' }
+      );
+    }
+    const keyboard = sessions.map(s => ([
+      { text: `📱 ${s.phoneNumber}`, callback_data: `noop` },
+      { text: `🗑️ Delete`, callback_data: `del_req~${s.phoneNumber}` }
+    ]));
+    return bot.sendMessage(chatId,
+      `╭══〘 *📋 MY SESSIONS* 〙═⊷\n┃❍ *Total:* ${sessions.length} session(s)\n┃❍ Tap 🗑️ Delete to remove a session\n╰══════════════════`,
+      { parse_mode: 'Markdown', reply_markup: { inline_keyboard: keyboard } }
+    );
+  }
+
+  // ── Delete request ────────────────────────────────────────────────
+  if (data.startsWith('del_req~')) {
+    const phoneNumber = data.slice(8);
+    const owner = getSessionOwner(phoneNumber);
+
+    // Block if number belongs to someone else
+    if (owner && owner !== userId && owner !== String(chatId)) {
+      return bot.sendMessage(chatId, `⛔ You don't own session *${phoneNumber}*.`, { parse_mode: 'Markdown' });
+    }
+
+    const ownerChatId = owner || String(chatId);
+
+    // Main owner → delete instantly, no approval needed
+    if (userId === String(OWNER_ID)) {
+      return performDelete(chatId, phoneNumber, ownerChatId);
+    }
+
+    // Regular user → request approval from main owner
+    const key = `${userId}~${phoneNumber}`;
+    pendingDelRequests.set(key, { requesterChatId: chatId, ownerChatId });
+
+    bot.sendMessage(chatId,
+      `⏳ Your request to delete *${phoneNumber}* has been sent to the admin for approval.`,
+      { parse_mode: 'Markdown' }
+    );
+    return bot.sendMessage(OWNER_ID,
+      `╭══〘 *🗑️ DELETE REQUEST* 〙═⊷\n┃❍ *From:* \`${chatId}\`\n┃❍ *Number:* \`${phoneNumber}\`\n┃❍ *Action:* Wants to delete session\n╰══════════════════`,
+      {
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [[
+            { text: '✅ Approve', callback_data: `del_approve~${userId}~${phoneNumber}` },
+            { text: '❌ Reject',  callback_data: `del_reject~${userId}~${phoneNumber}` }
+          ]]
+        }
+      }
+    );
+  }
+
+  // ── Admin approves deletion ───────────────────────────────────────
+  if (data.startsWith('del_approve~')) {
+    if (userId !== String(OWNER_ID)) return;
+    const [, requesterUserId, phoneNumber] = data.split('~');
+    const key = `${requesterUserId}~${phoneNumber}`;
+    const pending = pendingDelRequests.get(key);
+    if (!pending) {
+      return bot.sendMessage(chatId, '⚠️ Request expired or already handled.');
+    }
+    pendingDelRequests.delete(key);
+    await performDelete(pending.requesterChatId, phoneNumber, pending.ownerChatId);
+    return bot.editMessageReplyMarkup({ inline_keyboard: [] }, {
+      chat_id: chatId, message_id: query.message.message_id
+    }).catch(() => {});
+  }
+
+  // ── Admin rejects deletion ────────────────────────────────────────
+  if (data.startsWith('del_reject~')) {
+    if (userId !== String(OWNER_ID)) return;
+    const [, requesterUserId, phoneNumber] = data.split('~');
+    const key = `${requesterUserId}~${phoneNumber}`;
+    const pending = pendingDelRequests.get(key);
+    if (!pending) {
+      return bot.sendMessage(chatId, '⚠️ Request expired or already handled.');
+    }
+    pendingDelRequests.delete(key);
+    bot.sendMessage(pending.requesterChatId,
+      `❌ Your request to delete *${phoneNumber}* was rejected by the admin.`,
+      { parse_mode: 'Markdown' }
+    );
+    return bot.editMessageReplyMarkup({ inline_keyboard: [] }, {
+      chat_id: chatId, message_id: query.message.message_id
+    }).catch(() => {});
   }
 });
 
