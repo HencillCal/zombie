@@ -15,5 +15,5 @@ let eagleplug = async (m, { reply, sendBtn, prefix }) => {
 
 eagleplug.help = ['ping'];
 eagleplug.tags = ['status'];
-eagleplug.command = ['ping2'];
+eagleplug.command = ['ping', 'ping2'];
 module.exports = eagleplug;

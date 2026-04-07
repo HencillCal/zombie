@@ -15,7 +15,7 @@ A multi-functional WhatsApp + Telegram bot built with Node.js, branded for **�
 - `index.js` — Entry point, starts both WhatsApp and Telegram bots
 - `eagle.js` — Main WhatsApp message handler (renamed from trashhandler.js)
 - `zynex.js` — Global config/env loader (renamed from trashenv.js)
-- `eagle/` — Plugin directory (48 plugins)
+- `eagle/` — Plugin directory (73 plugins — all commands are plugins, no switch/case in eagle.js)
 - `sessions/` — Baileys session files (renamed from trash_baileys/)
 - `library/` — Shared utilities, database, menus
 - `library/lib/userdb.js` — Per-user JSON storage helper
