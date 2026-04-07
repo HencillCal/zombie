@@ -22,5 +22,101 @@
         }
       }
     }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363220777626795@g.us",
+        "fromMe": false,
+        "id": "A56B185D93AAE592AB240F4F7A8F85A4",
+        "participant": "260771517965@s.whatsapp.net"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363220777626795@g.us",
+          "fromMe": false,
+          "id": "3A36CD538DDB1E7EEE6D",
+          "participant": "260964976308@s.whatsapp.net"
+        },
+        "text": "🤖",
+        "senderTimestampMs": {
+          "low": 1766931558,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363220777626795@g.us",
+        "fromMe": false,
+        "id": "A56D72753849C50DD9B74DBFD118F156",
+        "participant": "260771517965@s.whatsapp.net"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363220777626795@g.us",
+          "fromMe": false,
+          "id": "3A0EB649DCBC28C3B152",
+          "participant": "260964976308@s.whatsapp.net"
+        },
+        "text": "🤖",
+        "senderTimestampMs": {
+          "low": 1766932067,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363378895141601@g.us",
+        "fromMe": false,
+        "id": "3A3F41C4EB43FACB00EF",
+        "participant": "21527080763604@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363378895141601@g.us",
+          "fromMe": false,
+          "id": "AC62BE5956D5552E62335957BE03E74B",
+          "participant": "2347080316767@s.whatsapp.net"
+        },
+        "text": "😂",
+        "senderTimestampMs": {
+          "low": 1767058511,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363220777626795@g.us",
+        "fromMe": false,
+        "id": "A548C49D53614EE8BDFFA574A7C1BF29",
+        "participant": "260771517965@s.whatsapp.net"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363220777626795@g.us",
+          "fromMe": false,
+          "id": "3A9CD5F30CA620692679",
+          "participant": "260964976308@s.whatsapp.net"
+        },
+        "text": "🤖",
+        "senderTimestampMs": {
+          "low": 1767091391,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
   ]
 ]

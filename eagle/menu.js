@@ -5,47 +5,55 @@ const path = require('path');
 const sections_data = {
     'menu_main': {
         short: 'main', emoji: '🐦‍🔥', title: '𝐌𝐀𝐈𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['menu', 'ping', 'ping2', 'uptime', 'alive', 'botinfo', 'listplugin', 'repo', 'retrieve', 'vv', 'update', 'request', 's']
+        commands: ['menu', 'ping', 'ping2', 'uptime', 'up', 'alive', 'botinfo', 'botstatus', 'bot', 'listplugin', 'listplugins', 'repo', 'retrieve', 'vv', 'update', 'redeploy', 'request', 's', 'runtime', 'speed', 'test', 'info', 'sc', 'script', 'savestatus']
     },
     'menu_owner': {
         short: 'owner', emoji: '👑', title: '𝐎𝐖𝐍𝐄𝐑/𝐂𝐓𝐑𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['public', 'private', 'addaccess', 'delaccess', 'autoreact', 'block', 'unblock', 'autotyping', 'autorecord', 'autobio', 'setprefix', 'autostatusview', 'onlygc', 'onlypc', 'unavailable', '>', '$']
+        commands: ['public', 'private', 'addaccess', 'delaccess', 'autoreact', 'block', 'unblock', 'autotyping', 'autotype', 'autorecord', 'autorecording', 'autobio', 'autoread', 'anticall', 'setprefix', 'changeprefix', 'myprefix', 'prefixlist', 'autostatusview', 'onlygc', 'onlypc', 'onlygroup', 'unavailable', 'self', 'setdp', 'dp', 'setpp', 'setpfp', 'setprofile', 'getdp', 'pfp', 'listgc', 'listpc', 'rename', 'ban', 'unban', 'buglog', 'clearbuglog', 'settag', 'setcallprivacy', 'owner', 'xowner', 'devoloper', 'contact', 'suggest', 'report', 'bugreport', '>', '$']
     },
     'menu_group': {
         short: 'group', emoji: '👥', title: '𝐆𝐑𝐎𝐔𝐏 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['add', 'remove', 'kick', 'promote', 'revoke', 'approve', 'reject', 'antilinkgc', 'antilink', 'tagall', 'hidetag', 'close', 'open', 'kickall', 'linkgc', 'setppgc', 'setdesc', 'tagme', 'warn', 'unwarn', 'welcome', 'goodbye', 'pin', 'disp-1', 'disp-7', 'disp-90', 'disp-off']
+        commands: ['add', 'remove', 'kick', 'promote', 'demote', 'dismiss', 'revoke', 'approve', 'reject', 'antilinkgc', 'antilink', 'tagall', 'tag', 'mentionall', 'totag', 'pingtag', 'tagadmins', 'tagadmin', 'mentionadmins', 'hidetag', 'htag', 'close', 'open', 'lockgroup', 'unlockgroup', 'kickall', 'linkgc', 'link', 'getlink', 'invitelink', 'resetlink', 'invite', 'setppgc', 'setppgroup', 'setgcprofile', 'gcicon', 'seticon', 'removeicon', 'setdesc', 'groupdesc', 'gcbio', 'desc', 'setname', 'setgcname', 'setsubject', 'tagme', 'warn', 'warning', 'unwarn', 'unwarning', 'welcome', 'goodbye', 'pin', 'silent', 'h', 'chatbot', 'creategroup', 'newgroup', 'gcreate', 'gtext', 'grouptext', 'gimage', 'groupimage', 'gvideo', 'groupvideo', 'gaudio', 'groupaudio', 'gcast', 'groupcast', 'remind', 'reminder', 'remin', 'take', 'disp-1', 'disp-7', 'disp-90', 'disp-off']
     },
     'menu_media': {
         short: 'media', emoji: '🏓', title: '𝐌𝐄𝐃𝐈𝐀 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['play', 'playdoc', 'song', 'ytmp3', 'ytmp4', 'ytvid', 'yts', 'tt', 'tiktok', 'igdl', 'twitterdl', 'pinterestdl', 'spotify', 'sticker', 's', 'vv', 'video']
+        commands: ['play', 'playdoc', 'dlsong', 'song', 'mp3', 'ytsong', 'ytmp3', 'mp4', 'ytmp4', 'ytvid', 'yts', 'ytsearch', 'tt', 'tiktok', 'tiktokdl', 'ttaudio', 'tiktokmp3', 'tiktoksearch', 'tiktoktrend', 'tttrend', 'tiktoktrending', 'ttrend', 'igdl', 'fb', 'facebook', 'fbdl', 'ig', 'instagram', 'fbig', 'twitterdl', 'twitter', 'xdl', 'pinterestdl', 'pinterest', 'spotify', 'spotifydl', 'spotifysearch', 'lyrics', 'shazam', 'detectsong', 'identify', 'mediafire', 'mfdl', 'mf', 'wallpaper', 'wp', 'tgsticker', 'tgs', 'sticker', 's', 'vv', 'video']
     },
     'menu_ai': {
         short: 'ai', emoji: '🤖', title: '𝐀𝐈 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['ai', 'gpt', 'zynex', 'chatgpt', 'gemini', 'gemma', 'copilot', 'flux', 'aiimage', 'imagine', 'wormgpt', 'darkgpt', 'clearai']
+        commands: ['ai', 'gpt', 'zynex', 'chatgpt', 'gemini', 'gemma', 'copilot', 'flux', 'aiimage', 'imagine', 'genimage', 'wormgpt', 'darkgpt', 'uncensored', 'veniceai', 'worm', 'meta', 'indo-ai', 'islamai', 'quranai', 'muslimgpt', 'clearai', 'yt-monetize', 'ytmonetize', 'ytcheck', 'ai-detect', 'aidetect', 'detectai', 'nsfwcheck', 'nsfw-check', 'checker']
     },
     'menu_tool': {
         short: 'tool', emoji: '⚡', title: '𝐆𝐄𝐓/𝐓𝐎𝐎𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['translate', 'tr', 'setlang', 'google', 'gsearch', 'gethtml', 'getpp', 'getplugin', 'save', 'gitclone', 'weather', 'shorturl', 'enc', 'idch', 'dev', 'removebg']
+        commands: ['translate', 'tr', 'trt', 'setlang', 'swntoen', 'swtoen', 'stoeng', 'entosw', 'engtos', 'kiswahili', 'english', 'google', 'gsearch', 'gethtml', 'getpp', 'getplugin', 'getp', 'gp', 'getplugins', 'save', 'gitclone', 'weather', 'shorturl', 'short', 'enc', 'encrypt', 'idch', 'cekidch', 'dev', 'removebg', 'rmbg', 'canvas', 'qrcode', 'readqr', 'qr', 'carbon', 'countrycode', 'country', 'callingcode', 'dialcode', 'countryinfo', 'tourl', 'mediaurl', 'upload', 'calc', 'calculate', 'math', 'iplookup', 'geoip', 'mylocation', 'myip', 'serverip', 'dns', 'dnslookup', 'nslookup', 'portscan', 'portcheck', 'netping', 'netmenu', 'networkmenu', 'httpping', 'tts', 'speak', 'texttospeech', 'python', 'py', 'js', 'javascript', 'c++', 'cpp', 'compile-c']
     },
     'menu_ephoto': {
-        short: 'photo', emoji: '🩸', title: '𝐄𝐏𝐇𝐎𝐓𝐎 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['glithtext', 'lighteffects', 'writetext', 'advancedglow', 'typographytext', 'pixelglitch', 'neonglitch', 'flagtext', 'flag3dtext', 'deletingtext', 'blackpinkstyle', 'glowingtex', 'underwater', 'logomaker', 'cartoonstyle', 'papercutstyle', 'watercolortext', 'effectclouds', 'blackpinklogo', 'gradienttext', 'luxurygold', 'sandsummer', 'multicoloredneon', 'galaxywallpaper', '1917style', 'galaxystyle', 'royaltext', 'freecreate']
+        short: 'photo', emoji: '🩸', title: '𝐏𝐇𝐎𝐓𝐎/𝐈𝐌𝐀𝐆𝐄 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['glithtext', 'lighteffects', 'writetext', 'advancedglow', 'typographytext', 'pixelglitch', 'neonglitch', 'flagtext', 'flag3dtext', 'deletingtext', 'blackpinkstyle', 'glowingtex', 'underwater', 'logomaker', 'cartoonstyle', 'papercutstyle', 'watercolortext', 'effectclouds', 'blackpinklogo', 'gradienttext', 'luxurygold', 'sandsummer', 'multicoloredneon', 'galaxywallpaper', '1917style', 'galaxystyle', 'royaltext', 'freecreate', 'remini', 'upscale', 'enhance', 'hd', 'cartoon', 'toanime', 'tosketch', 'tooil', 'towatercolor', 'toneon', 'topixar', 'toghibli', 'tovintage', 'tocyberpunk', 'tocomic', 'tofantasy', 'topixel', 'imageedit', 'editimg', 'imgedit']
     },
     'menu_fun': {
         short: 'fun', emoji: '🤠', title: '𝐅𝐔𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['truth', 'dare', 'joke', 'meme', 'quote', 'fact', '8ball', 'cry', 'kill', 'happy', 'hug', 'lick', 'pat', 'bite', 'kiss', 'bully', 'bonk', 'poke', 'slap', 'wink', 'dance', 'cuddle', 'cringe', 'blush', 'smile', 'shinobu', 'handhold', 'highfive', 'wave', 'nom', 'feed', 'meow', 'woof', 'lizard', 'spank', 'tickle', 'fox_girl', 'avatar', 'goose', 'gecg']
+        commands: ['truth', 'dare', 'joke', 'jokes', 'meme', 'memes', 'quote', 'quotes', 'fact', 'randomfact', '8ball', 'wyr', 'wouldyourather', 'compliment', 'advice', 'catfact', 'pickupline', 'ship', 'match', 'cry', 'kill', 'happy', 'hug', 'lick', 'pat', 'bite', 'kiss', 'bully', 'bonk', 'poke', 'slap', 'wink', 'dance', 'cuddle', 'cringe', 'blush', 'smile', 'shinobu', 'handhold', 'highfive', 'wave', 'nom', 'feed', 'meow', 'woof', 'lizard', 'spank', 'tickle', 'fox_girl', 'avatar', 'goose', 'gecg', 'fancy', 'fancytext', 'fancymenu', 'loveletters', 'loveletter', 'lovemsg', 'lovemenu', 'thanks', 'thanksgiving', 'thanxgiving', 'thankyou', 'thanksmenu']
     },
     'menu_football': {
         short: 'foot', emoji: '⚽', title: '𝐅𝐎𝐎𝐓𝐁𝐀𝐋𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['epl', 'laliga', 'serie-a', 'ligue-1', 'bundesliga']
+        commands: ['epl', 'epl-table', 'laliga', 'pd-table', 'serie-a', 'sa-table', 'ligue-1', 'lg-1', 'bundesliga', 'bl-table', 'fixtures', 'matches']
     },
     'menu_converter': {
         short: 'conv', emoji: '🔄', title: '𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐄𝐑 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['sticker', 's', 'toimg', 'tovideo', 'toaudio', 'todoc', 'tovoice', 'tomp3']
+        commands: ['sticker', 's', 'toimg', 'tovideo', 'tovid', 'toaudio', 'toaud', 'todoc', 'todocument', 'tovoice', 'tovn', 'toptt', 'tomp3', 'tozip', 'urlconvert', 'stickertoimg', 'stoi', 'steal']
     },
     'menu_game': {
         short: 'game', emoji: '🎮', title: '𝐆𝐀𝐌𝐄 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['roll', 'dice', '8ball', 'trivia', 'quiz']
+        commands: ['roll', 'dice', '8ball', 'trivia', 'quiz', 'ttt', 'tttai', 'tttj', 'tttb', 'ttte', 'wcg', 'wcgai', 'wcgb', 'wcgj', 'wcge', 'wcgs']
+    },
+    'menu_crypto': {
+        short: 'crypto', emoji: '💰', title: '𝐂𝐑𝐘𝐏𝐓𝐎 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['crypto', 'crypto-price', 'cryptoprice', 'price', 'top-crypto', 'topcrypto', 'crypto-convert', 'cryptoconvert', 'cconvert', 'crypto-news', 'cryptonews', 'crypto-index', 'cryptoindex']
+    },
+    'menu_religion': {
+        short: 'religion', emoji: '📖', title: '𝐑𝐄𝐋𝐈𝐆𝐈𝐎𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['bible', 'verse', 'findverse', 'bsearch', 'searchbible', 'biblesearch', 'bverse', 'hymnal', 'sdahymn', 'hymnbook', 'hymn', 'adventisthymn', 'quran', 'muslim', 'surah', 'alquran', 'quranread', 'ayah', 'mp3quran', 'audiosurah']
     }
 };
 

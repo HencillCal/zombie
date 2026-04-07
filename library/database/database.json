@@ -36,6 +36,65 @@
       "welcome": false,
       "goodbye": false,
       "warn": {}
+    },
+    "120363220777626795@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "120363428751564856@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "254717459770@s.whatsapp.net": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    },
+    "120363426033895524@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "120363378895141601@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    },
+    "2348067256827@s.whatsapp.net": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "120363144038483540@newsletter": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    },
+    "120363419702580747@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "120363418205136067@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
     }
   },
   "settings": {
@@ -54,6 +113,23 @@
       "autoread": false,
       "menuType": "externalImage",
       "autoRecord": false
+    },
+    "2348067256827": {
+      "anticall": false,
+      "status": 0,
+      "stock": 10,
+      "autobio": false,
+      "autoTyping": true,
+      "auto_ai_grup": false,
+      "goodbye": false,
+      "onlygrub": false,
+      "onlypc": false,
+      "online": false,
+      "welcome": true,
+      "autoread": false,
+      "menuType": "externalImage",
+      "autoRecord": false,
+      "public": false
     }
   }
 }
