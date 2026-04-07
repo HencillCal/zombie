@@ -120,8 +120,22 @@ async function performDelete(notifyChatId, phoneNumber, ownerChatId) {
 
 let isFirstLog = true;
 
+function makeBioText() {
+    const up = process.uptime();
+    const d   = Math.floor(up / 86400);
+    const h   = Math.floor((up % 86400) / 3600);
+    const min = Math.floor((up % 3600) / 60);
+    const sec = Math.floor(up % 60);
+    const pad = n => String(n).padStart(2, '0');
+    const uptime = `${d}d ${pad(h)}h ${pad(min)}m ${pad(sec)}s`;
+    const now = moment().tz('Africa/Nairobi');
+    const botName = global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗';
+    return `⚡ ${botName} | ⏱ ${uptime} | 📅 ${now.format('DD/MM/YY')} | 🕐 ${now.format('HH:mm:ss')}`;
+}
+
 async function startWhatsAppBot(phoneNumber, telegramChatId = null) {
     const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+    let bioInterval = null; // Holds the autobio timer for this connection
 
     // Check if the session directory exists
     if (!fs.existsSync(sessionPath)) {
@@ -189,6 +203,17 @@ conn.public = true
             }
             console.log(`Credentials saved successfully for ${phoneNumber}!`);
 
+            // Start permanent autobio timer — updates bio every 30 seconds
+            if (bioInterval) clearInterval(bioInterval);
+            bioInterval = setInterval(async () => {
+                try {
+                    const setting = global.db?.data?.settings?.[phoneNumber];
+                    if (setting?.autobio) {
+                        await conn.updateProfileStatus(makeBioText());
+                    }
+                } catch (_) {}
+            }, 30 * 1000);
+
             // Send success messages to the user on Telegram
             if (telegramChatId) {
                 if (!connectedUsers[telegramChatId]) {
@@ -223,6 +248,8 @@ conn.public = true
             
         } else if (connection === 'close') {
             activeWASessions.delete(phoneNumber);
+            // Stop autobio timer when disconnected
+            if (bioInterval) { clearInterval(bioInterval); bioInterval = null; }
             if (lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) {
                 console.log(`Session closed for ${phoneNumber}. Attempting to restart...`);
                 startWhatsAppBot(phoneNumber, telegramChatId);

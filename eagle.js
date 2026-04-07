@@ -213,19 +213,7 @@ if (m.message) {
 conn.sendPresenceUpdate('recording', m.chat)
 }
 }
-if (db.data.settings[botNumber].autobio) {
-let setting = db.data.settings[botNumber]
-if (new Date() * 1 - (setting.lastBioUpdate || 0) > 30000) {
-  let uptime = await runtime(process.uptime())
-  const now = moment().tz('Africa/Nairobi')
-  const dateStr = now.format('DD/MM/YY')
-  const timeStr = now.format('HH:mm:ss')
-  const botName = global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'
-  const bioText = `⚡ ${botName} | ⏱ ${uptime} | 📅 ${dateStr} | 🕐 ${timeStr}`
-  await conn.updateProfileStatus(bioText)
-  setting.lastBioUpdate = new Date() * 1
-}
-}
+// autobio is handled by a permanent setInterval in index.js (every 30s per connection)
     
     if (!m.isGroup && !isOwner&& db.data.settings[botNumber].onlygrub ) {
                 if (command){
