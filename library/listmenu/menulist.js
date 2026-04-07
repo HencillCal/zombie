@@ -1,10 +1,10 @@
 const chalk = require('chalk')
 const fs = require('fs')
-const Menu = `╭─⊷𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄─
-│▢ Owner:${global.ownername}
+const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
+│▢ Owner: ${global.ownername}
 │▢ Version: 2.0.0
 │▢ Type: ${global.typebot}
-│▢ Web: www.trashcorex.zone.id
+│▢ Description: made by lord eagle
 ╰────────────
 ╭─⊷🐦‍🔥MAIN-CMD─
 │ • menu                    
@@ -172,13 +172,13 @@ const Menu = `╭─⊷𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄─
 │ • ligue-1
 │ • bundesliga
 ╰────────────
-> By Trashcore devs`
+> By 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘`
 
 module.exports = Menu
 let file = require.resolve(__filename)
 fs.watchFile(file, () => {
-	fs.unwatchFile(file)
-	console.log(chalk.redBright(`Update ${__filename}`))
-	delete require.cache[file]
-	require(file)
+        fs.unwatchFile(file)
+        console.log(chalk.redBright(`Update ${__filename}`))
+        delete require.cache[file]
+        require(file)
 })
