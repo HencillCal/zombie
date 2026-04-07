@@ -1,5 +1,5 @@
 
-const { makeWASocket, getContentType, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, makeCacheableSignalKeyStore, DisconnectReason,jidDecode ,makeInMemoryStore, generateWAMessageFromContent,downloadContentFromMessage } = require("@trashcore/baileys");
+const { makeWASocket, getContentType, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, makeCacheableSignalKeyStore, DisconnectReason,jidDecode ,makeInMemoryStore, generateWAMessageFromContent,downloadContentFromMessage } = require("toxic-baileys");
 const { Low, JSONFile } = require('./library/lib/lowdb')
 const pino = require('pino')
 const chalk = require('chalk')
@@ -170,7 +170,7 @@ conn.public = true
   ◈ Dev     : t.me/trashcoredev
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 `)
-		console.log(`
+                console.log(`
 ┏━━『 🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-≈🚭』━━┓
 
 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
@@ -197,11 +197,11 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         quoted,
         ...options
     });
-	
+        
     conn.ev.on('creds.update', saveCreds);
 
     
-	conn.decodeJid = (jid) => {
+        conn.decodeJid = (jid) => {
         if (!jid) return jid;
         if (/:\d+@/gi.test(jid)) {
             let decode = jidDecode(jid) || {};
@@ -209,21 +209,21 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         } else return jid;
     };
 
-	conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
+        conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         text: text,
         ...options
     }, {
         quoted,
         ...options
     });
-	
+        
     
         //autostatus view
         conn.ev.on('messages.upsert', async chatUpdate => {
-        	if (global.statusview){
+                if (global.statusview){
           let  mek = chatUpdate.messages[0]
             if (mek.key && mek.key.remoteJid === 'status@broadcast') {
-            	await conn.readMessages([mek.key]) }
+                await conn.readMessages([mek.key]) }
             }
     })
       conn.ev.on('contacts.update', update => {
@@ -688,10 +688,10 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             data
         };
     }
-	
-	conn.ev.on('creds.update', saveCreds)
-	
-	conn.ev.on('messages.upsert', async (chatUpdate) => {
+        
+        conn.ev.on('creds.update', saveCreds)
+        
+        conn.ev.on('messages.upsert', async (chatUpdate) => {
         try {
             let mek = chatUpdate.messages[0];
             if (!mek.message) return;

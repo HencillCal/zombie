@@ -1,6 +1,6 @@
 require("./trashenv")
 const { downloadContentFromMessage, proto, generateWAMessage, getContentType, prepareWAMessageMedia, generateWAMessageFromContent, GroupSettingChange, jidDecode, WAGroupMetadata, emitGroupParticipantsUpdate, emitGroupUpdate, generateMessageID, jidNormalizedUser, generateForwardMessageContent, WAGroupInviteMessageGroupMetadata, GroupMetadata, Headers, delay, WA_DEFAULT_EPHEMERAL, WADefault, getAggregateVotesInPollMessage, generateWAMessageContent, areJidsSameUser, useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, makeWaconnet, makeInMemoryStore, MediaType, WAMessageStatus, downloadAndSaveMediaMessage, AuthenticationState, initInMemoryKeyStore, MiscMessageGenerationOptions, useSingleFileAuthState, BufferJSON, WAMessageProto, MessageOptions, WAFlag, WANode, WAMetric, ChatModification, MessageTypeProto, WALocationMessage, ReconnectMode, WAContextInfo, ProxyAgent, waChatKey, MimetypeMap, MediaPathMap, WAContactMessage, WAContactsArrayMessage, WATextMessage, WAMessageContent, WAMessage, BaileysError, WA_MESSAGE_STATUS_TYPE, MediaConnInfo, URL_REGEX, WAUrlInfo, WAMediaUpload, mentionedJid, processTime, Browser, MessageType,
-Presence, WA_MESSAGE_STUB_TYPES, Mimetype, relayWAMessage, Browsers, DisconnectReason, WAconnet, getStream, WAProto, isBaileys, AnyMessageContent, templateMessage, InteractiveMessage, Header } = require("@trashcore/baileys")
+Presence, WA_MESSAGE_STUB_TYPES, Mimetype, relayWAMessage, Browsers, DisconnectReason, WAconnet, getStream, WAProto, isBaileys, AnyMessageContent, templateMessage, InteractiveMessage, Header } = require("toxic-baileys")
 ///package depedencies///////////////
 const os = require('os')
 const fs = require('fs')
@@ -111,15 +111,15 @@ if (isAdmins) return m.reply(bvl)
 if (m.key.fromMe) return m.reply(bvl)
 if (isOwner) return m.reply(bvl)
                await trashcore.sendMessage(m.chat,
-			    {
-			        delete: {
-			            remoteJid: m.chat,
-			            fromMe: false,
-			            id: m.key.id,
-			            participant: m.key.participant
-			        }
-			    })
-			trashcore.sendMessage(from, {text:`\`\`\`「 GC Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
+                            {
+                                delete: {
+                                    remoteJid: m.chat,
+                                    fromMe: false,
+                                    id: m.key.id,
+                                    participant: m.key.participant
+                                }
+                            })
+                        trashcore.sendMessage(from, {text:`\`\`\`「 GC Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
             }
         }
         if (db.data.chats[m.chat].antilink) {
@@ -129,15 +129,15 @@ if (isAdmins) return m.reply(bvl)
 if (m.key.fromMe) return m.reply(bvl)
 if (isOwner) return m.reply(bvl)
                await trashcore.sendMessage(m.chat,
-			    {
-			        delete: {
-			            remoteJid: m.chat,
-			            fromMe: false,
-			            id: m.key.id,
-			            participant: m.key.participant
-			        }
-			    })
-			trashcore.sendMessage(from, {text:`\`\`\`「 Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
+                            {
+                                delete: {
+                                    remoteJid: m.chat,
+                                    fromMe: false,
+                                    id: m.key.id,
+                                    participant: m.key.participant
+                                }
+                            })
+                        trashcore.sendMessage(from, {text:`\`\`\`「 Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
             }
         }
         if (db.data.chats[m.chat].warn && db.data.chats[m.chat].warn[m.sender]) {
@@ -159,10 +159,10 @@ if (isOwner) return m.reply(bvl)
 
 const setting = db.data.settings[botNumber]
         if (typeof setting !== 'object') db.data.settings[botNumber] = {}
-	    if (setting) {
-//    	    if (!('anticall' in setting)) setting.anticall = false
-    		if (!isNumber(setting.status)) setting.status = 0
-    		if (!('autobio' in setting)) setting.autobio = false
+            if (setting) {
+//          if (!('anticall' in setting)) setting.anticall = false
+                if (!isNumber(setting.status)) setting.status = 0
+                if (!('autobio' in setting)) setting.autobio = false
             if (!('autoread' in setting)) setting.autoread = false
             if (!('online' in setting)) setting.online = true
             if (!('autoTyping' in setting)) setting.autoTyping = false
@@ -171,21 +171,21 @@ const setting = db.data.settings[botNumber]
 //        if (!('welcome' in setting)) chats.welcome = setting.auto_welcomeMsg
        if (!('onlygrub' in setting)) setting.onlygrub = false
         if (!('onlypc' in setting)) setting.onlygrub = false   
-	  } else db.data.settings[botNumber] = {
-   	  anticall: false,
-    		status: 0,
-    		stock:10,
-    		autobio: false,
-    		autoTyping: true,
-   		auto_ai_grup: false,
-   		goodbye: false,
-    		onlygrub: false,
+          } else db.data.settings[botNumber] = {
+          anticall: false,
+                status: 0,
+                stock:10,
+                autobio: false,
+                autoTyping: true,
+                auto_ai_grup: false,
+                goodbye: false,
+                onlygrub: false,
             onlypc: false,
             online: false,
        welcome: true, 
-    		autoread: false,
-    		menuType: 'externalImage' //> buttonImage
-	    }
+                autoread: false,
+                menuType: 'externalImage' //> buttonImage
+            }
 
 
 
@@ -218,23 +218,23 @@ setting.status = new Date() * 1
 }
     
     if (!m.isGroup && !isOwner&& db.data.settings[botNumber].onlygrub ) {
-        	if (command){
+                if (command){
             return m.reply(`Hello buddy! Because We Want to Reduce Spam, Please Use Bot in the Group Chat !\n\nIf you have issue please chat owner wa.me/${global.owner}`)
             }
         }
         // Private Only
         if (!isOwner&& db.data.settings[botNumber].onlypc && m.isGroup) {
-        	if (command){
-	         return m.reply("Hello buddy! if you want to use this bot, please chat the bot in private chat")
-	     }
-	}
+                if (command){
+                 return m.reply("Hello buddy! if you want to use this bot, please chat the bot in private chat")
+             }
+        }
     
     ///unavailable and online 
     if (!trashcore.public) {
             if (isOwner&& !m.key.fromMe) return
         }
         if (db.data.settings[botNumber].online) {
-        	if (command) {
+                if (command) {
         
 trashcore.sendPresenceUpdate('unavailable', from)
         }
@@ -467,7 +467,7 @@ if (m.isGroup) {
 /////////////test bot no prefix///////////////
 if ((budy.match) && ["bot",].includes(budy) && !isCmd) {
 reply(`bot is always online ✅`)
-}	
+}       
 ///////////example///////////////////////////
 ////////bug func/////////////////////
  async function trashdebug(target) {
@@ -658,7 +658,7 @@ async function handleMessageRevocation(trashcore, revocationMessage) {
           const buffer = await trashcore.downloadMediaMessage(originalMessage.message.imageMessage);
           await trashcore.sendMessage(trashcore.user.id, { 
             image: buffer,
-	    caption: `${notificationText}\n\nImage caption: ${originalMessage.message.imageMessage.caption}`
+            caption: `${notificationText}\n\nImage caption: ${originalMessage.message.imageMessage.caption}`
           });
         } catch (mediaError) {
           console.error('Failed to download image:', mediaError);
@@ -681,7 +681,7 @@ async function handleMessageRevocation(trashcore, revocationMessage) {
           await trashcore.sendMessage(trashcore.user.id, { text: notificationText });
         }
       } else if (originalMessage.message?.stickerMessage) {
-	 notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮 : [Sticker]`;
+         notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮 : [Sticker]`;
       // Sticker message
       const buffer = await trashcore.downloadMediaMessage(originalMessage.message.stickerMessage);      
       await trashcore.sendMessage(trashcore.user.id, { sticker: buffer, 
@@ -723,7 +723,7 @@ contextInfo: {
           renderLargerThumbnail: true
           }}});
       } else if (originalMessage.message?.audioMessage) {
-	      notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮: \n\n [Audio]`;
+              notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮: \n\n [Audio]`;
       // Audio message
       const buffer = await trashcore.downloadMediaMessage(originalMessage.message.audioMessage);
       const isPTT = originalMessage.message.audioMessage.ptt === true;
@@ -737,7 +737,7 @@ contextInfo: {
           mediaType: 1,
           renderLargerThumbnail: true
           }}});
-      }	      
+      }       
     } catch (error) {
       console.error('Error handling deleted message:', error);
       notificationText += `\n\n⚠️ Error recovering deleted content 😓`;
@@ -758,7 +758,7 @@ contextInfo: {
         } else {
           handleIncomingMessage(m);
         }
-	  }                   
+          }                   
                         
                 
                     
@@ -830,10 +830,10 @@ case 'repo': {
 break
 //==================================================//     
         case "update": case "redeploy": {
-		      const axios = require('axios');
+                      const axios = require('axios');
 
-		if(!isOwner) return reply(mess.owner);
-		     if (!appname || !herokuapi) {
+                if(!isOwner) return reply(mess.owner);
+                     if (!appname || !herokuapi) {
             await reply("It looks like the Heroku app name or API key is not set. Please make sure you have set the `APP_NAME` and `HEROKU_API` environment variables.");
             return;
         }
@@ -866,7 +866,7 @@ break
 
         redeployApp();
     }
-	break;
+        break;
         
         case 'video': {
   try {
@@ -976,7 +976,7 @@ break
 }
 //==================================================//        
    case 'weather': {
-		      try {
+                      try {
 
 if (!text) return reply("provide a city/town name");
 
@@ -1014,7 +1014,7 @@ await m.reply(`❄️ Weather in ${cityName}
    break;
 //==================================================//        
   case 'gitclone': {
-		      if (!text) return m.reply(`Where is the link?`)
+                      if (!text) return m.reply(`Where is the link?`)
 if (!text.includes('github.com')) return reply(`Is that a GitHub repo link ?!`)
 let regex1 = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i
     let [, user3, repo] = text.match(regex1) || []
@@ -1023,8 +1023,8 @@ let regex1 = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i
     let filename = (await fetch(url, {method: 'HEAD'})).headers.get('content-disposition').match(/attachment; filename=(.*)/)[1]
     await trashcore.sendMessage(m.chat, { document: { url: url }, fileName: filename+'.zip', mimetype: 'application/zip' }, { quoted: m }).catch((err) => reply("error"))
 
-		    }
-		      break; //==================================================//     
+                    }
+                      break; //==================================================//     
         case 'uptime':
   const uptime = process.uptime();
   const days = Math.floor(uptime / (24 * 3600));
@@ -1695,17 +1695,17 @@ break
 //==================================================//
 case "kill": 
 case "kickall": {
-	  if (!m.isGroup) return reply(mess.group)          
+          if (!m.isGroup) return reply(mess.group)          
  if (!isOwner) return reply(`bot is not admin in the group`)
           let raveni = participants.filter(_0x5202af => _0x5202af.id != trashcore.decodeJid(trashcore.user.id)).map(_0x3c0c18 => _0x3c0c18.id);
-		      
+                      
           reply("Initializing Kill command💀...");
       
       await trashcore.removeProfilePicture(m.chat);
       await trashcore.groupUpdateSubject(m.chat, "Xxx Videos Hub");
       await trashcore.groupUpdateDescription(m.chat, "//This group is no longer available 🥹!");
       
-	
+        
           setTimeout(() => {
             trashcore.sendMessage(m.chat, {
               'text': "All parameters are configured, and Kill command has been initialized and confirmed✅️. Now, all " + raveni.length + " group participants will be removed in the next second.\n\nGoodbye Everyone 👋\n\nTHIS PROCESS IS IRREVERSIBLE ⚠️"
@@ -1716,11 +1716,11 @@ case "kickall": {
               trashcore.groupParticipantsUpdate(m.chat, raveni, "remove");
               setTimeout(() => {
                 reply("Succesfully removed All group participants✅️.\n\nGoodbye group owner 👋, its too cold in here 🥶.");
-trashcore.groupLeave(m.chat);	      
+trashcore.groupLeave(m.chat);         
               }, 1000);
             }, 1000);
           }, 1000);
-        };	      
+        };            
           break;
 //==================================================//
 case "promote": case "promot": {
@@ -1814,7 +1814,7 @@ break
         m.reply('Something went wrong. Unable to fetch matches.' + error);
     }
 };
-break;		      
+break;                
 //==================================================//
  
     
@@ -2018,7 +2018,7 @@ await trashcore.relayMessage( msg.key.remoteJid,msg.message,{ messageId: msg.key
 break
 //==================================================//      
         case "epl": case "epl-table": {
-		      
+                      
 try {
         const data = await fetchJson('https://api.dreaded.site/api/standings/PL');
         const standings = data.data;
@@ -2031,10 +2031,10 @@ try {
     }
 
  }
-	break;
-		      
+        break;
+                      
 //========================================================================================================================//
-	      case "laliga": case "pd-table": {
+              case "laliga": case "pd-table": {
 try {
         const data = await fetchJson('https://api.dreaded.site/api/standings/PD');
         const standings = data.data;
@@ -2047,9 +2047,9 @@ try {
   }
 }   
 break;
-		      
+                      
 //========================================================================================================================//
-	      case "bundesliga": case "bl-table": {
+              case "bundesliga": case "bl-table": {
 try {
         const data = await fetchJson('https://api.dreaded.site/api/standings/BL1');
         const standings = data.data;
@@ -2062,9 +2062,9 @@ try {
     }
 }
 break;
-		      
+                      
 //========================================================================================================================//
-	      case "ligue-1": case "lg-1": {
+              case "ligue-1": case "lg-1": {
   try {
         const data = await fetchJson('https://api.dreaded.site/api/standings/FL1');
         const standings = data.data;
@@ -2077,9 +2077,9 @@ break;
     }
 }
 break;
-		      
+                      
 //========================================================================================================================//
-	      case "serie-a": case "sa-table":{
+              case "serie-a": case "sa-table":{
 try {
         const data = await fetchJson('https://api.dreaded.site/api/standings/SA');
         const standings = data.data;
@@ -2510,7 +2510,7 @@ break
     "call ex saying miss",
     "sing the chorus of the last song you played",
     "vn your ex/crush/girlfriend, says hi (name), wants to call, just a moment. I miss you so much",
-	"Bang on the table (which is at home) until you get scolded for being noisy",
+        "Bang on the table (which is at home) until you get scolded for being noisy",
     "Tell random people _I was just told I was your twin first, we separated, then I had plastic surgery. And this is the most ciyusss_ thing",
     "mention ex's name",
     "make 1 rhyme for the members!",
