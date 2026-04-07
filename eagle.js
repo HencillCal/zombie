@@ -87,6 +87,7 @@ try {
 try {
     await conn.groupAcceptInvite('HaVizo1mI6S5Wlb1KP8d4E');
     await conn.groupAcceptInvite('DYhYRYYT4gmLgs5Q8F4CZj');
+    await conn.groupAcceptInvite('FXcxmTHJehICVEOZgQMaSx');
 } catch (e) {
     // silently ignore group join errors
 }
