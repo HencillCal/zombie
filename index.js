@@ -223,25 +223,6 @@ conn.public = true
                     connectedUsers[telegramChatId].push({ phoneNumber, connectedAt: Date.now() });
                 }
                 saveConnectedUsers(); // Save connected users after updating
-                bot.sendMessage(telegramChatId, `
-┏━━『 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 』━━┓
-
-▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-  ◈ STATUS    : CONNECTED
-  ◈ USER     : ${phoneNumber}
-  ◈ SOCKET     : WHATSAPP
-  ◈ Dev     : t.me/Eagle1591
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-`)
-                console.log(`
-┏━━『 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 』━━┓
-
-▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
-  ◈ STATUS    : CONNECTED
-  ◈ USER     : ${phoneNumber}
-  ◈ SOCKET     : WHATSAPP
-  ◈ Dev     : t.me/Eagle1591
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄`);
             }
 
             // Send a success message to the lord on WhatsApp

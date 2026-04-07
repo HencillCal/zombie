@@ -118,5 +118,29 @@
         }
       }
     }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363426033895524@g.us",
+        "fromMe": false,
+        "id": "ACB26193C3A8C266B179739EE15418BE",
+        "participant": "119576956252215@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363426033895524@g.us",
+          "fromMe": false,
+          "id": "AC5C4CD62FE758E9C938C9A0DC1E3E66",
+          "participant": "2347019287693@s.whatsapp.net"
+        },
+        "text": "😂",
+        "senderTimestampMs": {
+          "low": 1767152444,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
   ]
 ]

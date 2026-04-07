@@ -29,7 +29,8 @@
       "antilinkgc": false,
       "welcome": false,
       "goodbye": false,
-      "warn": {}
+      "warn": {},
+      "antilink": false
     },
     "120363407264418139@g.us": {
       "antilinkgc": false,
@@ -103,6 +104,32 @@
       "goodbye": false,
       "warn": {},
       "antilink": false
+    },
+    "2347050894955@s.whatsapp.net": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "120363408805063635@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "120363403672401769@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    },
+    "120363422355374628@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
     }
   },
   "settings": {
@@ -138,6 +165,22 @@
       "menuType": "externalImage",
       "autoRecord": false,
       "public": false
+    },
+    "2347050894955": {
+      "anticall": false,
+      "status": 0,
+      "stock": 10,
+      "autobio": false,
+      "autoTyping": true,
+      "auto_ai_grup": false,
+      "goodbye": false,
+      "onlygrub": false,
+      "onlypc": false,
+      "online": false,
+      "welcome": true,
+      "autoread": false,
+      "menuType": "externalImage",
+      "autoRecord": false
     }
   }
 }

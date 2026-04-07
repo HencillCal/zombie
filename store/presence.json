@@ -10,8 +10,8 @@
   "120363220777626795@g.us": {
     "id": "120363220777626795@g.us",
     "presences": {
-      "58472422998105@lid": {
-        "lastKnownPresence": "available"
+      "279620154871952@lid": {
+        "lastKnownPresence": "composing"
       }
     }
   },
@@ -26,8 +26,8 @@
   "120363426033895524@g.us": {
     "id": "120363426033895524@g.us",
     "presences": {
-      "194270464053443@lid": {
-        "lastKnownPresence": "composing"
+      "119576956252215@lid": {
+        "lastKnownPresence": "available"
       }
     }
   },
@@ -42,8 +42,24 @@
   "120363422474867116@g.us": {
     "id": "120363422474867116@g.us",
     "presences": {
-      "106060325089336@lid": {
-        "lastKnownPresence": "available"
+      "76906087100571@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "239857465090092@lid": {
+    "id": "239857465090092@lid",
+    "presences": {
+      "239857465090092@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "120363422355374628@g.us": {
+    "id": "120363422355374628@g.us",
+    "presences": {
+      "206777543069837@lid": {
+        "lastKnownPresence": "recording"
       }
     }
   }
