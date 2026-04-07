@@ -1,0 +1,100 @@
+0|zynexte-md  | - /root/zynex-md/zynex.js
+0|zynexte-md  | - /root/zynex-md/eagle.js
+0|zynexte-md  | - /root/zynex-md/index.js
+0|zynexte-md  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:81:25)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at Object.<anonymous> (/root/zynex-md/zynex.js:3:28)
+0|zynexte-md  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynexte-md  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynexte-md  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynexte-md  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynexte-md  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at Object.<anonymous> (/root/zynex-md/eagle.js:1:1)
+0|zynexte-md  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynexte-md  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynexte-md  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynexte-md  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynexte-md  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at EventEmitter.<anonymous> (/root/zynex-md/index.js:765:13)
+0|zynexte-md  |     at EventEmitter.emit (node:events:536:35)
+0|zynexte-md  |     at EventEmitter.<anonymous> (/root/zynex-md/node_modules/toxic-baileys/lib/Utils/event-buffer.js:40:16) {
+0|zynexte-md  |   code: 'MODULE_NOT_FOUND',
+0|zynexte-md  |   requireStack: [
+0|zynexte-md  |     '/root/zynex-md/zynex.js',
+0|zynexte-md  |     '/root/zynex-md/eagle.js',
+0|zynexte-md  |     '/root/zynex-md/index.js'
+0|zynexte-md  |   ]
+0|zynexte-md  | }
+0|zynexte-md  | Error: Cannot find module 'dotenv'
+0|zynexte-md  | Require stack:
+0|zynexte-md  | - /root/zynex-md/zynex.js
+0|zynexte-md  | - /root/zynex-md/eagle.js
+0|zynexte-md  | - /root/zynex-md/index.js
+0|zynexte-md  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:81:25)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at Object.<anonymous> (/root/zynex-md/zynex.js:3:28)
+0|zynexte-md  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynexte-md  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynexte-md  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynexte-md  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynexte-md  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at Object.<anonymous> (/root/zynex-md/eagle.js:1:1)
+0|zynexte-md  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynexte-md  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynexte-md  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynexte-md  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynexte-md  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at EventEmitter.<anonymous> (/root/zynex-md/index.js:765:13)
+0|zynexte-md  |     at EventEmitter.emit (node:events:536:35)
+0|zynexte-md  |     at EventEmitter.<anonymous> (/root/zynex-md/node_modules/toxic-baileys/lib/Utils/event-buffer.js:40:16) {
+0|zynexte-md  |   code: 'MODULE_NOT_FOUND',
+0|zynexte-md  |   requireStack: [
+0|zynexte-md  |     '/root/zynex-md/zynex.js',
+0|zynexte-md  |     '/root/zynex-md/eagle.js',
+0|zynexte-md  |     '/root/zynex-md/index.js'
+0|zynexte-md  |   ]
+0|zynexte-md  | }
+        0|zynexte-md  | Error: Cannot find module 'dotenv'
+0|zynexte-md  | Require stack:
+0|zynexte-md  | - /root/zynex-md/zynex.js
+0|zynexte-md  | - /root/zynex-md/eagle.js
+0|zynexte-md  | - /root/zynex-md/index.js
+0|zynexte-md  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:81:25)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at Object.<anonymous> (/root/zynex-md/zynex.js:3:28)
+0|zynexte-md  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynexte-md  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynexte-md  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynexte-md  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynexte-md  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at Object.<anonymous> (/root/zynex-md/eagle.js:1:1)
+0|zynexte-md  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynexte-md  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynexte-md  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynexte-md  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynexte-md  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynexte-md  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynexte-md  |     at require (node:internal/modules/helpers:182:18)
+0|zynexte-md  |     at EventEmitter.<anonymous> (/root/zynex-md/index.js:765:13)
+0|zynexte-md  |     at EventEmitter.emit (node:events:536:35)
+0|zynexte-md  |     at EventEmitter.<anonymous> (/root/zynex-md/node_modules/toxic-baileys/lib/Utils/event-buffer.js:40:16) {
+0|zynexte-md  |   code: 'MODULE_NOT_FOUND',
+0|zynexte-md  |   requireStack: [
+0|zynexte-md  |     '/root/zynex-md/zynex.js',
+0|zynexte-md  |     '/root/zynex-md/eagle.js',
+0|zynexte-md  |     '/root/zynex-md/index.js'
+0|zynexte-md  |   ]
+0|zynexte-md  | }

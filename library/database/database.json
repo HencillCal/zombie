@@ -1,7 +1,59 @@
 {
-  "users": {},
+  "sticker": {},
   "database": {},
-  "chats": {},
   "game": {},
-  "settings": {}
+  "others": {},
+  "users": {},
+  "chats": {
+    "120363425383414251@newsletter": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    },
+    "120363426685688941@newsletter": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "923286515063@s.whatsapp.net": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
+    },
+    "120363408189584341@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    },
+    "120363407264418139@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {}
+    }
+  },
+  "settings": {
+    "923286515063": {
+      "anticall": false,
+      "status": 0,
+      "stock": 10,
+      "autobio": false,
+      "autoTyping": true,
+      "auto_ai_grup": false,
+      "goodbye": false,
+      "onlygrub": false,
+      "onlypc": false,
+      "online": false,
+      "welcome": true,
+      "autoread": false,
+      "menuType": "externalImage",
+      "autoRecord": false
+    }
+  }
 }

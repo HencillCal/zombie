@@ -1,0 +1,26 @@
+[
+  [
+    {
+      "key": {
+        "remoteJid": "120363407264418139@g.us",
+        "fromMe": false,
+        "id": "ACB1CA4DCEFFBD7C6ED61B37260ED212",
+        "participant": "10733811171433@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363407264418139@g.us",
+          "fromMe": false,
+          "id": "AC746CA0B4121AB3D0448ED7D987C963",
+          "participant": "2348132135157@s.whatsapp.net"
+        },
+        "text": "👍",
+        "senderTimestampMs": {
+          "low": 1765025613,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ]
+]
