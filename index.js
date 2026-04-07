@@ -819,26 +819,33 @@ bot.onText(/\/start/, (msg) => {
   const chatId = msg.chat.id;
   const imageUrl = 'https://files.catbox.moe/xwugjv.jpg';
 
-  const menuText = `╭─⊷𝗭𝗬𝗡𝗘𝗫-𝗠𝗗─
-│▢ Owner: 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘
-│▢ Version: 2.0.0
-│▢ Type: TelexWa
-╰────────────
-╭─⊷🐦‍🔥MAIN-CMD─
-│ /connect <wa_number>
-│ /delsession <wa_number>
-│ /status
-│ /start
-│ /runtime 
-╰────────────`;
+  const menuText = `╭══〘 *𝗭𝗬𝗡𝗘𝗫-𝗠𝗗* 〙═⊷
+┃❍ *Owner:* 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘
+┃❍ *Version:* 2.0.0
+┃❍ *Platform:* WhatsApp + Telegram
+┃❍ *Status:* 🟢 Online
+╰══════════════════
+
+╭══〘 *📋 COMMANDS* 〙═⊷
+┃❍ /connect \\<number\\> — Link WhatsApp
+┃❍ /delsession \\<number\\> — Unlink WhatsApp
+┃❍ /status — View active connections
+┃❍ /runtime — Check bot uptime
+┃❍ /start — Show this menu
+╰══════════════════`;
 
   const options = {
     caption: menuText,
+    parse_mode: 'MarkdownV2',
     reply_markup: {
       inline_keyboard: [
         [
-          { text: '📢 Join Channel', url: 'https://t.me/Eagle1591' },
-          { text: '👥 Join Group', url: 'https://t.me/theaccidentallygeniuses' }
+          { text: '🌐 Website', url: 'https://website.lordeagle.tech' },
+          { text: '👨‍💻 GitHub', url: 'https://github.com/Tennor-modz' }
+        ],
+        [
+          { text: '📞 Contact Owner', url: 'https://wa.me/254717459770' },
+          { text: '📡 Telegram', url: 'https://t.me/Eagle1591' }
         ]
       ]
     }
