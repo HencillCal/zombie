@@ -827,16 +827,16 @@ bot.onText(/\/start/, (msg) => {
 ╰══════════════════
 
 ╭══〘 *📋 COMMANDS* 〙═⊷
-┃❍ /connect \\<number\\> — Link WhatsApp
-┃❍ /delsession \\<number\\> — Unlink WhatsApp
-┃❍ /status — View active connections
-┃❍ /runtime — Check bot uptime
-┃❍ /start — Show this menu
+┃❍ /connect <number> - Link WhatsApp
+┃❍ /delsession <number> - Unlink WhatsApp
+┃❍ /status - View active connections
+┃❍ /runtime - Check bot uptime
+┃❍ /start - Show this menu
 ╰══════════════════`;
 
   const options = {
     caption: menuText,
-    parse_mode: 'MarkdownV2',
+    parse_mode: 'Markdown',
     reply_markup: {
       inline_keyboard: [
         [
