@@ -10,8 +10,8 @@
   "120363220777626795@g.us": {
     "id": "120363220777626795@g.us",
     "presences": {
-      "279620154871952@lid": {
-        "lastKnownPresence": "composing"
+      "58472422998105@lid": {
+        "lastKnownPresence": "available"
       }
     }
   },
@@ -36,6 +36,14 @@
     "presences": {
       "256423170715698@lid": {
         "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "120363422474867116@g.us": {
+    "id": "120363422474867116@g.us",
+    "presences": {
+      "106060325089336@lid": {
+        "lastKnownPresence": "available"
       }
     }
   }

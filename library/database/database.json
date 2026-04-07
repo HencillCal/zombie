@@ -94,7 +94,15 @@
       "antilinkgc": false,
       "welcome": false,
       "goodbye": false,
-      "warn": {}
+      "warn": {},
+      "antilink": false
+    },
+    "120363422474867116@g.us": {
+      "antilinkgc": false,
+      "welcome": false,
+      "goodbye": false,
+      "warn": {},
+      "antilink": false
     }
   },
   "settings": {

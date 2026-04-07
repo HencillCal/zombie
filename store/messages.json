@@ -925,6 +925,36 @@
         }
       },
       "verifiedBizName": "ULTRAXAS"
+    },
+    {
+      "key": {
+        "remoteJid": "status@broadcast",
+        "fromMe": false,
+        "id": "3A26638B549819D84ED7",
+        "participant": "2348087315135@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588806,
+      "pushName": "—𝐂𝐞𝐨`ᴀʀ!?: ",
+      "broadcast": true,
+      "messageStubType": 2,
+      "messageStubParameters": [
+        "No session record"
+      ]
+    },
+    {
+      "key": {
+        "remoteJid": "status@broadcast",
+        "fromMe": false,
+        "id": "3AD6D48C4631E673144C",
+        "participant": "260778570439@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588809,
+      "pushName": "Xaviour",
+      "broadcast": true,
+      "messageStubType": 2,
+      "messageStubParameters": [
+        "Invalid PreKey ID"
+      ]
     }
   ],
   "120363408189584341@g.us": [
@@ -1557,6 +1587,38 @@
           },
           "text": "",
           "senderTimestampMs": "1775588629162"
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363220777626795@g.us",
+        "fromMe": false,
+        "id": "3AB37B0BB606C4A6B4E8",
+        "participant": "260778570439@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588789,
+      "pushName": "Xaviour",
+      "broadcast": false,
+      "message": {
+        "senderKeyDistributionMessage": {
+          "groupId": "120363220777626795@g.us",
+          "axolotlSenderKeyDistributionMessage": "Mwjt1MngAhAAGiAzPe/nXDtaqcgTk1rcN/vNKocCLSzfiD8yVwiQeQBpgyIhBbxpIcXrrC14Jj5jBTndyEG0W2dLANUn7TIMckuQp4tC"
+        },
+        "messageContextInfo": {
+          "messageSecret": "GwIN2kYUgfRlKfzLkOKL7mcA96qEPezMTeVaOB+nF60="
+        },
+        "groupStatusMentionMessage": {
+          "message": {
+            "protocolMessage": {
+              "key": {
+                "remoteJid": "status@broadcast",
+                "fromMe": true,
+                "id": "3AD6D48C4631E673144C"
+              },
+              "type": "STATUS_MENTION_MESSAGE"
+            }
+          }
         }
       }
     }
@@ -2664,6 +2726,120 @@
       "messageStubParameters": [
         "No session found to decrypt message"
       ]
+    },
+    {
+      "key": {
+        "remoteJid": "120363419702580747@g.us",
+        "fromMe": false,
+        "id": "3A489713F6F14178C44A",
+        "participant": "2348026400204@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588770,
+      "pushName": "Optimum",
+      "broadcast": false,
+      "message": {
+        "stickerMessage": {
+          "url": "https://mmg.whatsapp.net/v/t62.15575-24/618184865_952920103888110_4119963198783721624_n.enc?ccb=11-4&oh=01_Q5Aa4AHLbzoaWkCBBviEM8yBtIAeqV0oxS-X2KGy5EoRHilJ_w&oe=69F71F02&_nc_sid=5e03e0&mms3=true",
+          "fileSha256": "Q/+sSjhZGs2CMWg6oId3nH6wVbia6SzDfhkhfINfH1c=",
+          "fileEncSha256": "XyklcqapGBvbA+xczgTM5aVdEa6gHYredw4Op7b8uSc=",
+          "mediaKey": "2yz9gk4Tc7gb+FYpv4xSFRBD9W0kufoDjWOD7XMv1TY=",
+          "mimetype": "image/webp",
+          "directPath": "/v/t62.15575-24/618184865_952920103888110_4119963198783721624_n.enc?ccb=11-4&oh=01_Q5Aa4AHLbzoaWkCBBviEM8yBtIAeqV0oxS-X2KGy5EoRHilJ_w&oe=69F71F02&_nc_sid=5e03e0&_nc_hot=1775588747",
+          "fileLength": "50644",
+          "mediaKeyTimestamp": "1775588403",
+          "isAnimated": false,
+          "contextInfo": {
+            "expiration": 7776000,
+            "disappearingMode": {
+              "initiator": "CHANGED_IN_CHAT",
+              "trigger": "CHAT_SETTING",
+              "initiatedByMe": false
+            }
+          },
+          "stickerSentTs": "1775588402516",
+          "isAvatar": false,
+          "isAiSticker": false,
+          "isLottie": false,
+          "accessibilityLabel": ""
+        },
+        "messageContextInfo": {
+          "deviceListMetadata": {
+            "senderTimestamp": "1775588744",
+            "recipientKeyHash": "Oc9fMch6nik69A==",
+            "recipientTimestamp": "1775588556"
+          },
+          "deviceListMetadataVersion": 2,
+          "messageSecret": "9SNvw4LnKPBthDONn0ZVr92oDcSn6lBuXVUSnlwhPGg=",
+          "limitSharingV2": {
+            "sharingLimited": true,
+            "trigger": "UNKNOWN_GROUP",
+            "limitSharingSettingTimestamp": "1774251592167",
+            "initiatedByMe": false
+          }
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363419702580747@g.us",
+        "fromMe": false,
+        "id": "AC062735084E33B28FF4E2771C989122",
+        "participant": "2349032803247@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588777,
+      "pushName": "ßɪǤ ʌ￥🖤💔",
+      "broadcast": false,
+      "message": {
+        "extendedTextMessage": {
+          "text": "How was your day",
+          "previewType": "NONE",
+          "contextInfo": {
+            "stanzaId": "ACC1871CA5C1B6E79606D46B7518E965",
+            "participant": "2348129700036@s.whatsapp.net",
+            "quotedMessage": {
+              "stickerMessage": {
+                "url": "https://mmg.whatsapp.net/v/t62.15575-24/613069154_1954365518785807_9161773739805054128_n.enc?ccb=11-4&oh=01_Q5Aa4QG67Blcq4SUraqTYzmQQSx-463o1ne7zZ88jqggotpg5g&oe=69FCAE44&_nc_sid=5e03e0&mms3=true",
+                "fileSha256": "LrxfbvQSV+tp5yPFn0JzcsBavOt7K04e5QzeKPNqLjs=",
+                "fileEncSha256": "Lv8JS6nmH1qaIRYTCAuqilKVs2Ms5hjjVjOON1y9vYo=",
+                "mediaKey": "QXUzzN9S/HADaCvFe7BCKaGCy+KRAAZsx+uSfT0mGls=",
+                "mimetype": "image/webp",
+                "height": 64,
+                "width": 64,
+                "directPath": "/v/t62.15575-24/613069154_1954365518785807_9161773739805054128_n.enc?ccb=11-4&oh=01_Q5Aa4QG67Blcq4SUraqTYzmQQSx-463o1ne7zZ88jqggotpg5g&oe=69FCAE44&_nc_sid=5e03e0",
+                "fileLength": "497332",
+                "mediaKeyTimestamp": "1775588707",
+                "firstFrameLength": 497126,
+                "firstFrameSidecar": "a4M+VFTy7BQ9dQ==",
+                "isAnimated": true,
+                "stickerSentTs": "1775588707641",
+                "isAvatar": false,
+                "isAiSticker": false,
+                "isLottie": false
+              }
+            },
+            "expiration": 7776000,
+            "disappearingMode": {
+              "initiator": "CHANGED_IN_CHAT",
+              "trigger": "UNKNOWN"
+            }
+          },
+          "inviteLinkGroupTypeV2": "DEFAULT"
+        },
+        "messageContextInfo": {
+          "messageSecret": "rYzVr03BFdXK4Zk2A59E/ATacDCKrvUOUQ1lOsXWInM=",
+          "threadId": [
+            {
+              "threadType": "VIEW_REPLIES",
+              "threadKey": {
+                "remoteJid": "120363419702580747@g.us",
+                "fromMe": false,
+                "id": "ACC949D0A971BA7C6EA3D65674A42F1A",
+                "participant": "195288505548894@lid"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "2348067256827@s.whatsapp.net": [
@@ -3349,6 +3525,65 @@
           "messageSecret": "9UbBxrNYxzxeJRD9RKdqZgi476P6Li2ISLOb2THkJz0="
         }
       }
+    },
+    {
+      "key": {
+        "remoteJid": "120363418205136067@g.us",
+        "fromMe": false,
+        "id": "3AA05F792B7187911052",
+        "participant": "233599301224@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588808,
+      "pushName": "Official Mr Boehly",
+      "broadcast": false,
+      "message": {
+        "senderKeyDistributionMessage": {
+          "groupId": "120363418205136067@g.us",
+          "axolotlSenderKeyDistributionMessage": "MwiR0ZmrBRAAGiDLf5f7wijTMinaQJ7GyiR7nhQ8u5W396Kl0ICLIN908yIhBUfQrijfXubdxp7tGU5JmET50Sa78GjVi+UQE5KYLf5f"
+        },
+        "audioMessage": {
+          "url": "https://mmg.whatsapp.net/v/t62.7117-24/557837001_1118676430441450_7763381985308274977_n.enc?ccb=11-4&oh=01_Q5Aa4QH6DGr6iLHkS6pD0RHeryDU6mA8W5TaqHC9vbvC2auukg&oe=69FCDFD1&_nc_sid=5e03e0&mms3=true",
+          "mimetype": "audio/ogg; codecs=opus",
+          "fileSha256": "BAvtdUK2mNMU0Es4Guv0fVo2fGhQPosREHHddPuH/is=",
+          "fileLength": "41332",
+          "seconds": 17,
+          "ptt": true,
+          "mediaKey": "UQ5cUeuokWE+lr7gT/OxA3zLj4iiWz3cIXNDUQM7Tsw=",
+          "fileEncSha256": "mSGINfeTKZuuECQjY1EOF5gQmUnJsw+kzoLYhYA8Np8=",
+          "directPath": "/v/t62.7117-24/557837001_1118676430441450_7763381985308274977_n.enc?ccb=11-4&oh=01_Q5Aa4QH6DGr6iLHkS6pD0RHeryDU6mA8W5TaqHC9vbvC2auukg&oe=69FCDFD1&_nc_sid=5e03e0&_nc_hot=1775588807",
+          "mediaKeyTimestamp": "1775588766",
+          "contextInfo": {
+            "pairedMediaType": "NOT_PAIRED_MEDIA"
+          },
+          "streamingSidecar": "g5oiCPH3JtjRYg==",
+          "waveform": "MmRURFM7PjZkZFxiUTAoKxNiZGReQGFZM0NXQ1o1M0QnWig+JR89ZGRYM0dkZF44UUpUY0NGLC44M1c9MikbFw=="
+        },
+        "messageContextInfo": {
+          "messageSecret": "zj8CHLSYUVSz3R3CCBD5+TN7dy9PrzYQYqfXew3gg+8="
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363418205136067@g.us",
+        "fromMe": false,
+        "id": "3A07FF7EF5F9B2BA7F3A",
+        "participant": "233599301224@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588809,
+      "pushName": "Official Mr Boehly",
+      "broadcast": false,
+      "message": {
+        "extendedTextMessage": {
+          "text": "Worth listening 👆👆",
+          "contextInfo": {
+            "pairedMediaType": "NOT_PAIRED_MEDIA"
+          }
+        },
+        "messageContextInfo": {
+          "messageSecret": "srSPdpesbCz4Uy4iPXC8HHmUBWn85esk8r6JbbmOPqI="
+        }
+      }
     }
   ],
   "120363422474867116@g.us": [
@@ -3449,6 +3684,306 @@
         },
         "messageContextInfo": {
           "messageSecret": "qjsPQxoavrAM05QMdtHWBwss0IK7blAhRsubFpnT8os="
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "ACE47F3D9CB0311829B873A3A9E27E42",
+        "participant": "2348038168111@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588758,
+      "pushName": "BROKEN 💔💔💔",
+      "broadcast": false,
+      "message": {
+        "stickerMessage": {
+          "url": "https://mmg.whatsapp.net/v/t62.15575-24/559213681_945845887813894_5132179196715863927_n.enc?ccb=11-4&oh=01_Q5Aa4QGRS81bE68MV0ZYKx4NZJLvMIrysIwcrmZh_dlcazI8Ow&oe=69FCC1BB&_nc_sid=5e03e0&mms3=true",
+          "fileSha256": "AHXZJiH7feKwuZ7UOqyi3C9pUBWk5gU9c2/Uo33uAFc=",
+          "fileEncSha256": "3FgecNr0l7WfMWi+PUqgjozsROfXeFLjyr7kAo/eQ2o=",
+          "mediaKey": "LeXr9Gn7XoTbPNKCzyMYi170fA2HKE6E57ftCHOiBOs=",
+          "mimetype": "image/webp",
+          "height": 64,
+          "width": 64,
+          "directPath": "/v/t62.15575-24/559213681_945845887813894_5132179196715863927_n.enc?ccb=11-4&oh=01_Q5Aa4QGRS81bE68MV0ZYKx4NZJLvMIrysIwcrmZh_dlcazI8Ow&oe=69FCC1BB&_nc_sid=5e03e0",
+          "fileLength": "326190",
+          "mediaKeyTimestamp": "1775587648",
+          "firstFrameLength": 325812,
+          "firstFrameSidecar": "+rFeIV1RBp1BwQ==",
+          "isAnimated": true,
+          "contextInfo": {
+            "stanzaId": "AC38DA5926C35AE033146C5F6A187320",
+            "participant": "106060325089336@lid",
+            "quotedMessage": {
+              "conversation": "Hehehe 😂"
+            }
+          },
+          "stickerSentTs": "1775588758218",
+          "isAvatar": false,
+          "isAiSticker": false,
+          "isLottie": false
+        },
+        "messageContextInfo": {
+          "messageSecret": "6EMifAHTFK8++Hp/2WoZceeJgD7Axp30qxtDlq19XvM="
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "AC0F58BEEB8110BF2D84CDC143F1B0E1",
+        "participant": "2349071735101@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588771,
+      "pushName": "Pain",
+      "broadcast": false,
+      "message": {
+        "conversation": ".play uwamoo",
+        "senderKeyDistributionMessage": {
+          "groupId": "120363422474867116@g.us",
+          "axolotlSenderKeyDistributionMessage": "MwiU883LBxC+ARogeoWyVNOijl0ng9TvSfLU0nOmvvTb6CRo5VGR3PuoCt8iIQVhe5c3dlJ1d38WONGFGhQC+UBQotc4OOmeerruE46lQQ=="
+        },
+        "messageContextInfo": {
+          "messageSecret": "wNLkmlhtCcYaKPtlB8JNTgxFtbM7cs04vFYwzVK8J4Y=",
+          "limitSharingV2": {
+            "sharingLimited": true,
+            "trigger": "CHAT_SETTING",
+            "limitSharingSettingTimestamp": "1770924956794",
+            "initiatedByMe": false
+          }
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "Z4PH-AC4BE64EADD6",
+        "participant": "2348067256827@s.whatsapp.net"
+      },
+      "message": {
+        "imageMessage": {
+          "url": "https://mmg.whatsapp.net/o1/v/t24/f2/m235/AQNbftdWXOz2doNS4mRzonNKibcSJg3yIgKvZycItz9aereFGr6NusoQ4q9-HFiCy6U8x1fhHPCHYo3wK8nNwIgRh2Y1U6kYvifwZN3noQ?ccb=9-4&oh=01_Q5Aa4QGaPazAqrqbZaknMKsQZWSLL8zwOi72WlhVH6G-o8ngcw&oe=69FCE147&_nc_sid=e6ed6c&mms3=true",
+          "mimetype": "image/jpeg",
+          "caption": "╭══〘 *🎵 Downloading...* 〙═⊷\n┃❍ *Title:* Uwa Mu O\n┃❍ *Duration:* 3:50\n┃❍ *Status:* ⏳ Please wait...\n╰══════════════════⊷",
+          "fileSha256": "7C9RF8qT50mzN1j1AlDL5VMqjCSXrgR7h2MojLD7UMU=",
+          "fileLength": "34953",
+          "height": 720,
+          "width": 1280,
+          "mediaKey": "PeunbFB96k99WXYW0DNnvzTU6cmzt/rq/y6/MB7LH7s=",
+          "fileEncSha256": "welVdDJRxIEzxBjR05MblVnpNf4Xp/vPBgg+DIhJY5k=",
+          "directPath": "/o1/v/t24/f2/m235/AQNbftdWXOz2doNS4mRzonNKibcSJg3yIgKvZycItz9aereFGr6NusoQ4q9-HFiCy6U8x1fhHPCHYo3wK8nNwIgRh2Y1U6kYvifwZN3noQ?ccb=9-4&oh=01_Q5Aa4QGaPazAqrqbZaknMKsQZWSLL8zwOi72WlhVH6G-o8ngcw&oe=69FCE147&_nc_sid=e6ed6c",
+          "mediaKeyTimestamp": "1775588773",
+          "jpegThumbnail": "/9j/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAASACADASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAUGAwH/xAAkEAABAwMDBAMAAAAAAAAAAAABAAIDBBEhEjFRBTNxsVJhof/EABYBAQEBAAAAAAAAAAAAAAAAAAECBP/EABoRAAMBAAMAAAAAAAAAAAAAAAABAjEDIUH/2gAMAwEAAhEDEQA/AENCL10A5kb7Ve6nbb74so+kdoq4X/F4P6qOr6rK0DS2OxG+bFZ3dTiNC41WmklOPCl6kWqZRw8+01k6rUO3bGUomcXzPcdy4kqnTrSVCl9HI+43yE0iy7ScgjIQhKwfRe7DzblYndCFLFn/2Q==",
+          "contextInfo": {
+            "stanzaId": "AC0F58BEEB8110BF2D84CDC143F1B0E1",
+            "participant": "2349071735101@s.whatsapp.net",
+            "quotedMessage": {
+              "conversation": ".play uwamoo"
+            }
+          },
+          "annotations": [
+            {
+              "polygonVertices": [
+                {
+                  "x": 60.71664810180664,
+                  "y": -36.39784622192383
+                },
+                {
+                  "x": -16.710189819335938,
+                  "y": 49.263675689697266
+                },
+                {
+                  "x": -56.585853576660156,
+                  "y": 37.85963439941406
+                },
+                {
+                  "x": 20.840980529785156,
+                  "y": -47.80188751220703
+                }
+              ],
+              "newsletter": {
+                "newsletterJid": "120363322461279856@newsletter",
+                "serverMessageId": 0,
+                "newsletterName": "z4ph",
+                "contentType": "UPDATE"
+              }
+            }
+          ]
+        }
+      },
+      "messageTimestamp": "1775588773",
+      "status": "PENDING",
+      "participant": "",
+      "update": {
+        "message": null,
+        "messageStubType": 1,
+        "key": {
+          "remoteJid": "120363422474867116@g.us",
+          "fromMe": false,
+          "id": "3A964F2E5F445106243A",
+          "participant": "2348067256827@s.whatsapp.net"
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "Z4PH-68B582E61ABF",
+        "participant": "2348067256827@s.whatsapp.net"
+      },
+      "message": {
+        "extendedTextMessage": {
+          "text": "╭══〘 *⚠️ Download Failed* 〙═⊷\n┃❍ *Reason:* getaddrinfo EAI_AGAIN api.privatezia.biz.id\n╰══════════════════⊷",
+          "contextInfo": {
+            "stanzaId": "AC0F58BEEB8110BF2D84CDC143F1B0E1",
+            "participant": "2349071735101@s.whatsapp.net",
+            "quotedMessage": {
+              "conversation": ".play uwamoo"
+            },
+            "mentionedJid": [
+              "2349071735101@s.whatsapp.net"
+            ],
+            "externalAdReply": {
+              "title": "𝐋𝐎𝐑𝐃 𝐄𝐀𝐆𝐋𝐄",
+              "body": "𝐙𝐘𝐍𝐄𝐗-𝐌𝐃",
+              "thumbnailUrl": "https://files.catbox.moe/xwugjv.jpg",
+              "sourceUrl": "https://website.lordeagle.tech",
+              "renderLargerThumbnail": false
+            }
+          }
+        }
+      },
+      "messageTimestamp": "1775588783",
+      "status": "PENDING",
+      "participant": "",
+      "update": {
+        "message": null,
+        "messageStubType": 1,
+        "key": {
+          "remoteJid": "120363422474867116@g.us",
+          "fromMe": false,
+          "id": "3AB1D97E5FC701FF0649",
+          "participant": "2348067256827@s.whatsapp.net"
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "3A964F2E5F445106243A",
+        "participant": "2348067256827@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588796,
+      "pushName": "Oғғɪᴄɪᴀʟ_Aᴜʀᴀ⁩",
+      "broadcast": false,
+      "message": {
+        "senderKeyDistributionMessage": {
+          "groupId": "120363422474867116@g.us",
+          "axolotlSenderKeyDistributionMessage": "MwjUkraWBxAFGiBfyjnkq8V3xMToj350ZF6NBoWpDobukn1fNVCcgtULMyIhBbLBt37/gIL5sgps40ZbRnYEWEpQOIrzwsQgtW1vIuU8"
+        },
+        "protocolMessage": {
+          "key": {
+            "remoteJid": "120363422474867116@g.us",
+            "fromMe": true,
+            "id": "Z4PH-AC4BE64EADD6"
+          },
+          "type": "REVOKE"
+        },
+        "messageContextInfo": {
+          "deviceListMetadata": {
+            "senderKeyHash": "Oc9fMch6nik69A==",
+            "senderTimestamp": "1775588556"
+          },
+          "deviceListMetadataVersion": 2
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "3AB1D97E5FC701FF0649",
+        "participant": "2348067256827@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588797,
+      "pushName": "Oғғɪᴄɪᴀʟ_Aᴜʀᴀ⁩",
+      "broadcast": false,
+      "message": {
+        "protocolMessage": {
+          "key": {
+            "remoteJid": "120363422474867116@g.us",
+            "fromMe": true,
+            "id": "Z4PH-68B582E61ABF"
+          },
+          "type": "REVOKE"
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "3ACFC60A86335F107D23",
+        "participant": "2348067256827@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588802,
+      "pushName": "Oғғɪᴄɪᴀʟ_Aᴜʀᴀ⁩",
+      "broadcast": false,
+      "message": {
+        "extendedTextMessage": {
+          "text": "I just pair",
+          "contextInfo": {
+            "stanzaId": "AC0F58BEEB8110BF2D84CDC143F1B0E1",
+            "participant": "2349071735101@s.whatsapp.net",
+            "quotedMessage": {
+              "conversation": ".play uwamoo",
+              "messageContextInfo": {
+                "limitSharingV2": {
+                  "sharingLimited": true,
+                  "trigger": "CHAT_SETTING",
+                  "limitSharingSettingTimestamp": "1770924956794",
+                  "initiatedByMe": true
+                }
+              }
+            }
+          }
+        },
+        "messageContextInfo": {
+          "messageSecret": "aO9cZlURH2JIvQv1kJzTuY0yppCiacxGvQklv2wOTV8=",
+          "limitSharingV2": {
+            "sharingLimited": true,
+            "trigger": "UNKNOWN_GROUP",
+            "limitSharingSettingTimestamp": "1775144645048",
+            "initiatedByMe": false
+          }
+        }
+      }
+    },
+    {
+      "key": {
+        "remoteJid": "120363422474867116@g.us",
+        "fromMe": false,
+        "id": "3A9F14B9B87385C1FAE3",
+        "participant": "2348067256827@s.whatsapp.net"
+      },
+      "messageTimestamp": 1775588804,
+      "pushName": "Oғғɪᴄɪᴀʟ_Aᴜʀᴀ⁩",
+      "broadcast": false,
+      "message": {
+        "conversation": "Hold",
+        "messageContextInfo": {
+          "messageSecret": "9YIKtkjsyozQ4u78hbwrFyawSUzZLJaw8Akb+qtsSd0=",
+          "limitSharingV2": {
+            "sharingLimited": true,
+            "trigger": "UNKNOWN_GROUP",
+            "limitSharingSettingTimestamp": "1775144645048",
+            "initiatedByMe": false
+          }
         }
       }
     }
