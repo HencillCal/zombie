@@ -2,17 +2,19 @@ const axios = require('axios');
 const { S } = require('../library/lib/style');
 const { pushAIHistory } = require('../library/lib/userdb');
 
-let eagleplug = async (m, { reply, text, command, prefix, sender }) => {
+let eagleplug = async (m, { reply, sendBtn, text, command, prefix, sender }) => {
     if (!text) return reply(S('✨ Gemini AI', [`*Usage:* ${prefix}${command} <your question>`]));
     pushAIHistory(sender, 'user', text);
     try {
         const res = await axios.get('https://apiskeith.top/ai/gemini', { params: { q: text }, timeout: 30000 });
         const answer = res.data?.result || 'No response received.';
         pushAIHistory(sender, 'assistant', answer);
-        return reply(S('✨ Gemini AI', [
-            `*Query:* ${text}`,
-            `*Answer:* ${answer}`,
-        ]));
+        const body = `╭══〘 *✨ Gemini AI* 〙═⊷\n┃❍ *Query:* ${text}\n┃❍ *Answer:* ${answer}\n╰══════════════════⊷`;
+        return sendBtn('✨ Gemini AI', body, [
+            { id: `${prefix}ai ${text}`, text: '🤖 Try ZYNEX AI' },
+            { id: `${prefix}copilot ${text}`, text: '🤖 Try Copilot' },
+            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
+        ]);
     } catch (e) {
         return reply(S('⚠️ Gemini Error', [`*Reason:* ${e.message}`]));
     }

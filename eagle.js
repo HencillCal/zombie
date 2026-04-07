@@ -20,6 +20,7 @@ const speed = require('performance-now')
 const { Sticker } = require('wa-sticker-formatter');
 const { igdl } = require("btch-downloader");
 const yts = require ('yt-search');
+const { sendButtons } = require('gifted-btns');
 const { appname,antidel, herokuapi} = require("./set.js");
 global.db.data = JSON.parse(fs.readFileSync('./library/database/database.json'))
 if (global.db.data) global.db.data = {
@@ -390,6 +391,15 @@ newsletterName: "🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐂𝐋𝐈𝐄𝐍�
 }, {
 quoted: fkontak
 })
+}
+async function sendBtn(title, body, btns, footer) {
+    return sendButtons(conn, m.chat, {
+        title: title || '',
+        text: body,
+        footer: footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} | ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}`,
+        aimode: !m.isGroup,
+        buttons: btns,
+    });
 }
  //////////React message///////////////
     const reaction = async (jidss, emoji) => {
@@ -804,7 +814,7 @@ return plugins
 //========= [ COMMANDS PLUGINS ] =================================================
 let pluginsDisable = true
 const plugins = await pluginsLoader(path.resolve(__dirname, "eagle"))
-const eagledex = { isOwner, reply,replymenu,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,conn,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,loading,quotedMessage,sender,senderNumber}
+const eagledex = { isOwner, reply,replymenu,sendBtn,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,conn,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,loading,quotedMessage,sender,senderNumber,downloadContentFromMessage}
 for (let plugin of plugins) {
 if (plugin.command.find(e => e == command.toLowerCase())) {
 pluginsDisable = false

@@ -10,20 +10,18 @@ const langCodes = {
     italian: 'it', it: 'it'
 };
 
-let eagleplug = async (m, { reply, text, command, prefix, sender, quoted }) => {
+let eagleplug = async (m, { reply, sendBtn, text, command, prefix, sender, quoted }) => {
     if (command === 'setlang') {
         if (!text) return reply(S('🌐 Set Language', [
             `*Usage:* ${prefix}setlang <language>`,
-            `*Example:* ${prefix}setlang sw`,
             `*Supported:* ${Object.keys(langCodes).filter(k => k.length > 2).join(', ')}`,
         ]));
         const lang = langCodes[text.toLowerCase()];
         if (!lang) return reply(S('⚠️ Unknown Language', [`*Input:* ${text}`]));
         setUserSetting(sender, 'lang', lang);
-        return reply(S('✅ Language Set', [
-            `*Language:* ${text}`,
-            `*Code:* ${lang}`,
-        ]));
+        return sendBtn('✅ Language Set', `╭══〘 *🌐 Language Set* 〙═⊷\n┃❍ *Language:* ${text}\n┃❍ *Code:* ${lang}\n╰══════════════════⊷`, [
+            { id: `${prefix}translate Hello how are you`, text: '🌐 Test Translation' },
+        ]);
     }
 
     let targetLang, sourceText;
@@ -45,9 +43,8 @@ let eagleplug = async (m, { reply, text, command, prefix, sender, quoted }) => {
     } else {
         return reply(S('🌐 Translate', [
             `*Usage:* ${prefix}${command} [lang] <text>`,
-            `*Example:* ${prefix}${command} sw Hello how are you`,
+            `*Example:* ${prefix}${command} sw Hello`,
             `*Set Default:* ${prefix}setlang sw`,
-            `*Or:* Reply to a message with ${prefix}${command}`,
         ]));
     }
 
@@ -55,11 +52,12 @@ let eagleplug = async (m, { reply, text, command, prefix, sender, quoted }) => {
         const res = await axios.get('https://apiskeith.top/translate', { params: { text: sourceText, lang: targetLang }, timeout: 20000 });
         const result = res.data?.result;
         if (!result?.translatedText) return reply(S('⚠️ Translate Error', ['*Reason:* Translation failed, try again.']));
-        return reply(S('🌐 Translation', [
-            `*Original:* ${result.originalText}`,
-            `*Language:* ${result.targetLanguage}`,
-            `*Translated:* ${result.translatedText}`,
-        ]));
+        const body = `╭══〘 *🌐 Translation* 〙═⊷\n┃❍ *Original:* ${result.originalText}\n┃❍ *Language:* ${result.targetLanguage}\n┃❍ *Translated:* ${result.translatedText}\n╰══════════════════⊷`;
+        return sendBtn('🌐 Translation', body, [
+            { id: `${prefix}setlang`, text: '🌐 Change Language' },
+            { id: `${prefix}google ${sourceText}`, text: '🔍 Search This' },
+            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
+        ]);
     } catch (e) {
         return reply(S('⚠️ Translate Error', [`*Reason:* ${e.message}`]));
     }

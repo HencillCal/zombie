@@ -23,6 +23,7 @@
     "fluent-ffmpeg": "^2.1.2",
     "fs": "0.0.1-security",
     "fs-extra": "^10.0.0",
+    "gifted-btns": "^1.0.2",
     "human-readable": "^0.2.1",
     "jimp": "latest",
     "js-confuser": "^1.7.3",

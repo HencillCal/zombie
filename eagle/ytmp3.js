@@ -1,7 +1,7 @@
 const axios = require('axios');
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { conn, text, args, command, reply, prefix }) => {
+let eagleplug = async (m, { conn, text, args, command, reply, sendBtn, prefix }) => {
     const url = args[0] || text;
     if (!url) return reply(S('🎵 YouTube MP3', [
         `*Usage:* ${prefix}${command} <youtube url>`,
@@ -18,6 +18,11 @@ let eagleplug = async (m, { conn, text, args, command, reply, prefix }) => {
             mimetype: 'audio/mpeg',
             fileName: 'audio.mp3',
         }, { quoted: m });
+        return sendBtn('🎵 YouTube MP3', '✅ Audio downloaded successfully!', [
+            { id: `${prefix}ytmp4 ${url}`, text: '🎬 Get MP4 Instead' },
+            { id: `${prefix}ytmp3`, text: '🔄 Download Another' },
+            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
+        ]);
     } catch (e) {
         return reply(S('⚠️ Error', [`*Reason:* ${e.message}`]));
     }
