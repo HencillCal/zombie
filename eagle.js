@@ -65,11 +65,11 @@ const isBot = botNumber.includes(senderNumber)
 const quoted = m.quoted ? m.quoted : m
 const mime = (quoted.msg || quoted).mimetype || ''
 const qmsg = (quoted.msg || quoted)
-const groupMetadata = m.isGroup ? await conn.groupMetadata(from).catch(e => {}) : ''
-const groupName = m.isGroup ? groupMetadata.subject : ''
-const participants = m.isGroup ? await groupMetadata.participants : ''
-const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : ''
-const isBotAdmins = m.isGroup ? groupAdmins.includes(botNumber) : false
+const groupMetadata = m.isGroup ? await conn.groupMetadata(from).catch(() => ({})) : {}
+const groupName = m.isGroup ? groupMetadata.subject || '' : ''
+const participants = m.isGroup ? (groupMetadata.participants || []) : []
+const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : []
+const isBotAdmins = m.isGroup ? groupAdmins.includes(botNumber + '@s.whatsapp.net') || groupAdmins.includes(botNumber) : false
 const isAdmins = m.isGroup ? groupAdmins.includes(m.sender) : false
 // isGroupOwner: global owner OR bot number OR group admin in this group
 const isGroupOwner = isOwner || (m.isGroup && isAdmins)
@@ -175,7 +175,7 @@ const setting = db.data.settings[botNumber]
 //        if (!('goodbye' in setting)) chats.goodbye = setting.auto_leaveMsg
 //        if (!('welcome' in setting)) chats.welcome = setting.auto_welcomeMsg
        if (!('onlygrub' in setting)) setting.onlygrub = false
-        if (!('onlypc' in setting)) setting.onlygrub = false   
+        if (!('onlypc' in setting)) setting.onlypc = false   
           } else db.data.settings[botNumber] = {
           anticall: false,
                 status: 0,
@@ -215,6 +215,11 @@ conn.sendPresenceUpdate('recording', m.chat)
 }
 // autobio is handled by a permanent setInterval in index.js (every 30s per connection)
     
+    // Banned user check — block banned users from all commands
+    if (!isOwner && command && db.data.users?.[sender]?.banned) {
+        return m.reply(`🚫 You are banned from using this bot. Contact the owner to get unbanned.`)
+    }
+    
     if (!m.isGroup && !isOwner&& db.data.settings[botNumber].onlygrub ) {
                 if (command){
             return m.reply(`Hello buddy! Because We Want to Reduce Spam, Please Use Bot in the Group Chat !\n\nIf you have issue please chat owner wa.me/${global.owner}`)
@@ -229,7 +234,7 @@ conn.sendPresenceUpdate('recording', m.chat)
     
     ///unavailable and online 
     if (!conn.public) {
-            if (isOwner&& !m.key.fromMe) return
+            if (!isOwner && !m.key.fromMe) return
         }
         if (db.data.settings[botNumber].online) {
                 if (command) {
@@ -882,10 +887,11 @@ if (stdout) return reply(stdout)
   console.log(error);
   console.log('==========================');
 
-  await conn.sendMessage(`${error}@s.whatsapp.net`, {
+  const ownerJid = `${global.owner[0].replace(/[^0-9]/g, '')}@s.whatsapp.net`
+  await conn.sendMessage(ownerJid, {
     text: `⚠️ *ERROR!*\n\n📌 *Message:* ${err.message || '-'}\n📂 *Stack Trace:*\n${error}`,
     contextInfo: { forwardingScore: 9999999, isForwarded: true }
-  }, { quoted: m });
+  }, { quoted: m }).catch(() => {});
 }
 }
 //━━━━━━━━━━━━━━━━━━━━━━━━//
