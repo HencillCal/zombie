@@ -5,43 +5,39 @@ const path = require('path');
 const sections_data = {
     'menu_main': {
         short: 'main', emoji: '🐦‍🔥', title: '𝐌𝐀𝐈𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['menu', 'ping', 'ping2', 'alive', 'botinfo', 'repo', 'retrieve', 'vv']
+        commands: ['menu', 'ping', 'ping2', 'uptime', 'alive', 'botinfo', 'listplugin', 'repo', 'retrieve', 'vv', 'update', 'request', 's']
     },
     'menu_owner': {
-        short: 'owner', emoji: '👑', title: '𝐎𝐖𝐍𝐄𝐑 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['public', 'self', 'autotyping', 'autoreact', 'block', 'addaccess', 'delaccess', 'setprefix']
+        short: 'owner', emoji: '👑', title: '𝐎𝐖𝐍𝐄𝐑/𝐂𝐓𝐑𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['public', 'private', 'addaccess', 'delaccess', 'autoreact', 'block', 'unblock', 'autotyping', 'autorecord', 'autobio', 'setprefix', 'autostatusview', 'onlygc', 'onlypc', 'unavailable', '>', '$']
     },
     'menu_group': {
         short: 'group', emoji: '👥', title: '𝐆𝐑𝐎𝐔𝐏 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['tagall', 'hidetag', 'setdesc', 'setppgc', 'close', 'open', 'linkgc', 'add', 'kick', 'promote', 'revoke', 'approve', 'reject', 'welcome', 'pin']
+        commands: ['add', 'remove', 'kick', 'promote', 'revoke', 'approve', 'reject', 'antilinkgc', 'antilink', 'tagall', 'hidetag', 'close', 'open', 'kickall', 'linkgc', 'setppgc', 'setdesc', 'tagme', 'warn', 'unwarn', 'welcome', 'goodbye', 'pin', 'disp-1', 'disp-7', 'disp-90', 'disp-off']
     },
     'menu_media': {
         short: 'media', emoji: '🏓', title: '𝐌𝐄𝐃𝐈𝐀 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['play', 'song', 'ytmp4', 'ytmp3', 'tt', 'tiktok', 'twitterdl', 'pinterestdl', 'spotify', 'sticker', 's']
+        commands: ['play', 'playdoc', 'song', 'ytmp3', 'ytmp4', 'ytvid', 'yts', 'tt', 'tiktok', 'igdl', 'twitterdl', 'pinterestdl', 'spotify', 'sticker', 's', 'vv', 'video']
     },
     'menu_ai': {
         short: 'ai', emoji: '🤖', title: '𝐀𝐈 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['ai', 'gpt', 'zynex', 'chatgpt', 'gemini', 'copilot', 'flux', 'aiimage', 'wormgpt', 'darkgpt']
+        commands: ['ai', 'gpt', 'zynex', 'chatgpt', 'gemini', 'gemma', 'copilot', 'flux', 'aiimage', 'imagine', 'wormgpt', 'darkgpt', 'clearai']
     },
     'menu_tool': {
-        short: 'tool', emoji: '⚡', title: '𝐓𝐎𝐎𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['translate', 'tr', 'gethtml', 'getpp', 'enc', 'dev', 'google', 'gsearch', 'removebg']
-    },
-    'menu_utility': {
-        short: 'util', emoji: '🔧', title: '𝐔𝐓𝐈𝐋𝐈𝐓𝐘 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['translate', 'tr', 'calc', 'quote', 'quotes']
-    },
-    'menu_football': {
-        short: 'foot', emoji: '⚽', title: '𝐅𝐎𝐎𝐓𝐁𝐀𝐋𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['epl', 'laliga', 'bundesliga', 'serie-a', 'ligue-1']
+        short: 'tool', emoji: '⚡', title: '𝐆𝐄𝐓/𝐓𝐎𝐎𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['translate', 'tr', 'setlang', 'google', 'gsearch', 'gethtml', 'getpp', 'getplugin', 'save', 'gitclone', 'weather', 'shorturl', 'enc', 'idch', 'dev', 'removebg']
     },
     'menu_ephoto': {
         short: 'photo', emoji: '🩸', title: '𝐄𝐏𝐇𝐎𝐓𝐎 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['glithtext', 'lighteffects', 'writetext', 'advancedglow', 'neonglitch', 'logomaker', 'gradienttext', 'luxurygold', 'freecreate']
+        commands: ['glithtext', 'lighteffects', 'writetext', 'advancedglow', 'typographytext', 'pixelglitch', 'neonglitch', 'flagtext', 'flag3dtext', 'deletingtext', 'blackpinkstyle', 'glowingtex', 'underwater', 'logomaker', 'cartoonstyle', 'papercutstyle', 'watercolortext', 'effectclouds', 'blackpinklogo', 'gradienttext', 'luxurygold', 'sandsummer', 'multicoloredneon', 'galaxywallpaper', '1917style', 'galaxystyle', 'royaltext', 'freecreate']
     },
     'menu_fun': {
         short: 'fun', emoji: '🤠', title: '𝐅𝐔𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['truth', 'dare', 'joke', 'meme', 'quote', 'fact', 'compliment', 'pickupline', '8ball', 'ship', 'kill', 'hug', 'slap', 'cry', 'dance']
+        commands: ['truth', 'dare', 'joke', 'meme', 'quote', 'fact', '8ball', 'cry', 'kill', 'happy', 'hug', 'lick', 'pat', 'bite', 'kiss', 'bully', 'bonk', 'poke', 'slap', 'wink', 'dance', 'cuddle', 'cringe', 'blush', 'smile', 'shinobu', 'handhold', 'highfive', 'wave', 'nom', 'feed', 'meow', 'woof', 'lizard', 'spank', 'tickle', 'fox_girl', 'avatar', 'goose', 'gecg']
+    },
+    'menu_football': {
+        short: 'foot', emoji: '⚽', title: '𝐅𝐎𝐎𝐓𝐁𝐀𝐋𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['epl', 'laliga', 'serie-a', 'ligue-1', 'bundesliga']
     },
     'menu_converter': {
         short: 'conv', emoji: '🔄', title: '𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐄𝐑 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',

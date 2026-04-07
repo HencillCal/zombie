@@ -10,20 +10,25 @@ const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
 │ • menu                    
 │ • ping
 │ • ping2
-│ • uptime 
+│ • uptime
+│ • alive
 │ • s
 │ • botinfo
 │ • listplugin 
 │ • update 
 │ • request 
+│ • repo
+│ • retrieve
+│ • vv
 ╰────────────
-╭─⊷🗿CTRL-BOT─
+╭─⊷👑CTRL-BOT─
 │ • public                    
 │ • private
 │ • addaccess
 │ • delaccess    
 │ • autoreact    
 │ • block
+│ • unblock
 │ • autotyping
 │ • autorecord 
 │ • autobio
@@ -39,24 +44,42 @@ const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
 │ • play       
 │ • playdoc       
 │ • ytmp4 
+│ • ytmp3
 │ • ytvid 
 │ • yts 
 │ • pinterestdl 
+│ • twitterdl
 │ • vv
 │ • song
-│ • twitterdl
 │ • tt
 │ • tiktok  
 │ • igdl      
-│ • ytmp3    
+│ • spotify
 │ • video
+│ • sticker
+│ • s
 ╰────────────
-
 ╭─⊷🤖AI-CMD─
-│ • gemma 
+│ • ai
+│ • gpt
+│ • zynex
+│ • chatgpt
+│ • gemini 
+│ • gemma
 │ • copilot       
+│ • flux
+│ • aiimage
+│ • imagine
+│ • wormgpt
+│ • darkgpt
+│ • clearai
 ╰────────────
 ╭─⊷⚡GET-CMD─
+│ • translate
+│ • tr
+│ • setlang
+│ • google
+│ • gsearch
 │ • gethtml
 │ • getpp 
 │ • getplugin 
@@ -64,10 +87,15 @@ const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
 │ • gitclone
 │ • weather 
 │ • shorturl
+│ • enc
+│ • idch
+│ • dev
+│ • removebg
 ╰────────────
 ╭─⊷👥GRUP-CMD─
 │ • add
 │ • remove
+│ • kick
 │ • promote
 │ • revoke
 │ • approve
@@ -87,15 +115,11 @@ const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
 │ • unwarn
 │ • welcome 
 │ • goodbye 
+│ • pin
 │ • disp-1
 │ • disp-7 
 │ • disp-90 
 │ • disp-off
-╰────────────
-╭─⊷⚓TOOL-CMD─
-│ • enc
-│ • idch 
-│ • dev
 ╰────────────
 ╭─⊷🩸EPHOTO-CMD─
 │ • glithtext
@@ -130,6 +154,11 @@ const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
 ╭─⊷🤠FUN-CMD─
 │ • truth
 │ • dare  
+│ • joke
+│ • meme
+│ • quote
+│ • fact
+│ • 8ball
 │ • cry
 │ • kill
 │ • happy
@@ -162,7 +191,6 @@ const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
 │ • fox_girl
 │ • avatar
 │ • goose
-│ • 8ball
 │ • gecg
 ╰────────────
 ╭─⊷🏟️FUTBOL-CMD─
@@ -171,6 +199,23 @@ const Menu = `╭─⊷𝘇𝘆𝗻𝗲𝘅-𝗺𝗱─
 │ • serie-a
 │ • ligue-1
 │ • bundesliga
+╰────────────
+╭─⊷🔄CONVERTER-CMD─
+│ • sticker
+│ • s
+│ • toimg
+│ • tovideo
+│ • toaudio
+│ • todoc
+│ • tovoice
+│ • tomp3
+╰────────────
+╭─⊷🎮GAME-CMD─
+│ • dice
+│ • roll
+│ • 8ball
+│ • trivia
+│ • quiz
 ╰────────────
 > By 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘`
 
