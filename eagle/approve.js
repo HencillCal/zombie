@@ -1,27 +1,20 @@
-const axios = require('axios');
-let eagleplug = async (m, { reply,text,conn,participants,isAdmins,}) => {
-if (!m.isGroup) return reply(mess.group)
-if (!isAdmins) return reply("this feature is only for group admins")
+const { S } = require('../library/lib/style');
 
-const responseList = await conn.groupRequestParticipantsList(m.chat);
+let eagleplug = async (m, { reply, conn, isAdmins }) => {
+    if (!m.isGroup) return reply(S('⚠️ Group Only', ['*Reason:* This command only works in groups.']));
+    if (!isAdmins) return reply(S('⛔ Admins Only', ['*Reason:* You must be an admin to use this.']));
+    const responseList = await conn.groupRequestParticipantsList(m.chat);
+    if (!responseList || responseList.length === 0) return reply(S('⚠️ No Requests', ['*Status:* No pending join requests found.']));
+    for (const participan of responseList) {
+        await conn.groupRequestParticipantsUpdate(m.chat, [participan.jid], 'approve');
+    }
+    return reply(S('✅ Requests Approved', [
+        `*Approved:* ${responseList.length} pending request(s)`,
+        `*Status:* All join requests approved successfully`,
+    ]));
+};
 
-if (responseList.length === 0) return reply("no pending requests detected at the moment!");
-
-for (const participan of responseList) {
-    const response = await conn.groupRequestParticipantsUpdate(
-        m.chat, 
-        [participan.jid], // Approve/reject each participant individually
-        "approve" // or "reject"
-    );
-    console.log(response);
-}
-reply("TRASHCORE BOT has approved all pending requests✅");
-
-             } ;
-
-eagleplug.help = ['approve']
-eagleplug.tags = ['approve-all']
-eagleplug.command = ['approve']
-
-
+eagleplug.help = ['approve'];
+eagleplug.tags = ['approve-all'];
+eagleplug.command = ['approve'];
 module.exports = eagleplug;

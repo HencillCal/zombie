@@ -1,16 +1,19 @@
-const axios = require('axios');
-let eagleplug = async (m, { isOwner,text,conn,reply }) => {
- if (!isOwner) return reply(mess.owner)
- if (!m.quoted) return reply("tag someone") 
- let users = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text.replace(/[^0-9]/g, '')+'@s.whatsapp.net'
-	 if (users == "254756182478@s.whatsapp.net") return reply("𝗜 𝗰𝗮𝗻𝗻𝗼𝘁 𝗯𝗹𝗼𝗰𝗸 𝗺𝘆 𝗢𝘄𝗻𝗲𝗿 😡");
-		  if (users  == conn.decodeJid(conn.user.id)) throw '𝗜 𝗰𝗮𝗻𝗻𝗼𝘁 𝗯𝗹𝗼𝗰𝗸 𝗺𝘆𝘀𝗲𝗹𝗳 𝗶𝗱𝗶𝗼𝘁 😡';
- await conn.updateBlockStatus(users, 'block'); 
- m.reply (`𝗕𝗹𝗼𝗰𝗸𝗲𝗱 𝘀𝘂𝗰𝗰𝗲𝘀𝗳𝘂𝗹𝗹𝘆!`); 
- }; 
-eagleplug.help = ['restrict']
-eagleplug.tags = ['ban']
-eagleplug.command = ['block']
+const { S } = require('../library/lib/style');
 
+let eagleplug = async (m, { isOwner, text, conn, reply }) => {
+    if (!isOwner) return reply(S('⛔ Access Denied', ['*Reason:* Owner only command.']));
+    if (!m.quoted && !m.mentionedJid?.[0] && !text) return reply(S('🔒 Block User', ['*Usage:* .block @tag or reply to a message']));
+    let users = m.mentionedJid?.[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text.replace(/[^0-9]/g, '') + '@s.whatsapp.net';
+    if (users == '254756182478@s.whatsapp.net') return reply(S('⛔ Cannot Block', ['*Reason:* Cannot block my Owner! 😡']));
+    if (users == conn.decodeJid(conn.user.id)) return reply(S('⛔ Cannot Block', ['*Reason:* Cannot block myself! 😡']));
+    await conn.updateBlockStatus(users, 'block');
+    return reply(S('🔒 User Blocked', [
+        `*User:* +${users.split('@')[0]}`,
+        `*Status:* ✅ Blocked successfully`,
+    ]));
+};
 
+eagleplug.help = ['restrict'];
+eagleplug.tags = ['ban'];
+eagleplug.command = ['block'];
 module.exports = eagleplug;

@@ -1,24 +1,25 @@
 const axios = require('axios');
+const { S } = require('../library/lib/style');
 
 let eagleplug = async (m, { reply, text, command, prefix }) => {
-    if (!text) return reply(`🔍 *Google Search*\nUsage: ${prefix}${command} <query>`);
-    await reply('🔍 Searching Google...');
+    if (!text) return reply(S('🔍 Google Search', [`*Usage:* ${prefix}${command} <query>`]));
+    await reply(S('🔍 Searching...', ['*Status:* Looking up Google results...']));
     try {
         const res = await axios.get('https://apiskeith.top/search/google', { params: { q: text }, timeout: 20000 });
         const results = res.data?.result;
-        if (!results || (Array.isArray(results) && results.length === 0)) return reply('⚠️ No results found.');
-        let msg = `🔍 *Google Search: ${text}*\n\n`;
+        if (!results || (Array.isArray(results) && results.length === 0)) return reply(S('⚠️ No Results', [`*Query:* ${text}`]));
         if (Array.isArray(results)) {
+            const lines = [`*Query:* ${text}`, ``];
             results.slice(0, 5).forEach((r, i) => {
-                msg += `*${i + 1}.* ${r.title || r.name || ''}\n${r.description || r.snippet || ''}\n🔗 ${r.link || r.url || ''}\n\n`;
+                lines.push(`*${i + 1}.* ${r.title || r.name || ''}`);
+                if (r.description || r.snippet) lines.push(`   ${(r.description || r.snippet).slice(0, 120)}`);
+                if (r.link || r.url) lines.push(`   🔗 ${r.link || r.url}`);
             });
-        } else {
-            msg += typeof results === 'string' ? results : JSON.stringify(results, null, 2);
+            return reply(S('🔍 Google Search', lines));
         }
-        msg += `> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`;
-        return reply(msg);
+        return reply(S('🔍 Google Search', [`*Query:* ${text}`, `*Result:* ${typeof results === 'string' ? results : JSON.stringify(results)}`]));
     } catch (e) {
-        return reply(`⚠️ Search error: ${e.message}`);
+        return reply(S('⚠️ Search Error', [`*Reason:* ${e.message}`]));
     }
 };
 

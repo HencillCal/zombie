@@ -1,16 +1,21 @@
 const axios = require('axios');
+const { S } = require('../library/lib/style');
 
 let eagleplug = async (m, { conn, reply }) => {
     try {
         const res = await axios.get('https://apiskeith.top/fun/meme', { timeout: 15000 });
         const data = res.data;
-        if (!data?.url) return reply('⚠️ Could not fetch a meme, try again!');
+        if (!data?.url) return reply(S('⚠️ Meme Error', ['*Reason:* Could not fetch a meme, try again!']));
         await conn.sendMessage(m.chat, {
             image: { url: data.url },
-            caption: `😂 *${data.title || 'Meme'}*\n👤 by u/${data.author || 'unknown'}\n⬆️ ${data.ups || 0} upvotes\n\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`
+            caption: S('🤣 Random Meme', [
+                `*Title:* ${data.title || 'Meme'}`,
+                `*Author:* u/${data.author || 'unknown'}`,
+                `*Upvotes:* ⬆️ ${data.ups || 0}`,
+            ]),
         }, { quoted: m });
     } catch (e) {
-        return reply(`⚠️ Error fetching meme: ${e.message}`);
+        return reply(S('⚠️ Meme Error', [`*Reason:* ${e.message}`]));
     }
 };
 

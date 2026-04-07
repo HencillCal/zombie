@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { S } = require('../library/lib/style');
 const { getUserSetting, setUserSetting } = require('../library/lib/userdb');
 
 const langCodes = {
@@ -11,11 +12,18 @@ const langCodes = {
 
 let eagleplug = async (m, { reply, text, command, prefix, sender, quoted }) => {
     if (command === 'setlang') {
-        if (!text) return reply(`🌐 Usage: ${prefix}setlang <language>\nExample: ${prefix}setlang sw\n\nSupported: ${Object.keys(langCodes).filter(k => k.length > 2).join(', ')}`);
+        if (!text) return reply(S('🌐 Set Language', [
+            `*Usage:* ${prefix}setlang <language>`,
+            `*Example:* ${prefix}setlang sw`,
+            `*Supported:* ${Object.keys(langCodes).filter(k => k.length > 2).join(', ')}`,
+        ]));
         const lang = langCodes[text.toLowerCase()];
-        if (!lang) return reply(`❌ Unknown language: ${text}`);
+        if (!lang) return reply(S('⚠️ Unknown Language', [`*Input:* ${text}`]));
         setUserSetting(sender, 'lang', lang);
-        return reply(`✅ Your default translation language set to *${text}* (${lang})`);
+        return reply(S('✅ Language Set', [
+            `*Language:* ${text}`,
+            `*Code:* ${lang}`,
+        ]));
     }
 
     let targetLang, sourceText;
@@ -35,16 +43,25 @@ let eagleplug = async (m, { reply, text, command, prefix, sender, quoted }) => {
         targetLang = savedLang;
         sourceText = quoted.text;
     } else {
-        return reply(`🌐 *Translate*\nUsage: ${prefix}${command} [lang] <text>\nOr reply to a message with ${prefix}${command}\n\nExample: ${prefix}${command} sw Hello how are you\nSet default: ${prefix}setlang sw`);
+        return reply(S('🌐 Translate', [
+            `*Usage:* ${prefix}${command} [lang] <text>`,
+            `*Example:* ${prefix}${command} sw Hello how are you`,
+            `*Set Default:* ${prefix}setlang sw`,
+            `*Or:* Reply to a message with ${prefix}${command}`,
+        ]));
     }
 
     try {
         const res = await axios.get('https://apiskeith.top/translate', { params: { text: sourceText, lang: targetLang }, timeout: 20000 });
         const result = res.data?.result;
-        if (!result?.translatedText) return reply('⚠️ Translation failed, try again.');
-        return reply(`🌐 *Translation*\n\n📝 Original: _${result.originalText}_\n🔤 Translated (${result.targetLanguage}): *${result.translatedText}*\n\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`);
+        if (!result?.translatedText) return reply(S('⚠️ Translate Error', ['*Reason:* Translation failed, try again.']));
+        return reply(S('🌐 Translation', [
+            `*Original:* ${result.originalText}`,
+            `*Language:* ${result.targetLanguage}`,
+            `*Translated:* ${result.translatedText}`,
+        ]));
     } catch (e) {
-        return reply(`⚠️ Error: ${e.message}`);
+        return reply(S('⚠️ Translate Error', [`*Reason:* ${e.message}`]));
     }
 };
 

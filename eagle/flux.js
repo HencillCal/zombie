@@ -1,17 +1,20 @@
 const axios = require('axios');
+const { S } = require('../library/lib/style');
 
 let eagleplug = async (m, { conn, reply, text, command, prefix }) => {
-    if (!text) return reply(`🎨 *AI Image Generator*\nUsage: ${prefix}${command} <describe your image>\n\nExample: ${prefix}${command} a lion in space wearing a crown`);
-    await reply('⏳ Generating your image, please wait...');
+    if (!text) return reply(S('🎨 AI Image Generator', [
+        `*Usage:* ${prefix}${command} <describe your image>`,
+        `*Example:* ${prefix}${command} a lion in space wearing a crown`,
+    ]));
+    await reply(S('⏳ Generating...', ['*Status:* Creating your image, please wait...']));
     try {
         const res = await axios.get('https://apiskeith.top/ai/flux', { params: { q: text }, responseType: 'arraybuffer', timeout: 60000 });
-        const buffer = Buffer.from(res.data);
         await conn.sendMessage(m.chat, {
-            image: buffer,
-            caption: `🎨 *AI Generated Image*\n📝 Prompt: _${text}_\n\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`
+            image: Buffer.from(res.data),
+            caption: S('🎨 AI Generated Image', [`*Prompt:* ${text}`]),
         }, { quoted: m });
     } catch (e) {
-        return reply(`⚠️ Image generation failed: ${e.message}`);
+        return reply(S('⚠️ Generation Failed', [`*Reason:* ${e.message}`]));
     }
 };
 

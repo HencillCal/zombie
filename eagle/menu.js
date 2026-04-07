@@ -105,33 +105,32 @@ let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }
 
     if (sectionKey) {
         const sec = sections_data[sectionKey];
-        const cmds = sec.commands.map(c => `┃ ❐➻ ${prefix}${c}`).join('\n');
-        return reply(`┏━━◆ ${sec.emoji} *${sec.title}* ◆━━┓\n${cmds}\n┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\n> _${botName} — ${ownerName}_`);
+        const cmds = sec.commands.map(c => `┃❍ ${prefix}${c}`);
+        return reply(`╭══〘 ${sec.emoji} *${sec.title}* 〙═⊷\n${cmds.join('\n')}\n╰══════════════════⊷\n> _${botName} — ${ownerName}_`);
     }
 
     const { emoji: greetEmoji } = getGreeting();
     const userName = m.pushName || 'User';
     const mode = (global.typebot || (global.public ? 'Public' : 'Private')).toUpperCase();
-    const categories = sectionKeys.map(key => `│ ❐➻ ${sections_data[key].emoji} ${prefix}${toBold(sections_data[key].short)}`).join('\n');
+    const categories = sectionKeys.map(key => `┃❍ ${sections_data[key].emoji} ${prefix}${toBold(sections_data[key].short)}`).join('\n');
 
     return replymenu(
-`┏━━◆ *${botName} - 𝐌𝐀𝐈𝐍 𝐌𝐄𝐍𝐔* ◆━━┓
-┃ ❐➻ ʜɪ *${userName}* ${greetEmoji}
-┃ ❐➻ ʙᴏᴛ ɴᴀᴍᴇ 「 *${botName}* 」
-┃ ❐➻ ᴠᴇʀsɪᴏɴ : ${botVersion}
-┃ ❐➻ ᴏᴡɴᴇʀ : ${ownerName}
-┃ ❐➻ ᴄᴏɴᴛᴀᴄᴛ : +${ownerNumber}
-┃ ❐➻ ᴍᴏᴅᴇ : ${mode}
-┃ ❐➻ ʀᴜɴᴛɪᴍᴇ : ${getUptime()}
-┃ ❐➻ ᴘʀᴇғɪx : 「 *${prefix}* 」
-┃ ❐➻ ᴘʟᴀᴛғᴏʀᴍ : ${os.platform()}
-┃ ❐➻ ᴄᴏᴍᴍᴀɴᴅs : ${countPlugins()} total
-┃ 🕒 ${getNairobiDateTime()}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+`╭══〘 *${botName} — MAIN MENU* 〙═⊷
+┃❍ ʜɪ *${userName}* ${greetEmoji}
+┃❍ ʙᴏᴛ : *${botName}*
+┃❍ ᴠᴇʀsɪᴏɴ : ${botVersion}
+┃❍ ᴏᴡɴᴇʀ : ${ownerName}
+┃❍ ᴄᴏɴᴛᴀᴄᴛ : +${ownerNumber}
+┃❍ ᴍᴏᴅᴇ : ${mode}
+┃❍ ʀᴜɴᴛɪᴍᴇ : ${getUptime()}
+┃❍ ᴘʀᴇғɪx : 「 *${prefix}* 」
+┃❍ ᴘʟᴜɢɪɴs : ${countPlugins()} loaded
+┃❍ 🕒 ${getNairobiDateTime()}
+╰══════════════════⊷
 
-┏━━◆ *𝐌𝐄𝐍𝐔 𝐂𝐀𝐓𝐄𝐆𝐎𝐑𝐈𝐄𝐒* ◆━━┓
+╭══〘 *MENU CATEGORIES* 〙═⊷
 ${categories}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+╰══════════════════⊷
 > 🌐 _t.me/Eagle1591_
 > _${botName} — ${ownerName}_`);
 };

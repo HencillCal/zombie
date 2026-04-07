@@ -1,17 +1,17 @@
-const axios = require("axios");
- 
-let eagleplug = async (m, { isPremium,reply,text,delPremiumUser }) => {
-  if (!isPremium) return reply(mess.premium);
-  if (!text) return reply("Example: /delacces (number)");
+const { S } = require('../library/lib/style');
 
-  let user = text.replace(/[^\d]/g, "");
-  let removed = delPremiumUser(user);
-  reply(removed
-    ? `removed ${user} from bot access`
-    : "User is bored now");
+let eagleplug = async (m, { isOwner, reply, text, delPremiumUser }) => {
+    if (!isOwner) return reply(S('⛔ Access Denied', ['*Reason:* Owner only command.']));
+    if (!text) return reply(S('👑 Remove Access', ['*Usage:* .delaccess <number>', '*Example:* .delaccess 254700000000']));
+    let user = text.replace(/[^\d]/g, '');
+    let removed = delPremiumUser(user);
+    return reply(S(removed ? '✅ Access Removed' : '⚠️ Not Found', [
+        `*User:* +${user}`,
+        `*Status:* ${removed ? 'Access removed successfully' : 'User not found in access list'}`,
+    ]));
 };
-eagleplug.help = ['delaccess']
-eagleplug.tags = ['delvip']
-eagleplug.command = ['delaccess']
- 
+
+eagleplug.help = ['delaccess'];
+eagleplug.tags = ['delvip'];
+eagleplug.command = ['delaccess'];
 module.exports = eagleplug;

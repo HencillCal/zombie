@@ -1,26 +1,21 @@
-const axios = require('axios');
-let eagleplug = async (m, { conn, isOwner,reply,text }) => {
-    if (!isOwner) return reply(mess.owner) 
+const { S } = require('../library/lib/style');
 
-    // Parse command for 'on' or 'off'
-    const args = text.trim().split(' ')[0];
-    if (!args || !["on", "off"].includes(args)) {
-        return reply('⚠️ 𝚄𝚂𝙴: *autoreact on* 𝙾𝚁 *autoreact off*');
-    }
-
+let eagleplug = async (m, { isOwner, reply, text }) => {
+    if (!isOwner) return reply(S('⛔ Access Denied', ['*Reason:* Owner only command.']));
+    const arg = text?.trim().split(' ')[0];
+    if (!arg || !['on', 'off'].includes(arg)) return reply(S('⚡ Auto React', [
+        `*Usage:* .autoreact on/off`,
+        `*Status:* Use 'on' to enable, 'off' to disable`,
+    ]));
     if (!global.autoReact) global.autoReact = {};
-
-    // Set auto-react status based on command
-    if (args === "on") {
-        global.autoReact[m.chat] = true;
-        return reply('🟢Autoreact  enabled ✅');
-    } else if (args === "off") {
-        global.autoReact[m.chat] = false;
-        return reply('🔴 autoreact is off ❌');
-    }
+    global.autoReact[m.chat] = arg === 'on';
+    return reply(S('⚡ Auto React', [
+        `*Status:* ${arg === 'on' ? '🟢 Enabled' : '🔴 Disabled'}`,
+        `*Chat:* ${m.isGroup ? 'This group' : 'Private chat'}`,
+    ]));
 };
-eagleplug.command = ['autoreact']
-eagleplug.tags = ['autoreact']
-eagleplug.help = ['autoreact']
 
+eagleplug.command = ['autoreact'];
+eagleplug.tags = ['autoreact'];
+eagleplug.help = ['autoreact'];
 module.exports = eagleplug;

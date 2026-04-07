@@ -1,54 +1,27 @@
 const axios = require('axios');
-let eagleplug = async (m, {conn,reply,trashpic,fkontak}) => {
-  try {
-    let me = m.sender;
- const response = await axios.get(`https://api.github.com/repos/Tennor-modz/conn-system`)
-    if (response.status === 200) {
-      const repoData = response.data
-      const repos = `
-*BOT NAME:*
-> ${repoData.name}
+const { S } = require('../library/lib/style');
 
-*STARS:* 
-> ${repoData.stargazers_count}
-
-*FORKS:* 
-> ${repoData.forks_count}
-
-*GITHUB LINK:* 
-https://github.com/Tennor-modz/conn-system 
-
-@${me.split("@")[0]}👋, Star ⭐ fork and deploy my repo 🤭
-
-> 🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭`;
-conn.sendMessage(m.chat, { text : repos,
-contextInfo: {
-mentionedJid: [m.sender],
-forwardingScore: 99, 
-isForwarded: true, 
-forwardedNewsletterMessageInfo: {
-newsletterJid: '120363418618707597@newsletter',
-serverMessageId: 20,
-newsletterName: '🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭'
-},
-externalAdReply: {
-title: "🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭", 
-body: "🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭",
-thumbnail: replypic, 
-sourceUrl: null,
-mediaType: 1
-}}}, { quoted : fkontak })
-    } else {
-      await reply(`Failed to fetch repository data!`)
+let eagleplug = async (m, { conn, reply }) => {
+    try {
+        const response = await axios.get('https://api.github.com/repos/Tennor-modz/conn-system', { timeout: 10000 });
+        if (response.status !== 200) return reply(S('⚠️ Repo Error', ['*Reason:* Failed to fetch repository data.']));
+        const r = response.data;
+        return reply(S('📦 Bot Repository', [
+            `*Name:* ${r.name}`,
+            `*Stars:* ⭐ ${r.stargazers_count}`,
+            `*Forks:* 🍴 ${r.forks_count}`,
+            `*Watchers:* 👁️ ${r.watchers_count}`,
+            `*Language:* ${r.language || 'JavaScript'}`,
+            `*Link:* https://github.com/Tennor-modz/conn-system`,
+            ``,
+            `_Star ⭐, fork 🍴 and deploy the repo!_`,
+        ]));
+    } catch (error) {
+        return reply(S('⚠️ Repo Error', [`*Reason:* ${error.message}`]));
     }
-  } catch (error) {
-    console.error(error)
-    await reply(`Couldn't find repository!`)
-  }
 };
-eagleplug.help = ['sc']
-eagleplug.tags = ['script']
-eagleplug.command = ['repo']
 
-
+eagleplug.help = ['sc'];
+eagleplug.tags = ['script'];
+eagleplug.command = ['repo'];
 module.exports = eagleplug;

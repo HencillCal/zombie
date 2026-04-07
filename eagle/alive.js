@@ -1,32 +1,29 @@
 const os = require('os');
+const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { conn, reply, prefix }) => {
+let eagleplug = async (m, { reply, prefix }) => {
     const used = process.memoryUsage();
-    const toMB = (bytes) => (bytes / 1024 / 1024).toFixed(2);
-    let uptime = process.uptime();
-    const d = Math.floor(uptime / 86400); uptime %= 86400;
-    const h = Math.floor(uptime / 3600); uptime %= 3600;
-    const min = Math.floor(uptime / 60);
-    const sec = Math.floor(uptime % 60);
-    const uptimeStr = `${d}d ${h}h ${min}m ${sec}s`;
+    const toMB = b => (b / 1024 / 1024).toFixed(2);
+    let up = process.uptime();
+    const d = Math.floor(up / 86400); up %= 86400;
+    const h = Math.floor(up / 3600); up %= 3600;
+    const min = Math.floor(up / 60);
+    const sec = Math.floor(up % 60);
+    const uptime = `${d}d ${h}h ${min}m ${sec}s`;
     const totalMem = (os.totalmem() / 1024 / 1024).toFixed(2);
     const freeMem = (os.freemem() / 1024 / 1024).toFixed(2);
+    const botName = global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗';
 
-    return reply(
-`🦅 *${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} is Alive!*
-
-┌─────────────────┐
-│ 🤖 Bot: *${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}*
-│ 👑 Owner: *${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}*
-│ 📦 Version: *${global.botversion || '2.0.0'}*
-│ ⏱️ Uptime: *${uptimeStr}*
-│ 🧠 RAM: *${toMB(used.heapUsed)}/${totalMem} MB*
-│ 💾 Free Mem: *${freeMem} MB*
-│ 💻 Platform: *${os.platform()}*
-│ ⚡ Prefix: *${prefix}*
-└─────────────────┘
-
-> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 — Always Running_ 🔥`);
+    return reply(S(`${botName} — Status`, [
+        `*Status:* 🟢 Online & Active`,
+        `*Owner:* ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}`,
+        `*Version:* ${global.botversion || '2.0.0'}`,
+        `*Uptime:* ${uptime}`,
+        `*RAM Used:* ${toMB(used.heapUsed)} / ${totalMem} MB`,
+        `*Free Mem:* ${freeMem} MB`,
+        `*Platform:* ${os.platform()}`,
+        `*Prefix:* [ ${prefix} ]`,
+    ]));
 };
 
 eagleplug.help = ['alive'];

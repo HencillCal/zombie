@@ -1,22 +1,22 @@
 const axios = require('axios');
+const { S } = require('../library/lib/style');
 
 let eagleplug = async (m, { conn, reply, text, command, prefix }) => {
-    if (!text) return reply(`🐦 *Twitter/X Downloader*\nUsage: ${prefix}${command} <tweet url>`);
-    await reply('⏳ Downloading from Twitter/X...');
+    if (!text) return reply(S('🐦 Twitter/X Downloader', [`*Usage:* ${prefix}${command} <tweet url>`]));
+    await reply(S('⏳ Downloading...', ['*Status:* Fetching from Twitter/X...']));
     try {
         const res = await axios.get('https://apiskeith.top/download/twitter', { params: { url: text }, timeout: 30000 });
         const data = res.data;
-        if (!data?.status || !data?.result) return reply('⚠️ Could not download. Make sure the URL is valid and the tweet has media.');
+        if (!data?.status || !data?.result) return reply(S('⚠️ Download Failed', ['*Reason:* Invalid URL or no media found.']));
         const url = typeof data.result === 'string' ? data.result : data.result?.url || data.result?.video || data.result?.image;
-        if (!url) return reply('⚠️ No media found in this tweet.');
+        if (!url) return reply(S('⚠️ No Media', ['*Reason:* No downloadable media in this tweet.']));
         const isVideo = url.includes('.mp4') || url.includes('video');
-        if (isVideo) {
-            await conn.sendMessage(m.chat, { video: { url }, caption: '🐦 Downloaded from Twitter/X\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_' }, { quoted: m });
-        } else {
-            await conn.sendMessage(m.chat, { image: { url }, caption: '🐦 Downloaded from Twitter/X\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_' }, { quoted: m });
-        }
+        await conn.sendMessage(m.chat, {
+            [isVideo ? 'video' : 'image']: { url },
+            caption: S('🐦 Twitter/X Download', ['*Status:* ✅ Downloaded successfully']),
+        }, { quoted: m });
     } catch (e) {
-        return reply(`⚠️ Error: ${e.message}`);
+        return reply(S('⚠️ Error', [`*Reason:* ${e.message}`]));
     }
 };
 

@@ -1,22 +1,27 @@
 const axios = require('axios');
-const { pushAIHistory, getAIHistory, clearAIHistory } = require('../library/lib/userdb');
+const { S } = require('../library/lib/style');
+const { pushAIHistory, clearAIHistory } = require('../library/lib/userdb');
 
-let eagleplug = async (m, { conn, reply, text, command, prefix, sender }) => {
+let eagleplug = async (m, { reply, text, command, prefix, sender }) => {
     if (command === 'clearai') {
         clearAIHistory(sender);
-        return reply('✅ Your AI chat history has been cleared.');
+        return reply(S('✅ AI History', ['*Action:* Chat history cleared successfully.']));
     }
-    if (!text) return reply(`🤖 *${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} AI*\nUsage: ${prefix}${command} <your question>\n\n💡 Tip: Use ${prefix}clearai to reset your chat history.`);
-
+    if (!text) return reply(S('🤖 ZYNEX AI', [
+        `*Usage:* ${prefix}${command} <your question>`,
+        `*Tip:* Use ${prefix}clearai to reset chat history`,
+    ]));
     pushAIHistory(sender, 'user', text);
-
     try {
-        const res = await axios.get(`https://apiskeith.top/ai/gpt`, { params: { q: text }, timeout: 30000 });
-        const answer = res.data?.result || 'Sorry, I could not get a response.';
+        const res = await axios.get('https://apiskeith.top/ai/gpt', { params: { q: text }, timeout: 30000 });
+        const answer = res.data?.result || 'Sorry, no response received.';
         pushAIHistory(sender, 'assistant', answer);
-        return reply(`🤖 *𝗭𝗬𝗡𝗘𝗫 AI*\n\n${answer}\n\n> _Powered by 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`);
+        return reply(S('🤖 ZYNEX AI', [
+            `*Query:* ${text}`,
+            `*Answer:* ${answer}`,
+        ]));
     } catch (e) {
-        return reply(`⚠️ AI error: ${e.message}`);
+        return reply(S('⚠️ AI Error', [`*Reason:* ${e.message}`]));
     }
 };
 

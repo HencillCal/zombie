@@ -1,23 +1,25 @@
 const axios = require('axios');
+const { S } = require('../library/lib/style');
 
 let eagleplug = async (m, { conn, text, args, command, reply, prefix }) => {
     const url = args[0] || text;
-    if (!url) return reply(`🎬 *YouTube MP4 Downloader*\nUsage: ${prefix}${command} <youtube url>\n\nExample: ${prefix}${command} https://youtu.be/dQw4w9WgXcQ`);
-    if (!url.includes('youtu')) return reply('❌ Please provide a valid YouTube URL.');
-
-    await reply('⏳ Downloading video from YouTube...');
+    if (!url) return reply(S('🎬 YouTube MP4', [
+        `*Usage:* ${prefix}${command} <youtube url>`,
+        `*Example:* ${prefix}${command} https://youtu.be/dQw4w9WgXcQ`,
+    ]));
+    if (!url.includes('youtu')) return reply(S('⚠️ Invalid URL', ['*Reason:* Please provide a valid YouTube URL.']));
+    await reply(S('⏳ Downloading...', ['*Status:* Fetching YouTube video...']));
     try {
         const res = await axios.get('https://apiskeith.top/download/ytmp4', { params: { url }, timeout: 60000 });
         const data = res.data;
-        if (!data?.status || !data?.result) return reply('⚠️ Failed to download. Check the URL and try again.');
-        const downloadURL = data.result;
+        if (!data?.status || !data?.result) return reply(S('⚠️ Download Failed', ['*Reason:* Check the URL and try again.']));
         await conn.sendMessage(m.chat, {
-            video: { url: downloadURL },
-            caption: `🎬 YouTube Video\n\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`,
-            mimetype: 'video/mp4'
+            video: { url: data.result },
+            caption: S('🎬 YouTube MP4', ['*Status:* ✅ Downloaded successfully']),
+            mimetype: 'video/mp4',
         }, { quoted: m });
     } catch (e) {
-        return reply(`⚠️ Error: ${e.message}`);
+        return reply(S('⚠️ Error', [`*Reason:* ${e.message}`]));
     }
 };
 

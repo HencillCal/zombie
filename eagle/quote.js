@@ -1,13 +1,17 @@
 const axios = require('axios');
+const { S } = require('../library/lib/style');
 
 let eagleplug = async (m, { reply }) => {
     try {
         const res = await axios.get('https://apiskeith.top/fun/quote', { timeout: 15000 });
         const data = res.data?.result;
-        if (!data) return reply('⚠️ No quote found, try again!');
-        return reply(`💬 *Quote of the Moment*\n\n_"${data.quote}"_\n\n— *${data.author || 'Unknown'}*\n\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`);
+        if (!data) return reply(S('⚠️ Quote Error', ['*Reason:* No quote found, try again!']));
+        return reply(S('💬 Quote of the Moment', [
+            `*"${data.quote}"*`,
+            `*Author:* — ${data.author || 'Unknown'}`,
+        ]));
     } catch (e) {
-        return reply(`⚠️ Error: ${e.message}`);
+        return reply(S('⚠️ Error', [`*Reason:* ${e.message}`]));
     }
 };
 

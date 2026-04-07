@@ -1,26 +1,20 @@
-const axios = require('axios');
-let eagleplug = async (m, { text,conn,participants,isAdmins,reply }) => {
-if (!m.isGroup) return reply(mess.group)
-if (!isAdmins) return reply("this feature is only for group admins")
-const responseList = await conn.groupRequestParticipantsList(m.chat);
+const { S } = require('../library/lib/style');
 
-if (responseList.length === 0) return reply("no pending requests detected");
+let eagleplug = async (m, { conn, isAdmins, reply }) => {
+    if (!m.isGroup) return reply(S('⚠️ Group Only', ['*Reason:* This command only works in groups.']));
+    if (!isAdmins) return reply(S('⛔ Admins Only', ['*Reason:* You must be an admin to use this.']));
+    const responseList = await conn.groupRequestParticipantsList(m.chat);
+    if (!responseList || responseList.length === 0) return reply(S('⚠️ No Requests', ['*Status:* No pending join requests found.']));
+    for (const participan of responseList) {
+        await conn.groupRequestParticipantsUpdate(m.chat, [participan.jid], 'reject');
+    }
+    return reply(S('❌ Requests Rejected', [
+        `*Rejected:* ${responseList.length} pending request(s)`,
+        `*Status:* All join requests rejected`,
+    ]));
+};
 
-for (const participan of responseList) {
-    const response = await conn.groupRequestParticipantsUpdate(
-        m.chat, 
-        [participan.jid], // Approve/reject each participant individually
-        "reject" // or "reject"
-    );
-    console.log(response);
-}
-reply("pending requests have been rejected!");
-
-} ;
-
-eagleplug.help = ['reject']
-eagleplug.tags = ['reject']
-eagleplug.command = ['reject']
-
-
+eagleplug.help = ['reject'];
+eagleplug.tags = ['reject'];
+eagleplug.command = ['reject'];
 module.exports = eagleplug;
