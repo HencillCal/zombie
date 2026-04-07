@@ -818,7 +818,7 @@ return plugins
 //========= [ COMMANDS PLUGINS ] =================================================
 let pluginsDisable = true
 const plugins = await pluginsLoader(path.resolve(__dirname, "eagle"))
-const eagledex = { isOwner, isGroupOwner, isMainOwner, reply,replymenu,sendBtn,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,conn,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,loading,quotedMessage,sender,senderNumber,downloadContentFromMessage,pushname,participants,generateWAMessageFromContent,proto,mess,msgR,ephoto,trashgc,db:global.db,setting,budy}
+const eagledex = { isOwner, isGroupOwner, isMainOwner, isBot, reply,replymenu,sendBtn,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,conn,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,loading,quotedMessage,sender,senderNumber,downloadContentFromMessage,pushname,participants,generateWAMessageFromContent,proto,mess,msgR,ephoto,trashgc,db:global.db,setting,budy}
 for (let plugin of plugins) {
 if (plugin.command.find(e => e == command.toLowerCase())) {
 pluginsDisable = false

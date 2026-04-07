@@ -15,14 +15,14 @@ const MAIN_TOGGLES = {
     autobio:     { key: 'autobio',    label: 'Auto Bio' },
 };
 
-let eagleplug = async (m, { reply, command, args, q, isOwner, isMainOwner, botNumber, db }) => {
+let eagleplug = async (m, { reply, command, args, q, isBot, isMainOwner, botNumber, db }) => {
     const cmd = command.toLowerCase();
     const toggle = BOT_TOGGLES[cmd] || MAIN_TOGGLES[cmd];
     if (!toggle) return;
 
-    // Per-bot commands: isOwner (main owner OR the connected bot number)
+    // Per-bot commands: ONLY the bot's own number can set these (no cross-bot control)
     // Main-only commands: isMainOwner (only 254717459770)
-    if (BOT_TOGGLES[cmd] && !isOwner) return reply(global.mess?.owner || '❌ Owner only.');
+    if (BOT_TOGGLES[cmd] && !isBot) return reply(global.mess?.owner || '❌ This can only be set by the bot itself.');
     if (MAIN_TOGGLES[cmd] && !isMainOwner) return reply(global.mess?.owner || '❌ Owner only.');
 
     if (!args[0]) return reply(S(`⚙️ ${toggle.label}`, [`*Usage:* .${command} on/off`]));
