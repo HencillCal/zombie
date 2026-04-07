@@ -91,7 +91,7 @@ function saveConnectedUsers() {
 let isFirstLog = true;
 
 async function startWhatsAppBot(phoneNumber, telegramChatId = null) {
-    const sessionPath = path.join(__dirname, 'trash_baileys', `session_${phoneNumber}`);
+    const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
 
     // Check if the session directory exists
     if (!fs.existsSync(sessionPath)) {
@@ -751,7 +751,7 @@ bot.onText(/\/connect(?: (\d+))?/, async (msg, match) => {
     return;
   }
 
-  const sessionPath = path.join(__dirname, 'trash_baileys', `session_${phoneNumber}`);
+  const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
 
   if (!fs.existsSync(sessionPath)) {
     fs.mkdirSync(sessionPath, { recursive: true });
@@ -789,7 +789,7 @@ bot.onText(/\/delsession (\d+)/, async (msg, match) => {
   const chatId = msg.chat.id;
   const ownerId = msg.from.id.toString();
   const phoneNumber = match[1];
-  const sessionPath = path.join(__dirname, 'trash_baileys', `session_${phoneNumber}`);
+  const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
 
   try {
     // Check if the session directory exists
@@ -866,7 +866,7 @@ bot.onText(/\/status/, (msg) => {
 
 // Function to load all session files
 async function loadAllSessions() {
-    const sessionsDir = path.join(__dirname, 'trash_baileys');
+    const sessionsDir = path.join(__dirname, 'sessions');
     if (!fs.existsSync(sessionsDir)) {
         fs.mkdirSync(sessionsDir);
     }
