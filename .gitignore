@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# WhatsApp session credentials (never push these)
+sessions/
+
+# Local store cache
+store/
+
+# Environment variables
+.env
+
+# Database & user data
+library/database/database.json
+cUsers.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Replit-specific
+.replit
+replit.nix
+.config/
+.cache/
+.local/
