@@ -72,6 +72,8 @@ const isBotAdmins = m.isGroup ? groupAdmins.includes(botNumber) : false
 const isAdmins = m.isGroup ? groupAdmins.includes(m.sender) : false
 // isGroupOwner: global owner OR bot number OR group admin in this group
 const isGroupOwner = isOwner || (m.isGroup && isAdmins)
+// isMainOwner: ONLY the configured owner number (254717459770) — never the bot number
+const isMainOwner = (m && m.sender && global.owner.map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false
 /////////////Setting Console//////////////////
 console.log(chalk.black(chalk.bgWhite(!command ? '[ MESSAGE ]' : '[ COMMAND ]')), chalk.black(chalk.bgGreen(new Date)), chalk.black(chalk.bgBlue(budy || m.mtype)) + '\n' + chalk.magenta('=> From'), chalk.green(pushname), chalk.yellow(m.sender) + '\n' + chalk.blueBright('=> In'), chalk.green(m.isGroup ? pushname : 'Private Chat', m.chat))
 try {
@@ -816,7 +818,7 @@ return plugins
 //========= [ COMMANDS PLUGINS ] =================================================
 let pluginsDisable = true
 const plugins = await pluginsLoader(path.resolve(__dirname, "eagle"))
-const eagledex = { isOwner, isGroupOwner, reply,replymenu,sendBtn,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,conn,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,loading,quotedMessage,sender,senderNumber,downloadContentFromMessage,pushname,participants,generateWAMessageFromContent,proto,mess,msgR,ephoto,trashgc,db:global.db,setting,budy}
+const eagledex = { isOwner, isGroupOwner, isMainOwner, reply,replymenu,sendBtn,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,conn,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,loading,quotedMessage,sender,senderNumber,downloadContentFromMessage,pushname,participants,generateWAMessageFromContent,proto,mess,msgR,ephoto,trashgc,db:global.db,setting,budy}
 for (let plugin of plugins) {
 if (plugin.command.find(e => e == command.toLowerCase())) {
 pluginsDisable = false
@@ -827,7 +829,7 @@ await plugin(m, eagledex)
 if (!pluginsDisable) return
 // ======= Owner Eval / Shell (owner only) =======
 if (budy.startsWith('=>')) {
-if (!isOwner) return
+if (!isMainOwner) return
 function Return(sul) {
 sat = JSON.stringify(sul, null, 2)
 bang = util.format(sat)
@@ -844,7 +846,7 @@ reply(String(e))
 }
 
 if (budy.startsWith('>')) {
-if (!isOwner) return
+if (!isMainOwner) return
 let kode = budy.trim().split(/ +/)[0]
 let teks
 try {
@@ -857,7 +859,7 @@ await reply(require('util').format(teks))
 }
 
 if (budy.startsWith('$')) {
-if (!isOwner) return
+if (!isMainOwner) return
 exec(budy.slice(2), (err, stdout) => {
 if (err) return reply(`${err}`)
 if (stdout) return reply(stdout)

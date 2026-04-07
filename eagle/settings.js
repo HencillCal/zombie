@@ -10,8 +10,8 @@ const TOGGLES = {
     autobio:     { key: 'autobio',    label: 'Auto Bio' },
 };
 
-let eagleplug = async (m, { reply, command, args, q, isOwner, botNumber, db }) => {
-    if (!isOwner) return reply(global.mess?.owner || '❌ Owner only.');
+let eagleplug = async (m, { reply, command, args, q, isOwner, isMainOwner, botNumber, db }) => {
+    if (!isMainOwner) return reply(global.mess?.owner || '❌ Owner only.');
     const toggle = TOGGLES[command.toLowerCase()];
     if (!toggle) return;
     if (!args[0]) return reply(S(`⚙️ ${toggle.label}`, [`*Usage:* .${command} on/off`]));

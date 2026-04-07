@@ -1,8 +1,8 @@
 const axios = require('axios');
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { reply, isOwner }) => {
-    if (!isOwner) return reply(global.mess?.owner || '❌ Owner only.');
+let eagleplug = async (m, { reply, isOwner, isMainOwner }) => {
+    if (!isMainOwner) return reply(global.mess?.owner || '❌ Owner only.');
     const { appname, herokuapi } = require('../set.js');
     if (!appname || !herokuapi) {
         return reply(S('⚠️ Update Error', [
