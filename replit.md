@@ -15,7 +15,7 @@ A multi-functional WhatsApp + Telegram bot built with Node.js. The WhatsApp bot 
 - `index.js` - Main entry point; initializes WhatsApp and Telegram bots
 - `server.js` - Process wrapper that auto-restarts `index.js` on crash
 - `eagle.js` - Core message handling and command routing
-- `trashenv.js` - Global environment/config variables
+- `zynex.js` - Global environment/config variables
 - `config.json` - Bot configuration (prefix, bot name, Telegram token, owner ID)
 - `trashplugs/` - Plugin directory with individual command implementations
 - `library/lib/` - Utility functions, database adapters, media helpers
