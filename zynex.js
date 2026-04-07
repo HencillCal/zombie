@@ -27,7 +27,7 @@ global.caption = "𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 media"
 //━━━━━━━━━━━━━━━━━━━━━━━━//
 // Sticker Marker
 global.packname = process.env.PACK_NAME ||'𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'
-global.packname = process.env.AUTHOR||'🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐏𝐀𝐂𝐊𝐒‣—'
+global.packname = process.env.AUTHOR||'𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'
 //━━━━━━━━━━━━━━━━━━━━━━━━//
 // Respon Message
 global.mess = {

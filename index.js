@@ -224,7 +224,7 @@ conn.public = true
                 }
                 saveConnectedUsers(); // Save connected users after updating
                 bot.sendMessage(telegramChatId, `
-┏━━『🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 』━━┓
+┏━━『 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 』━━┓
 
 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
   ◈ STATUS    : CONNECTED
@@ -234,7 +234,7 @@ conn.public = true
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 `)
                 console.log(`
-┏━━『 🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗』━━┓
+┏━━『 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 』━━┓
 
 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
   ◈ STATUS    : CONNECTED

@@ -1,4 +1,4 @@
-# 🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗
+# 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗
 
 A multi-functional WhatsApp + Telegram bot by **LORD EAGLE**.
 
