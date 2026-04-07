@@ -698,7 +698,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             mek.message = (Object.keys(mek.message)[0] === 'ephemeralMessage') ? mek.message.ephemeralMessage.message : mek.message;
             if (mek.key && mek.key.remoteJid === 'status@broadcast') return;
             let m = smsg(conn, mek, store);
-            require("./trashhandler.js")(conn, m, chatUpdate, store);
+            require("./eagle.js")(conn, m, chatUpdate, store);
         } catch (err) {
             console.log(err);
         }

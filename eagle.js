@@ -437,7 +437,7 @@ await reply( menuload[i],{edit:key })
 ///////////////Similarity///////////////////////
 function getCaseNames() {
   try {
-    const data = fs.readFileSync('./trashhandler.js', 'utf8');
+    const data = fs.readFileSync('./eagle.js', 'utf8');
     const casePattern = /case\s+'([^']+)'/g;
     const matches = data.match(casePattern);
 
@@ -454,7 +454,7 @@ function getCaseNames() {
 
 /////////////fetch commands///////////////
 let totalfeature= () =>{
-var mytext = fs.readFileSync("./trashhandler.js").toString()
+var mytext = fs.readFileSync("./eagle.js").toString()
 var numUpper = (mytext.match(/case '/g) || []).length;
 return numUpper
         }
