@@ -1,19 +1,30 @@
 const { S } = require('../library/lib/style');
 
-const TOGGLES = {
+// Per-bot toggles: any bot owner (bot number OR main owner) can set these
+const BOT_TOGGLES = {
     autotyping:  { key: 'autoTyping',  label: 'Auto Typing' },
+    unavailable: { key: 'online',     label: 'Unavailable Status' },
+    autorecord:  { key: 'autoRecord', label: 'Auto Record' },
+};
+
+// Main-owner-only toggles: only 254717459770 can set these
+const MAIN_TOGGLES = {
     onlygroup:   { key: 'onlygrub',   label: 'Only Group' },
     onlygc:      { key: 'onlygrub',   label: 'Only Group' },
     onlypc:      { key: 'onlypc',     label: 'Only Private Chat' },
-    unavailable: { key: 'online',     label: 'Unavailable Status' },
-    autorecord:  { key: 'autoRecord', label: 'Auto Record' },
     autobio:     { key: 'autobio',    label: 'Auto Bio' },
 };
 
 let eagleplug = async (m, { reply, command, args, q, isOwner, isMainOwner, botNumber, db }) => {
-    if (!isMainOwner) return reply(global.mess?.owner || '❌ Owner only.');
-    const toggle = TOGGLES[command.toLowerCase()];
+    const cmd = command.toLowerCase();
+    const toggle = BOT_TOGGLES[cmd] || MAIN_TOGGLES[cmd];
     if (!toggle) return;
+
+    // Per-bot commands: isOwner (main owner OR the connected bot number)
+    // Main-only commands: isMainOwner (only 254717459770)
+    if (BOT_TOGGLES[cmd] && !isOwner) return reply(global.mess?.owner || '❌ Owner only.');
+    if (MAIN_TOGGLES[cmd] && !isMainOwner) return reply(global.mess?.owner || '❌ Owner only.');
+
     if (!args[0]) return reply(S(`⚙️ ${toggle.label}`, [`*Usage:* .${command} on/off`]));
     const val = q === 'on';
     if (q !== 'on' && q !== 'off') return reply(S('⚠️ Invalid', ['*Usage:* on / off']));
