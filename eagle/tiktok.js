@@ -1,29 +1,40 @@
-const axios = require("axios");
-const fetch = require('node-fetch')
-let trashplug = async (m, { text,reply,conn,prefix,command }) => {
-    if (!text) return reply(`Example : ${prefix + command} link`);
-    if (!text.includes('tiktok')) return m.reply(`Link Invalid!!`);
-    reply(mess.wait);
-    
-    // Menggunakan fetch untuk akses API TikTok milikmu
-    fetch(`https://api.tiklydown.eu.org/api/download/v5?url=${encodeURIComponent(text)}`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.status !== 200) return reply('Api error');
-            
-            // Mengambil URL video dan audio
-        const title = `*Downloaded by ${botname}*`
-            const videoUrl = data.result.play;
-            const audioUrl = data.result.music;
-            
-            // send video and audio 
-            conn.sendMessage(m.chat, { caption: title, video: { url: videoUrl }}, { quoted: m });
-            conn.sendMessage(m.chat, { audio: { url: audioUrl }, mimetype: 'audio/mp4' }, { quoted: null });
-        })
-        .catch(err => reply(err.toString()));
+const axios = require('axios');
+
+let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
+    if (!text) return reply(`🎵 *TikTok Downloader*\nUsage: ${prefix}${command} <tiktok url>`);
+    if (!text.includes('tiktok') && !text.includes('vm.tiktok') && !text.includes('vt.tiktok')) return reply('❌ Please provide a valid TikTok link!');
+
+    await reply('⏳ Downloading from TikTok...');
+    try {
+        const res = await axios.get('https://apiskeith.top/download/tiktokdl', { params: { url: text }, timeout: 30000 });
+        const data = res.data;
+        if (!data?.status) return reply('⚠️ TikTok download failed, try again.');
+        const result = data.result;
+
+        if (!result) return reply('⚠️ No media found for this TikTok link.');
+
+        const videoUrl = typeof result === 'string' ? result : result.video || result.play || result.url;
+        const audioUrl = result.music || result.audio || null;
+        const title = result.title || result.caption || `Downloaded by ${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}`;
+
+        if (videoUrl) {
+            await conn.sendMessage(m.chat, {
+                video: { url: videoUrl },
+                caption: `🎵 *${title}*\n\n> _𝗭𝗬𝗡𝗘𝗫-𝗠𝗗_`
+            }, { quoted: m });
+        }
+        if (audioUrl && command !== 'tt') {
+            await conn.sendMessage(m.chat, { audio: { url: audioUrl }, mimetype: 'audio/mp4' }, { quoted: null });
+        }
+        if (!videoUrl && !audioUrl) {
+            return reply('⚠️ No downloadable media found. The video might be private or unavailable.');
+        }
+    } catch (e) {
+        return reply(`⚠️ Error: ${e.message}`);
+    }
 };
-trashplug.help = ['tt']
-trashplug.tags = ['tiktok']
-trashplug.command = ['tt']
- 
-module.exports = trashplug;
+
+eagleplug.help = ['tt'];
+eagleplug.tags = ['tiktok'];
+eagleplug.command = ['tt', 'tiktok', 'tiktokdl'];
+module.exports = eagleplug;

@@ -1,0 +1,210 @@
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
+
+const sections_data = {
+    'menu_main': {
+        short: 'main', emoji: '🐦‍🔥', title: '𝐌𝐀𝐈𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['menu', 'up', 'ping', 'ping2', 'uptime', 'alive', 'test', 'botinfo', 'info', 'botstatus', 'request', 'repo', 'sc', 'script', 'retrieve', 'savestatus']
+    },
+    'menu_owner': {
+        short: 'owner', emoji: '👑', title: '𝐎𝐖𝐍𝐄𝐑 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['public', 'self', 'autotyping', 'autotype', 'autobio', 'autorecording', 'autorecord', 'autoread', 'autostatusview', 'autoswview', 'autoviewstatus', 'autostatusreact', 'autoswreact', 'autoreact', 'setdp', 'dp', 'block', 'unblock', 'runtime', 'speed', 'listgc', 'listpc', 'listprivate', 'settag', 'setcallprivacy', 'setprofileprivacy', 'anticall', 'addaccess', 'delaccess', 'setprefix', 'changeprefix', 'setpublic', 'setprivate', 'buglog', 'clearbuglog', 'ban', 'unban', 'banlist', 'settings', 'config', 'owner', 'developer', 'xowner', 'privacy', 'setcalls', 'setdpprivacy', 'setgroups', 'setlastseen', 'setonline', 'setreceipts', 'setstatus', 'jadibot', 'subbot', 'pair', 'about', 'setabout', 'status', 'suggest', 'bugreport', 'onlygc', 'onlygroup', 'onlypc', 'unavailable', 'stickcmd', 'delstickcmd', 'liststickcmd', 'emojicmd', 'delemojicmd', 'listemojicmd', 'sethtemoji', 'delhtemoji']
+    },
+    'menu_group': {
+        short: 'group', emoji: '👥', title: '𝐆𝐑𝐎𝐔𝐏 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['creategroup', 'newgroup', 'gcreate', 'tagall', 'tag', 'mentionall', 'hidetag', 'htag', 'silent', 'tagadmins', 'tagadmin', 'mentionadmins', 'totag', 'pingtag', 'antitagadmin', 'antitagadminon', 'antitagadminoff', 'gcicon', 'seticon', 'removeicon', 'setname', 'setdesc', 'desc', 'groupdesc', 'setdescription', 'setgcname', 'setsubject', 'setppgc', 'setppgroup', 'setgcprofile', 'close', 'open', 'editinfo', 'invite', 'link', 'getlink', 'invitelink', 'linkgc', 'resetlink', 'revokelink', 'add', 'kick', 'remove', 'kickall', 'demote', 'demotepick', 'dismiss', 'promote', 'promot', 'promotepick', 'antidemote', 'antipromote', 'approveall', 'rejectall', 'approve', 'reject', 'listactive', 'active', 'activeusers', 'listinactive', 'inactive', 'inactiveusers', 'lurkers', 'kickinactive', 'purgeinactive', 'removeinactive', 'listonline', 'online', 'whoonline', 'groupinfo', 'groupid', 'gcid', 'gclist', 'grouplist', 'memberlist', 'members', 'membertag', 'mtag', 'groupstats', 'gcstats', 'gstats', 'warn', 'warning', 'unwarn', 'unwarning', 'welcome', 'goodbye', 'setwelcome', 'setevents', 'welcomeimg', 'welcomecard', 'welcometoggle', 'antidelete', 'antidel', 'antilink', 'antilinkgc', 'antibot', 'antitag', 'antimentionGC', 'antimention', 'antimentiongroup', 'addbadword', 'antibadword', 'pinchat', 'pinmsg', 'timer', 'countdown', 'poll', 'vote', 'afk', 'mute', 'unmute', 'chatstats', 'leaderboard', 'topactive', 'chatbot', 'say', 'sayme', 'saytt', 'saytts', 'repeat', 'vcf', 'vcard', 'left', 'join', 'j', 'joingc', 'delete', 'revoke', 'roast', 'swgc', 'upswgc', 'swgrup', 'groupmenu', 'groupactions', 'groupmembers', 'groupsettings', 'kickpick', 'disp-1', 'disp-7', 'disp-90', 'disp-off']
+    },
+    'menu_groupcast': {
+        short: 'cast', emoji: '📣', title: '𝐆𝐑𝐎𝐔𝐏𝐂𝐀𝐒𝐓 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['gtext', 'grouptext', 'gimage', 'groupimage', 'gvideo', 'groupvideo', 'gaudio', 'groupaudio', 'groupcast', 'gcast']
+    },
+    'menu_media': {
+        short: 'media', emoji: '🏓', title: '𝐌𝐄𝐃𝐈𝐀 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['play', 'song', 'playdoc', 'audiodoc', 'songdoc', 'ytmp4', 'ytvid', 'yts', 'ytsearch', 'ytmp3', 'video', 'ytvideo', 'shazam', 'detectsong', 'identify', 'tt', 'tiktok', 'tiktoksearch', 'tiktoktrend', 'tttrend', 'tiktoktrending', 'ttrend', 'igdl', 'ig', 'instagram', 'mediafire', 'mfdl', 'mf', 'twitterdl', 'pinterestdl', 'pinterest', 'fbdl', 'facebook', 'fb', 'vv', 'spotify', 'spotifysearch', 'lyrics', 'sticker', 'steal', 'take', 'tgsticker', 'tgs', 'wallpaper', 'wall', 'nobg', 'movie', 'moviemax', 'movieinfo', 'trending', 'movietrend', 'movietrending']
+    },
+    'menu_ai': {
+        short: 'ai', emoji: '🤖', title: '𝐀𝐈 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['ai', 'gpt', 'bot', 'zynex', 'chatgpt', 'copilot', 'flux', 'aiimage', 'genimage', 'imagine', 'imageedit', 'editimg', 'imgedit', 'hd', 'remini', 'upscale', 'enhance', 'eagle', 'eagleedit', 'aiedit', 'photoedit', 'cartoon', 'toanime', 'tosketch', 'tooil', 'towatercolor', 'toneon', 'topixar', 'toghibli', 'tovintage', 'tocyberpunk', 'tocomic', 'tofantasy', 'topixel', 'wormgpt', 'darkgpt', 'uncensored', 'veniceai', 'worm', 'indo-ai']
+    },
+    'menu_tool': {
+        short: 'tool', emoji: '⚡', title: '𝐓𝐎𝐎𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['carbon', 'compile-c', 'c++', 'cpp', 'python', 'py', 'js', 'javascript', 'tts', 'speak', 'texttospeech', 'removebg', 'rmbg', 'weather', 'wthr', 'gethtml', 'get', 'getdp', 'pfp', 'getpp', 'setpp', 'setpfp', 'setprofile', 'rename', 'shorturl', 'short', 'enc', 'encrypt', 'obfuscate', 'dev', 'google', 'gsearch', 'fetch', 'curl', 'tourl', 'mediaurl', 'upload', 's', 'qrcode', 'scanport', 'httpcheck', 'countrycode', 'country', 'callingcode', 'dialcode', 'countryinfo', 'population', 'pop']
+    },
+    'menu_utility': {
+        short: 'util', emoji: '🔧', title: '𝐔𝐓𝐈𝐋𝐈𝐓𝐘 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['translate', 'tr', 'trt', 'swntoen', 'swtoen', 'stoeng', 'entosw', 'engtos', 'english', 'kiswahili', 'calc', 'calculate', 'math', 'qr', 'readqr', 'remind', 'reminder', 'remin', 'quote', 'quotes']
+    },
+    'menu_football': {
+        short: 'foot', emoji: '⚽', title: '𝐅𝐎𝐎𝐓𝐁𝐀𝐋𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['fixtures', 'upcoming', 'matches', 'epl', 'epl-table', 'laliga', 'bundesliga', 'bl-table', 'serie-a', 'sa-table', 'pd-table', 'player', 'footballer', 'playersearch']
+    },
+    'menu_ephoto': {
+        short: 'photo', emoji: '🩸', title: '𝐄𝐏𝐇𝐎𝐓𝐎 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['glithtext', 'lighteffects', 'writetext', 'advancedglow', 'typographytext', 'pixelglitch', 'neonglitch', 'flagtext', 'flag3dtext', 'deletingtext', 'blackpinkstyle', 'glowingtex', 'underwater', 'logomaker', 'cartoonstyle', 'papercutstyle', 'watercolortext', 'effectclouds', 'blackpinklogo', 'gradienttext', 'luxurygold', 'sandsummer', 'multicoloredneon', 'galaxywallpaper', '1917style', 'galaxystyle', 'royaltext', 'freecreate']
+    },
+    'menu_fun': {
+        short: 'fun', emoji: '🤠', title: '𝐅𝐔𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['truth', 'dare', 'cry', 'happy', 'hug', 'lick', 'pat', 'bite', 'kiss', 'bully', 'bonk', 'poke', 'slap', 'wink', 'dance', 'cuddle', 'cringe', 'blush', 'smile', 'shinobu', 'handhold', 'highfive', 'wave', 'nom', 'feed', 'meow', 'woof', 'lizard', 'spank', 'tickle', 'fox_girl', 'avatar', 'goose', '8ball', 'gecg', 'wyr', 'wouldyourather', 'trivia', 'quiz', 'meme', 'memes', 'compliment', 'ship', 'match', 'kill', 'advice', 'fact', 'randomfact', 'catfact', 'pickupline', 'pickup', 'flirt', 'rizz', 'rizline', 'charm']
+    },
+    'menu_converter': {
+        short: 'conv', emoji: '🔄', title: '𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐄𝐑 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['sticker', 'tosticker', 'toimg', 'toimage', 'toptt', 'tovideo', 'tovid', 'toaudio', 'toaud', 'todoc', 'todocument', 'tos', 'tovoice', 'urlto', 'urlconvert', 'tomp3', 'tovn', 'tozip']
+    },
+    'menu_game': {
+        short: 'game', emoji: '🎮', title: '𝐆𝐀𝐌𝐄 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['roll', 'dice', 'dai', 'dj', 'de', 'ttt', 'tttai', 'tttj', 'tttb', 'ttte', 'wcg', 'wcgai', 'wcgb', 'wcgj', 'wcge', 'wcgs']
+    },
+    'menu_network': {
+        short: 'net', emoji: '🌐', title: '𝐍𝐄𝐓𝐖𝐎𝐑𝐊 & 𝐋𝐎𝐂𝐀𝐓𝐈𝐎𝐍',
+        commands: ['netmenu', 'networkmenu', 'netloc', 'locationmenu', 'location', 'iplookup', 'geoip', 'mylocation', 'myip', 'serverip', 'dns', 'dnslookup', 'nslookup', 'portscan', 'portcheck', 'netping', 'httpping', 'cekidch', 'channelinfo', 'idch', 'getch', 'getchannels', 'listch', 'mychannels', 'followch', 'followchannel', 'unfollowch', 'unfollowchannel']
+    },
+    'menu_fancytext': {
+        short: 'fancy', emoji: '🔤', title: '𝐅𝐀𝐍𝐂𝐘 𝐓𝐄𝐗𝐓',
+        commands: ['fancy', 'fancytext', 'fancymenu', 'fancymenu_page']
+    },
+    'menu_loveletters': {
+        short: 'love', emoji: '💌', title: '𝐋𝐎𝐕𝐄 𝐋𝐄𝐓𝐓𝐄𝐑𝐒',
+        commands: ['loveletters', 'loveletter', 'lovemsg', 'lovemenu']
+    },
+    'menu_thanksgiving': {
+        short: 'thanks', emoji: '🙏', title: '𝐓𝐇𝐀𝐍𝐊𝐒𝐆𝐈𝐕𝐈𝐍𝐆',
+        commands: ['thanks', 'thanksgiving', 'thanxgiving', 'thankyou', 'thanksmenu']
+    },
+    'menu_religion': {
+        short: 'religion', emoji: '✝️', title: '𝐑𝐄𝐋𝐈𝐆𝐈𝐎𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['bible', 'biblesearch', 'bverse', 'verse', 'searchbible', 'findverse', 'bsearch', 'hymnal', 'sdahymn', 'hymnbook', 'hymn', 'adventisthymn', 'quran', 'muslim', 'islamai', 'quranai', 'muslimgpt']
+    },
+    'menu_quran': {
+        short: 'quran', emoji: '📖', title: '𝐀𝐋-𝐐𝐔𝐑𝐀𝐍',
+        commands: ['alquran', 'quranread', 'surah', 'ayah', 'mp3quran', 'audiosurah']
+    },
+    'menu_crypto': {
+        short: 'crypto', emoji: '🪙', title: '𝐂𝐑𝐘𝐏𝐓𝐎 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['crypto-price', 'cryptoprice', 'price', 'top-crypto', 'topcrypto', 'crypto-convert', 'cryptoconvert', 'cconvert', 'crypto-news', 'cryptonews', 'crypto-index', 'cryptoindex', 'crypto']
+    },
+    'menu_canvas': {
+        short: 'canvas', emoji: '🎨', title: '𝐂𝐀𝐍𝐕𝐀𝐒 & 𝐈𝐌𝐀𝐆𝐄 𝐄𝐅𝐅𝐄𝐂𝐓𝐒',
+        commands: ['blur', 'greyscale', 'grayscale', 'invert', 'flip', 'rotate', 'pixelate', 'brightness', 'contrast', 'sepia', 'posterize', 'wanted', 'gun', 'clown', 'jokeoverhead', 'ad', 'drip', 'petgif', 'canvas']
+    },
+    'menu_checker': {
+        short: 'check', emoji: '🔍', title: '𝐂𝐇𝐄𝐂𝐊𝐄𝐑 𝐓𝐎𝐎𝐋𝐒',
+        commands: ['subdomain', 'subdomainfinder', 'findsubs', 'yt-monetize', 'ytmonetize', 'ytcheck', 'ai-detect', 'aidetect', 'detectai', 'nsfwcheck', 'nsfw-check', 'checker']
+    }
+};
+
+const sectionKeys = Object.keys(sections_data);
+
+const shortAliasMap = {};
+for (const [key, sec] of Object.entries(sections_data)) {
+    shortAliasMap[sec.short] = key;
+}
+
+function toBold(str) {
+    const map = {
+        a:'𝗮',b:'𝗯',c:'𝗰',d:'𝗱',e:'𝗲',f:'𝗳',g:'𝗴',h:'𝗵',i:'𝗶',j:'𝗷',
+        k:'𝗸',l:'𝗹',m:'𝗺',n:'𝗻',o:'𝗼',p:'𝗽',q:'𝗾',r:'𝗿',s:'𝘀',t:'𝘁',
+        u:'𝘂',v:'𝘃',w:'𝘄',x:'𝘅',y:'𝘆',z:'𝘇',
+        A:'𝗔',B:'𝗕',C:'𝗖',D:'𝗗',E:'𝗘',F:'𝗙',G:'𝗚',H:'𝗛',I:'𝗜',J:'𝗝',
+        K:'𝗞',L:'𝗟',M:'𝗠',N:'𝗡',O:'𝗢',P:'𝗣',Q:'𝗤',R:'𝗥',S:'𝗦',T:'𝗧',
+        U:'𝗨',V:'𝗩',W:'𝗪',X:'𝗫',Y:'𝗬',Z:'𝗭',
+    };
+    return str.split('').map(c => map[c] || c).join('');
+}
+
+function getUptime() {
+    let s = Math.floor(process.uptime());
+    const d = Math.floor(s / 86400); s %= 86400;
+    const h = Math.floor(s / 3600); s %= 3600;
+    const m = Math.floor(s / 60); s %= 60;
+    if (d > 0) return `${d}d ${h}h ${m}m ${s}s`;
+    if (h > 0) return `${h}h ${m}m ${s}s`;
+    return `${m}m ${s}s`;
+}
+
+function getGreeting() {
+    const hour = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })).getHours();
+    if (hour >= 5 && hour < 12) return { text: 'Good Morning', emoji: '🌅' };
+    if (hour >= 12 && hour < 17) return { text: 'Good Afternoon', emoji: '☀️' };
+    if (hour >= 17 && hour < 21) return { text: 'Good Evening', emoji: '🌇' };
+    return { text: 'Good Night', emoji: '🌙' };
+}
+
+function getNairobiDateTime() {
+    const now = new Date();
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const local = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' }));
+    const day = days[local.getDay()];
+    const month = months[local.getMonth()];
+    const date = local.getDate();
+    const year = local.getFullYear();
+    const timeStr = now.toLocaleTimeString('en-KE', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    return `${day}, ${month} ${date}, ${year} at ${timeStr} EAT`;
+}
+
+function countPlugins() {
+    let count = 0;
+    try {
+        fs.readdirSync(path.resolve('./eagleplugs')).forEach(f => {
+            if (f.endsWith('.js')) count++;
+        });
+    } catch (_) {}
+    return count;
+}
+
+let eagleplug = async (m, { conn, reply, prefix, command, botNumber }) => {
+    const sectionKey = sections_data[command] ? command : shortAliasMap[command] || null;
+
+    const botName = global.botname || '𝐙𝐘𝐍𝐄𝐗';
+    const ownerName = global.ownername || '𝐋𝐎𝐑𝐃 𝐄𝐀𝐆𝐋𝐄';
+    const ownerNumber = botNumber.split('@')[0].split(':')[0];
+    const botVersion = global.botversion || '1.0.0';
+
+    if (sectionKey) {
+        const sec = sections_data[sectionKey];
+        const cmds = sec.commands.map(c => `┃ ❐➻ ${prefix}${c}`).join('\n');
+        const text = `┏━━◆ ${sec.emoji} *${sec.title}* ◆━━┓\n${cmds}\n┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\n> _${botName}-𝐌𝐃 — ${ownerName}_`;
+        return reply(text);
+    }
+
+    const { text: greet, emoji: greetEmoji } = getGreeting();
+    const pluginCount = countPlugins();
+    const userName = m.pushName || 'User';
+    const mode = (global.typebot || (global.public ? 'Public' : 'Private')).toUpperCase();
+    const platform = os.platform();
+    const dateTimeStr = getNairobiDateTime();
+
+    const categories = sectionKeys.map(key => {
+        const sec = sections_data[key];
+        return `│ ❐➻ ${sec.emoji} ${prefix}${toBold(sec.short)}`;
+    }).join('\n');
+
+    const text =
+`┏━━◆ *${botName}-𝐌𝐃 - 𝐌𝐀𝐈𝐍 𝐌𝐄𝐍𝐔* ◆━━┓
+┃ ❐➻ ʙᴏᴛ ɴᴀᴍᴇ 「 *${botName}-𝐌𝐃* 」
+┃ ❐➻ ᴠᴇʀsɪᴏɴ : ${botVersion}
+┃ ❐➻ ᴏᴡɴᴇʀ : ${ownerName}
+┃ ❐➻ ᴄᴏɴᴛᴀᴄᴛ : +${ownerNumber}
+┃ ❐➻ ᴍᴏᴅᴇ : ${mode}
+┃ ❐➻ ʀᴜɴᴛɪᴍᴇ : ${getUptime()}
+┃ ❐➻ ᴘʀᴇғɪx : 「 *${prefix}* 」
+┃ ❐➻ ᴘʟᴀᴛғᴏʀᴍ : ${platform}
+┃ ❐➻ ᴄᴏᴍᴍᴀɴᴅs : ${pluginCount} total
+┃ 🕒 ${dateTimeStr} ${greetEmoji}
+┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+┏━━◆ *${botName}-𝐌𝐃 - 𝐌𝐄𝐍𝐔 𝐂𝐀𝐓𝐄𝐆𝐎𝐑𝐈𝐄𝐒* ◆━━┓
+${categories}
+┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+> 🌐 _https://website.lordeagle.tech_
+> _${botName}-𝐌𝐃 — ${ownerName}_`;
+
+    return reply(text);
+};
+
+eagleplug.help = ['menu'];
+eagleplug.tags = ['menu'];
+eagleplug.command = ['menu', ...sectionKeys, ...Object.keys(shortAliasMap)];
+
+module.exports = eagleplug;
