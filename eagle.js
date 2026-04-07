@@ -36,6 +36,7 @@ settings: {},
 ///////////database access/////////////////
 const { addPremiumUser, delPremiumUser } = require("./library/lib/premiun");
 const { color, bgcolor } = require('./library/lib/color.js');
+const { isRateLimited } = require('./library/lib/ratelimit');
 /////////exports////////////////////////////////
 module.exports = async (conn, m) => {
 try {
@@ -831,6 +832,14 @@ for (let plugin of plugins) {
 if (plugin.command.find(e => e == command.toLowerCase())) {
 pluginsDisable = false
 if (typeof plugin !== "function") return
+// Rate limit: 3 seconds per command per user (skip for owner)
+if (!isMainOwner) {
+  const wait = isRateLimited(sender, command, 3000)
+  if (wait) {
+    await reply(`⏳ Slow down! Please wait *${wait}s* before using *${prefix}${command}* again.`)
+    return
+  }
+}
 await plugin(m, eagledex)
 }
 }

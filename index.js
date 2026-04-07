@@ -72,6 +72,9 @@ const bot = new TelegramBot(BOT_TOKEN, { polling: true });
 const pairingCodes = new NodeCache({ stdTTL: 3600, checkperiod: 600 });
 const requestLimits = new NodeCache({ stdTTL: 120, checkperiod: 60 }); // Store request counts for 2 minutes
 let connectedUsers = {}; // Maps chat IDs to phone numbers
+const activeWASessions = new Set(); // Tracks currently live WA connections
+const pendingBroadcasts = new Map(); // Stores pending broadcast confirmations
+const pendingConnections = new Map(); // Tracks /connect timeouts per chatId
 const trashdev = '254788460895@s.whatsapp.net';
 const connectedUsersFilePath = path.join(__dirname, 'cUsers.json');
 const { smsg, formatp, tanggal, formatDate, getTime, isUrl, sleep, clockString, runtime, fetchJson, getBuffer, jsonformat, format, parseMention, getRandom, getGroupAdmins } = require('./library/lib/function.js')
@@ -178,6 +181,12 @@ conn.public = true
         const { connection, lastDisconnect } = update;
         if (connection === 'open') {
             await saveCreds();
+            activeWASessions.add(phoneNumber);
+            // Clear any pending connect timeout for this number
+            if (pendingConnections.has(phoneNumber)) {
+                clearTimeout(pendingConnections.get(phoneNumber));
+                pendingConnections.delete(phoneNumber);
+            }
             console.log(`Credentials saved successfully for ${phoneNumber}!`);
 
             // Send success messages to the user on Telegram
@@ -185,7 +194,9 @@ conn.public = true
                 if (!connectedUsers[telegramChatId]) {
                     connectedUsers[telegramChatId] = [];
                 }
-                                connectedUsers[telegramChatId].push({ phoneNumber, connectedAt: startTime });
+                if (!connectedUsers[telegramChatId].some(u => u.phoneNumber === phoneNumber)) {
+                    connectedUsers[telegramChatId].push({ phoneNumber, connectedAt: Date.now() });
+                }
                 saveConnectedUsers(); // Save connected users after updating
                 bot.sendMessage(telegramChatId, `
 ┏━━『🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 』━━┓
@@ -211,6 +222,7 @@ conn.public = true
             // Send a success message to the lord on WhatsApp
             
         } else if (connection === 'close') {
+            activeWASessions.delete(phoneNumber);
             if (lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) {
                 console.log(`Session closed for ${phoneNumber}. Attempting to restart...`);
                 startWhatsAppBot(phoneNumber, telegramChatId);
@@ -734,38 +746,31 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
 
 }
 bot.onText(/\/broadcast (.+)/, async (msg, match) => {
-    const adminIDs = JSON.parse(fs.readFileSync(adminFilePath, 'utf8'));
   const chatId = msg.chat.id;
   const senderId = msg.from.id.toString();
   const message = match[1];
 
-  if (!adminIDs.includes(senderId)) {
-    return bot.sendMessage(chatId, '❌ You are not authorized to use this command.');
+  if (senderId !== String(OWNER_ID)) {
+    return bot.sendMessage(chatId, '⛔ This command is restricted to the bot owner only.');
   }
 
-  if (!message) {
-    return bot.sendMessage(chatId, '⚠️ Please provide a message to broadcast.\nUsage: /broadcast Hello users!');
-  }
+  // Count recipients
+  const recipientIds = Object.keys(connectedUsers);
+  const bcId = `${senderId}_${Date.now()}`;
+  pendingBroadcasts.set(bcId, { message, senderId });
 
-  try {
-    const users = JSON.parse(fs.readFileSync('./cUsers.json'));
-    let success = 0;
-    let failed = 0;
-
-    for (const userId of users) {
-      try {
-        await bot.sendMessage(userId, `📢 *Broadcast Message:*\n\n${message}`, { parse_mode: 'Markdown' });
-        success++;
-      } catch {
-        failed++;
+  return bot.sendMessage(chatId,
+    `╭══〘 *📢 BROADCAST CONFIRM* 〙═⊷\n┃❍ *Recipients:* ${recipientIds.length} Telegram user(s)\n┃❍ *Message Preview:*\n┃❍ ${message.slice(0, 200)}${message.length > 200 ? '...' : ''}\n╰══════════════════\n\nConfirm broadcast?`,
+    {
+      parse_mode: 'Markdown',
+      reply_markup: {
+        inline_keyboard: [[
+          { text: '✅ Send Now', callback_data: `bc_confirm~${bcId}` },
+          { text: '❌ Cancel',   callback_data: `bc_cancel~${bcId}` },
+        ]]
       }
     }
-
-    bot.sendMessage(chatId, `✅ Broadcast complete.\n\nSuccess: ${success}\nFailed: ${failed}`);
-  } catch (error) {
-    console.error('Error broadcasting message:', error);
-    bot.sendMessage(chatId, 'Failed to broadcast message. Please try again later.');
-  }
+  );
 });
 
 // Handle /connect command
@@ -791,10 +796,30 @@ bot.onText(/\/connect(?: (\d+))?/, async (msg, match) => {
 
   const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
 
+  // Cancel any previous pending connect for the same number
+  if (pendingConnections.has(phoneNumber)) {
+    clearTimeout(pendingConnections.get(phoneNumber));
+  }
+
+  // Set a 2-minute timeout — if WA doesn't connect, clean up
+  const connectTimeout = setTimeout(() => {
+    if (!activeWASessions.has(phoneNumber)) {
+      bot.sendMessage(chatId,
+        `⏰ *Connection timed out* for \`${phoneNumber}\`.\nThe pairing code was not used within 2 minutes.\nPlease run /connect again if you still want to connect.`,
+        { parse_mode: 'Markdown' }
+      );
+      // Clean up the session folder so it doesn't persist as a ghost session
+      const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+      try { if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true }); } catch (_) {}
+    }
+    pendingConnections.delete(phoneNumber);
+  }, 2 * 60 * 1000);
+  pendingConnections.set(phoneNumber, connectTimeout);
+
   if (!fs.existsSync(sessionPath)) {
     fs.mkdirSync(sessionPath, { recursive: true });
     console.log(`Session directory created for ${phoneNumber}.`);
-    bot.sendMessage(chatId, `✅ Session created for *${phoneNumber}*. Generating pairing code...`, { parse_mode: 'Markdown' });
+    bot.sendMessage(chatId, `✅ Session created for *${phoneNumber}*. Generating pairing code...\n⏰ You have *2 minutes* to scan/enter the code.`, { parse_mode: 'Markdown' });
     startWhatsAppBot(phoneNumber, chatId).catch(err => {
       console.log('Error:', err);
       bot.sendMessage(chatId, '❌ An error occurred while connecting. Please try again.');
@@ -820,8 +845,7 @@ bot.onText(/\/runtime/, async (msg) => {
   if (String(msg.from.id) !== String(OWNER_ID)) {
     return bot.sendMessage(chatId, '⛔ This command is restricted to the bot owner only.');
   }
-  const botStartTime = Date.now();
-  const uptime = Math.floor((Date.now() - botStartTime) / 1000);
+  const uptime = Math.floor((Date.now() - startTime) / 1000);
   bot.sendMessage(chatId, `⚡ Bot has been running for: *${formatRuntime(uptime)}*`, { parse_mode: 'Markdown' });
 });
 // Handle /delsession command
@@ -860,6 +884,24 @@ bot.onText(/\/delsession (\d+)/, async (msg, match) => {
     
             
      
+// Handle /help command
+bot.onText(/\/help/, (msg) => {
+  const chatId = msg.chat.id;
+  const isOwner = String(msg.from.id) === String(OWNER_ID);
+  const publicCmds = `╭══〘 *📖 ZYNEX-MD HELP* 〙═⊷
+┃❍ /start — Show main menu & buttons
+┃❍ /connect <number> — Connect a WhatsApp number
+┃❍ /delsession <number> — Delete a session
+┃❍ /help — Show this help message
+╰══════════════════`;
+  const ownerCmds = `\n╭══〘 *🔐 OWNER COMMANDS* 〙═⊷
+┃❍ /status — View all connected sessions
+┃❍ /runtime — View bot uptime
+┃❍ /broadcast <msg> — Broadcast to all users
+╰══════════════════`;
+  bot.sendMessage(chatId, isOwner ? publicCmds + ownerCmds : publicCmds, { parse_mode: 'Markdown' });
+});
+
 // Handle /menu command
 
 bot.onText(/\/start/, (msg) => {
@@ -951,14 +993,52 @@ bot.on('callback_query', async (query) => {
       );
     }
     const title = isOwner ? `📋 ALL SESSIONS` : `📋 MY SESSIONS`;
-    const keyboard = allSessions.map(s => ([
-      { text: isOwner ? `📱 ${s.phoneNumber} (${s.telegramId})` : `📱 ${s.phoneNumber}`, callback_data: `noop` },
-      { text: `🗑️ Delete`, callback_data: `del_req~${s.telegramId}~${s.phoneNumber}` }
-    ]));
+    const keyboard = allSessions.map(s => {
+      const status = activeWASessions.has(s.phoneNumber) ? '🟢' : '🔴';
+      const label = isOwner
+        ? `${status} ${s.phoneNumber} (${s.telegramId})`
+        : `${status} ${s.phoneNumber}`;
+      return [
+        { text: label, callback_data: `noop` },
+        { text: `🗑️ Delete`, callback_data: `del_req~${s.telegramId}~${s.phoneNumber}` }
+      ];
+    });
     return bot.sendMessage(chatId,
       `╭══〘 *${title}* 〙═⊷\n┃❍ *Total:* ${allSessions.length} session(s)\n┃❍ Tap 🗑️ Delete to remove a session\n╰══════════════════`,
       { parse_mode: 'Markdown', reply_markup: { inline_keyboard: keyboard } }
     );
+  }
+
+  // ── Broadcast confirm ─────────────────────────────────────────────
+  if (data.startsWith('bc_confirm~')) {
+    if (userId !== String(OWNER_ID)) return;
+    const bcId = data.slice(11);
+    const pending = pendingBroadcasts.get(bcId);
+    if (!pending) return bot.sendMessage(chatId, '⚠️ Broadcast expired or already sent.');
+    pendingBroadcasts.delete(bcId);
+
+    bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: query.message.message_id }).catch(() => {});
+    const recipients = Object.keys(connectedUsers);
+    let success = 0, failed = 0;
+    for (const uid of recipients) {
+      try {
+        await bot.sendMessage(uid, `📢 *Broadcast from ZYNEX-MD:*\n\n${pending.message}`, { parse_mode: 'Markdown' });
+        success++;
+      } catch { failed++; }
+    }
+    return bot.sendMessage(chatId,
+      `╭══〘 *📢 BROADCAST DONE* 〙═⊷\n┃❍ *Sent:* ✅ ${success}\n┃❍ *Failed:* ❌ ${failed}\n╰══════════════════`,
+      { parse_mode: 'Markdown' }
+    );
+  }
+
+  if (data.startsWith('bc_cancel~')) {
+    if (userId !== String(OWNER_ID)) return;
+    const bcId = data.slice(10);
+    pendingBroadcasts.delete(bcId);
+    return bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: query.message.message_id })
+      .then(() => bot.sendMessage(chatId, '❌ Broadcast cancelled.'))
+      .catch(() => bot.sendMessage(chatId, '❌ Broadcast cancelled.'));
   }
 
   // ── Delete session ────────────────────────────────────────────────
