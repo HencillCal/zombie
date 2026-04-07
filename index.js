@@ -817,7 +817,7 @@ bot.onText(/\/delsession (\d+)/, async (msg, match) => {
 
 bot.onText(/\/start/, (msg) => {
   const chatId = msg.chat.id;
-  const imageUrl = 'https://url.bwmxmd.online/Adams.mgmt467f.jpg'; // Replace with your actual image URL
+  const imageUrl = 'https://files.catbox.moe/xwugjv.jpg';
 
   const menuText = `╭─⊷𝗭𝗬𝗡𝗘𝗫-𝗠𝗗─
 │▢ Owner: 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘
