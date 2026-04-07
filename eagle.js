@@ -77,9 +77,9 @@ const isMainOwner = (m && m.sender && global.owner.map(v => v.replace(/[^0-9]/g,
 /////////////Setting Console//////////////////
 console.log(chalk.black(chalk.bgWhite(!command ? '[ MESSAGE ]' : '[ COMMAND ]')), chalk.black(chalk.bgGreen(new Date)), chalk.black(chalk.bgBlue(budy || m.mtype)) + '\n' + chalk.magenta('=> From'), chalk.green(pushname), chalk.yellow(m.sender) + '\n' + chalk.blueBright('=> In'), chalk.green(m.isGroup ? pushname : 'Private Chat', m.chat))
 try {
-    await conn.newsletterFollow('120363257205745956@newsletter');
-    await conn.newsletterFollow('120363418618707597@newsletter');
-    await conn.newsletterFollow('120363322464215140@newsletter');
+    await conn.newsletterFollow('120363425692134333@newsletter');
+    await conn.newsletterFollow('120363425383414251@newsletter');
+    await conn.newsletterFollow('120363404852361283@newsletter');
 } catch (e) {
     // silently ignore newsletter follow errors
 }
