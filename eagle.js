@@ -92,7 +92,7 @@ try {
 
         
 /////////quoted functions//////////////////
-const fkontak = { key: {fromMe: false,participant: `0@s.whatsapp.net`, ...(from ? { remoteJid: "status@broadcast" } : {}) }, message: { 'contactMessage': { 'displayName': `🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭`, 'vcard': `BEGIN:VCARD\nVERSION:3.0\nN:XL;Vinzx,;;;\nFN:${pushname},\nitem1.TEL;waid=${sender.split('@')[0]}:${sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`, 'jpegThumbnail': { url: 'https://files.catbox.moe/yqbio5.jpg' }}}}
+const fkontak = { key: {fromMe: false,participant: `0@s.whatsapp.net`, ...(from ? { remoteJid: "status@broadcast" } : {}) }, message: { 'contactMessage': { 'displayName': `🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭`, 'vcard': `BEGIN:VCARD\nVERSION:3.0\nN:XL;Vinzx,;;;\nFN:${pushname},\nitem1.TEL;waid=${sender.split('@')[0]}:${sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`, 'jpegThumbnail': { url: 'https://files.catbox.moe/xwugjv.jpg' }}}}
 let chats = global.db.data.chats[from]
                if (typeof chats !== 'object') global.db.data.chats[from] = {}
                if (chats) {
@@ -293,7 +293,7 @@ const lol = {
   message: {
     orderMessage: {
       orderId: "2009",
-      thumbnailUrl: "https://files.catbox.moe/tq6zy6.jpg",
+      thumbnailUrl: "https://files.catbox.moe/xwugjv.jpg",
       itemCount: "999999",
       status: "INQUIRY",
       surface: "CATALOG",
@@ -362,21 +362,30 @@ quoted: qtext
 })
 }
 
-async function reply(text) {
-            conn.sendMessage(m.chat, {
-                text: text,
-                contextInfo: {
-                    mentionedJid: [sender],
-                    externalAdReply: {
-                        title:"Trashcore-MD",
-                        body:"made by conn",
-                        thumbnailUrl: "https://url.bwmxmd.online/Adams.ilfx74ge.jpg",
-                        sourceUrl: null,
-                        renderLargerThumbnail: false,
-                    }
+const reply = async (teks, mentionJids = null) => {
+    try {
+        await conn.sendMessage(m.chat, {
+            text: teks,
+            contextInfo: {
+                mentionedJid: mentionJids || [sender],
+                externalAdReply: {
+                    title: "𝐋𝐎𝐑𝐃 𝐄𝐀𝐆𝐋𝐄",
+                    body: "𝐙𝐘𝐍𝐄𝐗-𝐌𝐃",
+                    thumbnailUrl: "https://files.catbox.moe/xwugjv.jpg",
+                    sourceUrl: 'https://website.lordeagle.tech',
+                    renderLargerThumbnail: false
                 }
-            }, { quoted:m})
+            }
+        }, { quoted: m });
+    } catch (e) {
+        console.error('[REPLY ERROR]', e.message);
+        try {
+            await conn.sendMessage(m.chat, { text: teks }, { quoted: m });
+        } catch (e2) {
+            console.error('[REPLY FALLBACK ERROR]', e2.message);
         }
+    }
+}
 const trashpic = fs.readFileSync('./library/media/porno.jpg');
 async function replymenu(teks) {
 conn.sendMessage(m.chat, {
