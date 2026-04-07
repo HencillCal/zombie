@@ -817,6 +817,9 @@ function formatRuntime(seconds) {
  //Handle /runtime command      
 bot.onText(/\/runtime/, async (msg) => {
   const chatId = msg.chat.id;
+  if (String(msg.from.id) !== String(OWNER_ID)) {
+    return bot.sendMessage(chatId, '⛔ This command is restricted to the bot owner only.');
+  }
   const botStartTime = Date.now();
   const uptime = Math.floor((Date.now() - botStartTime) / 1000);
   bot.sendMessage(chatId, `⚡ Bot has been running for: *${formatRuntime(uptime)}*`, { parse_mode: 'Markdown' });
@@ -916,6 +919,10 @@ bot.on('callback_query', async (query) => {
 
   // ── Command info buttons ──────────────────────────────────────────
   if (CMD_INFO[data]) {
+    const ownerOnlyButtons = ['cmd_status', 'cmd_runtime'];
+    if (ownerOnlyButtons.includes(data) && userId !== String(OWNER_ID)) {
+      return bot.sendMessage(chatId, '⛔ This feature is restricted to the bot owner only.');
+    }
     return bot.sendMessage(chatId, CMD_INFO[data], { parse_mode: 'Markdown' });
   }
 
@@ -970,17 +977,26 @@ bot.on('callback_query', async (query) => {
 
 bot.onText(/\/status/, (msg) => {
     const chatId = msg.chat.id;
-    const connectedUser  = connectedUsers[chatId];
-
-    if (connectedUser  && connectedUser .length > 0) {
-        let statusText = `Bot Status:\n- Connected Numbers:\n`;
-        connectedUser .forEach(user => {
-            const uptime = Math.floor((Date.now() - user.connectedAt) / 1000); // Runtime in seconds
-            statusText += `${user.phoneNumber} (Uptime: ${uptime} seconds)\n`;
+    if (String(msg.from.id) !== String(OWNER_ID)) {
+        return bot.sendMessage(chatId, '⛔ This command is restricted to the bot owner only.');
+    }
+    // Owner sees ALL connected numbers across every Telegram user
+    let allNumbers = [];
+    for (const [tid, sessions] of Object.entries(connectedUsers)) {
+        if (Array.isArray(sessions)) {
+            sessions.forEach(u => allNumbers.push({ telegramId: tid, phoneNumber: u.phoneNumber, connectedAt: u.connectedAt }));
+        }
+    }
+    if (allNumbers.length > 0) {
+        let statusText = `╭══〘 *📊 BOT STATUS* 〙═⊷\n┃❍ *Total Sessions:* ${allNumbers.length}\n`;
+        allNumbers.forEach(u => {
+            const uptime = Math.floor((Date.now() - u.connectedAt) / 1000);
+            statusText += `┃❍ 📱 \`${u.phoneNumber}\` (${u.telegramId}) — ${formatRuntime(uptime)}\n`;
         });
-        bot.sendMessage(chatId, statusText);
+        statusText += `╰══════════════════`;
+        bot.sendMessage(chatId, statusText, { parse_mode: 'Markdown' });
     } else {
-        bot.sendMessage(chatId, `You have no registered numbers.`);
+        bot.sendMessage(chatId, `╭══〘 *📊 BOT STATUS* 〙═⊷\n┃❍ No WhatsApp sessions connected.\n╰══════════════════`, { parse_mode: 'Markdown' });
     }
 });
 
