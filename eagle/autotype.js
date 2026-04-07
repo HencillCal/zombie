@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, {command, prefix,q,isOwner,reply,text,args }) => {
+let eagleplug = async (m, {command, prefix,q,isOwner,reply,text,args }) => {
                 if (!isOwner) return reply(mess.owner)
                 if (args.length < 1) return reply(`Example ${prefix + command} on/off`)
                 if (q === 'on') {
@@ -11,9 +11,9 @@ let trashplug = async (m, {command, prefix,q,isOwner,reply,text,args }) => {
                     }
                 };
     
-trashplug.help = ['autotypes']
-trashplug.tags = ['autotyping']
-trashplug.command = ['autotype']
+eagleplug.help = ['autotypes']
+eagleplug.tags = ['autotyping']
+eagleplug.command = ['autotype']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

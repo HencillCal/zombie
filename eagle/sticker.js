@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { conn, prefix,command,reply,text,mime,quoted,downloadContentFromMessage}) => {
+let eagleplug = async (m, { conn, prefix,command,reply,text,mime,quoted,downloadContentFromMessage}) => {
 if (!quoted) return reply(`reply Video/Image with Caption ${prefix + command}`)
 if (/image/.test(mime)) {
 let media = await quoted.download()
@@ -18,9 +18,9 @@ author: global.author
 return reply(`reply image/Video with Caption ${prefix + command}\nDuration Video 1-9 minutes`)
 }
 };
-trashplug.help = ['s']
-trashplug.tags = ['sticker']
-trashplug.command = ['s']
+eagleplug.help = ['s']
+eagleplug.tags = ['sticker']
+eagleplug.command = ['s']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

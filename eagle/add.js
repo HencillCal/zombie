@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, {command, prefix,isAdmins,isOwner,reply,text,conn }) => {
+let eagleplug = async (m, {command, prefix,isAdmins,isOwner,reply,text,conn }) => {
 				if (!m.isGroup) return reply(mess.group);
 				if (!isAdmins && !isOwner) return reply(mess.admin);
 				if (!text && !m.quoted) {
@@ -35,10 +35,10 @@ let trashplug = async (m, {command, prefix,isAdmins,isOwner,reply,text,conn }) =
 					}
 				}
 			};
-trashplug.help = ['add']
-trashplug.tags = ['add']
-trashplug.command = ['add']
+eagleplug.help = ['add']
+eagleplug.tags = ['add']
+eagleplug.command = ['add']
 
 
-module.exports = trashplug;		
+module.exports = eagleplug;		
 			

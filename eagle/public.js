@@ -1,13 +1,13 @@
 const axios = require("axios");
  
-let trashplug = async (m, { isOwner,reply,conn }) => {
+let eagleplug = async (m, { isOwner,reply,conn }) => {
                 if (!isOwner) return reply(mess.owner)
                 conn.private = false
                 reply('*Successful in Changing To Self Usage*')
             };
             
-trashplug.help = ['public']
-trashplug.tags = ['public']
-trashplug.command = ['public']
+eagleplug.help = ['public']
+eagleplug.tags = ['public']
+eagleplug.command = ['public']
  
-module.exports = trashplug;
+module.exports = eagleplug;

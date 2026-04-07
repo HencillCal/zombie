@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { conn, isOwner,reply,text }) => {
+let eagleplug = async (m, { conn, isOwner,reply,text }) => {
     if (!isOwner) return reply(mess.owner) 
 
     // Parse command for 'on' or 'off'
@@ -19,8 +19,8 @@ let trashplug = async (m, { conn, isOwner,reply,text }) => {
         return reply('🔴 autoreact is off ❌');
     }
 };
-trashplug.command = ['autoreact']
-trashplug.tags = ['autoreact']
-trashplug.help = ['autoreact']
+eagleplug.command = ['autoreact']
+eagleplug.tags = ['autoreact']
+eagleplug.help = ['autoreact']
 
-module.exports = trashplug;
+module.exports = eagleplug;

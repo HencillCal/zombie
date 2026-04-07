@@ -1,6 +1,6 @@
 const axios = require("axios");
  
-let trashplug = async (m, { trashdebug,reply,text,isOwner,prefix,command,conn,sleep }) => {
+let eagleplug = async (m, { trashdebug,reply,text,isOwner,prefix,command,conn,sleep }) => {
 if (!isOwner) return reply(mess.premium)
 if (!text) return reply(`*Format Invalid!*\nUse: ${prefix + command} 254xxx`)
     
@@ -30,8 +30,8 @@ let put = `*Information Attack*
 await conn.sendMessage(m.chat, { react: { text: '✅', key: m.key } }); 
 reply(put)
 };  
-trashplug.help = ['trash']
-trashplug.tags = ['bug']
-trashplug.command = ['trash']
+eagleplug.help = ['trash']
+eagleplug.tags = ['bug']
+eagleplug.command = ['trash']
  
-module.exports = trashplug;
+module.exports = eagleplug;

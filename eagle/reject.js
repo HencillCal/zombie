@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { text,conn,participants,isAdmins,reply }) => {
+let eagleplug = async (m, { text,conn,participants,isAdmins,reply }) => {
 if (!m.isGroup) return reply(mess.group)
 if (!isAdmins) return reply("this feature is only for group admins")
 const responseList = await conn.groupRequestParticipantsList(m.chat);
@@ -18,9 +18,9 @@ reply("pending requests have been rejected!");
 
 } ;
 
-trashplug.help = ['reject']
-trashplug.tags = ['reject']
-trashplug.command = ['reject']
+eagleplug.help = ['reject']
+eagleplug.tags = ['reject']
+eagleplug.command = ['reject']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { reply,text,conn,participants,isAdmins,}) => {
+let eagleplug = async (m, { reply,text,conn,participants,isAdmins,}) => {
 if (!m.isGroup) return reply(mess.group)
 if (!isAdmins) return reply("this feature is only for group admins")
 
@@ -19,9 +19,9 @@ reply("TRASHCORE BOT has approved all pending requests✅");
 
              } ;
 
-trashplug.help = ['approve']
-trashplug.tags = ['approve-all']
-trashplug.command = ['approve']
+eagleplug.help = ['approve']
+eagleplug.tags = ['approve-all']
+eagleplug.command = ['approve']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

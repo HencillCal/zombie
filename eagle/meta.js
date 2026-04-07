@@ -1,6 +1,6 @@
 const axios = require("axios");
  
-let trashplug = async (m, { text,conn,reply }) => {
+let eagleplug = async (m, { text,conn,reply }) => {
   if (!text) return reply('provide a query *Example :* what is node js?');
  
   let { data } = await axios.get('https://www.abella.icu/hika-ai?q=' + encodeURIComponent(text));
@@ -13,8 +13,8 @@ let trashplug = async (m, { text,conn,reply }) => {
   if (ref) await m.reply('Results :\n\n' + ref);
 };
  
-trashplug.help = ['hika']
-trashplug.tags = ['ai2']
-trashplug.command = ['indo-ai']
+eagleplug.help = ['hika']
+eagleplug.tags = ['ai2']
+eagleplug.command = ['indo-ai']
  
-module.exports = trashplug;
+module.exports = eagleplug;

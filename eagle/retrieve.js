@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { example,conn,reply,downloadContentFromMessage}) => {
+let eagleplug = async (m, { example,conn,reply,downloadContentFromMessage}) => {
 if (!m.quoted) return reply("tag a view once media")
 let msg = m.quoted.message
     let type = Object.keys(msg)[0]
@@ -17,9 +17,9 @@ let media = await downloadContentFromMessage(msg[type], type == 'imageMessage' ?
         return conn.sendMessage(m.chat, {audio: buffer, mimetype: "audio/mpeg", ptt: true}, {quoted: m})
     } 
 };
-trashplug.help = ['vv']
-trashplug.tags = ['openmedia']
-trashplug.command = ['retrieve']
+eagleplug.help = ['vv']
+eagleplug.tags = ['openmedia']
+eagleplug.command = ['retrieve']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

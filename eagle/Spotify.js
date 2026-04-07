@@ -103,7 +103,7 @@ const s = {
     }
 }
 
-let trashplug = async (m, { text,conn,reply, prefix, command }) => {
+let eagleplug = async (m, { text,conn,reply, prefix, command }) => {
     if (!text) return reply(`Example : ${command} <link>`)
     m.reply(mess.wait)
     const spotifyTrackUrl = text
@@ -133,8 +133,8 @@ let trashplug = async (m, { text,conn,reply, prefix, command }) => {
     }, { quoted: m })
 }
 
-trashplug.help = ['spotifydl <url>']
-trashplug.tags = ['downloader']
-trashplug.command = ['spotifydl', 'spotify']
+eagleplug.help = ['spotifydl <url>']
+eagleplug.tags = ['downloader']
+eagleplug.command = ['spotifydl', 'spotify']
 
-module.exports = trashplug;
+module.exports = eagleplug;

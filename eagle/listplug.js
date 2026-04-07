@@ -1,7 +1,7 @@
 const fs = require("fs")
 const path = require('path');
 
-let trashplug = async (m, { conn, text, reply, example }) => {
+let eagleplug = async (m, { conn, text, reply, example }) => {
 let dir = fs.readdirSync('./eagle')
 if (dir.length < 1) return reply("no files in the plugins")
 let teks = "\n"
@@ -11,6 +11,6 @@ teks += `* ${e}\n`
 reply(teks)
 }
 
-trashplug.command = ["listplugin", "listplugins"]
+eagleplug.command = ["listplugin", "listplugins"]
 
-module.exports = trashplug
+module.exports = eagleplug

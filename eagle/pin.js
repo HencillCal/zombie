@@ -1,6 +1,6 @@
 const axios = require('axios');
 const fetch = require('node-fetch');
-let trashplug = async (m, { text,conn,reply}) => {
+let eagleplug = async (m, { text,conn,reply}) => {
   if (!text) return m.reply('❌ Provide a URL Pinterest!\nUse: .pinterestdl https://pin.it/2NCffxXoN');
 
   try {
@@ -34,9 +34,9 @@ let trashplug = async (m, { text,conn,reply}) => {
   }
 };
 
-trashplug.help = ['pin']
-trashplug.tags = ['pin']
-trashplug.command = ['pinterestdl']
+eagleplug.help = ['pin']
+eagleplug.tags = ['pin']
+eagleplug.command = ['pinterestdl']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

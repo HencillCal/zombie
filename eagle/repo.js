@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, {conn,reply,trashpic,fkontak}) => {
+let eagleplug = async (m, {conn,reply,trashpic,fkontak}) => {
   try {
     let me = m.sender;
  const response = await axios.get(`https://api.github.com/repos/Tennor-modz/conn-system`)
@@ -46,9 +46,9 @@ mediaType: 1
     await reply(`Couldn't find repository!`)
   }
 };
-trashplug.help = ['sc']
-trashplug.tags = ['script']
-trashplug.command = ['repo']
+eagleplug.help = ['sc']
+eagleplug.tags = ['script']
+eagleplug.command = ['repo']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

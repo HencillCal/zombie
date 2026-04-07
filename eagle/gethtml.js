@@ -1,6 +1,6 @@
 const path = require('path')
 const fs = require('fs')
-let trashplug = async (m, {prefix, conn,reply,command,text }) => {
+let eagleplug = async (m, {prefix, conn,reply,command,text }) => {
     if (!text) return reply(`Example: ${prefix + command} https://example.com`);
 
     try {
@@ -23,9 +23,9 @@ let trashplug = async (m, {prefix, conn,reply,command,text }) => {
         m.reply('❌ an error has occurred\n'+e.message);
     }
 };
-trashplug.help = ['getweb']
-trashplug.tags = ['scweb']
-trashplug.command = ['gethtml']
+eagleplug.help = ['getweb']
+eagleplug.tags = ['scweb']
+eagleplug.command = ['gethtml']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

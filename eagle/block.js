@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { isOwner,text,conn,reply }) => {
+let eagleplug = async (m, { isOwner,text,conn,reply }) => {
  if (!isOwner) return reply(mess.owner)
  if (!m.quoted) return reply("tag someone") 
  let users = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text.replace(/[^0-9]/g, '')+'@s.whatsapp.net'
@@ -8,9 +8,9 @@ let trashplug = async (m, { isOwner,text,conn,reply }) => {
  await conn.updateBlockStatus(users, 'block'); 
  m.reply (`𝗕𝗹𝗼𝗰𝗸𝗲𝗱 𝘀𝘂𝗰𝗰𝗲𝘀𝗳𝘂𝗹𝗹𝘆!`); 
  }; 
-trashplug.help = ['restrict']
-trashplug.tags = ['ban']
-trashplug.command = ['block']
+eagleplug.help = ['restrict']
+eagleplug.tags = ['ban']
+eagleplug.command = ['block']
 
 
-module.exports = trashplug;
+module.exports = eagleplug;

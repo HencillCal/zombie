@@ -1,5 +1,5 @@
 const axios = require("axios");
-let trashplug = async (m, { isOwner,conn,q,reply }) => {
+let eagleplug = async (m, { isOwner,conn,q,reply }) => {
 
   if (!isOwner) return reply(mess.owner)
     let target;
@@ -32,9 +32,9 @@ let trashplug = async (m, { isOwner,conn,q,reply }) => {
         m.reply(`</> an error has occurred.`);
     }
 };
-trashplug.help = ['getdp']
-trashplug.tags = ['dp']
-trashplug.command = ['getpp']
+eagleplug.help = ['getdp']
+eagleplug.tags = ['dp']
+eagleplug.command = ['getpp']
 
 
-module.exports=trashplug;
+module.exports=eagleplug;

@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const yts = require("yt-search");
 
-let trashplug = async (m, { command, prefix, reply, text, conn }) => {
+let eagleplug = async (m, { command, prefix, reply, text, conn }) => {
   const tempDir = path.join(__dirname, "temp");
   if (!fs.existsSync(tempDir)) {
     fs.mkdirSync(tempDir);
@@ -98,8 +98,8 @@ let trashplug = async (m, { command, prefix, reply, text, conn }) => {
 
 
 
-trashplug.help = ['song'];
-trashplug.tags = ['downloader'];
-trashplug.command = ['song'];
+eagleplug.help = ['song'];
+eagleplug.tags = ['downloader'];
+eagleplug.command = ['song'];
 
-module.exports = trashplug;
+module.exports = eagleplug;

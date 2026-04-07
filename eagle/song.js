@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const ffmpeg = require('fluent-ffmpeg');
 
-let trashplug = async (m, { reply, text, conn }) => {
+let eagleplug = async (m, { reply, text, conn }) => {
   try {
     if (!text) {
       return reply('Usage: .play <song name or YouTube link>');
@@ -91,8 +91,8 @@ let trashplug = async (m, { reply, text, conn }) => {
   }
 };
 
-trashplug.help = ['play'];
-trashplug.tags = ['downloader'];
-trashplug.command = ['play'];
+eagleplug.help = ['play'];
+eagleplug.tags = ['downloader'];
+eagleplug.command = ['play'];
 
-module.exports = trashplug;
+module.exports = eagleplug;

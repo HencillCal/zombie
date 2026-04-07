@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { isOwner,text,conn,reply,isAdmins }) => {
+let eagleplug = async (m, { isOwner,text,conn,reply,isAdmins }) => {
 				if (!m.isGroup) return reply(mess.OnlyGrup);
 				if (!isAdmins && !isOwner) return reply(mess.admin);
 			
@@ -8,9 +8,9 @@ let trashplug = async (m, { isOwner,text,conn,reply,isAdmins }) => {
 						reply(mess.succes)
 					}).catch(() => reply(mess.error))
 				};
-trashplug.help = ['restrict']
-trashplug.tags = ['reset']
-trashplug.command = ['revoke']
+eagleplug.help = ['restrict']
+eagleplug.tags = ['reset']
+eagleplug.command = ['revoke']
 
 
-module.exports = trashplug;	
+module.exports = eagleplug;	
