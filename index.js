@@ -88,6 +88,16 @@ function saveConnectedUsers() {
     fs.writeFileSync(connectedUsersFilePath, JSON.stringify(connectedUsers, null, 2));
 }
 
+// Returns the Telegram chatId that owns a given phone number, or null if unowned
+function getSessionOwner(phoneNumber) {
+    for (const [chatId, sessions] of Object.entries(connectedUsers)) {
+        if (Array.isArray(sessions) && sessions.some(s => s.phoneNumber === phoneNumber)) {
+            return String(chatId);
+        }
+    }
+    return null;
+}
+
 let isFirstLog = true;
 
 async function startWhatsAppBot(phoneNumber, telegramChatId = null) {
@@ -747,8 +757,19 @@ bot.onText(/\/connect(?: (\d+))?/, async (msg, match) => {
   const phoneNumber = match[1];
 
   if (!phoneNumber) {
-    bot.sendMessage(chatId, 'Please provide a phone number to connect. Example: /connect 254xxxx');
-    return;
+    return bot.sendMessage(chatId, '⚠️ Please provide a phone number.\nExample: /connect 254712345678');
+  }
+
+  // Block if number is already owned by a DIFFERENT Telegram user
+  const existingOwner = getSessionOwner(phoneNumber);
+  if (existingOwner && existingOwner !== String(chatId)) {
+    return bot.sendMessage(chatId, `⛔ *${phoneNumber}* is already linked by another user. You cannot connect it.`, { parse_mode: 'Markdown' });
+  }
+
+  // Block if already connected by this same user
+  const isAlreadyMine = connectedUsers[chatId] && connectedUsers[chatId].some(u => u.phoneNumber === phoneNumber);
+  if (isAlreadyMine) {
+    return bot.sendMessage(chatId, `ℹ️ *${phoneNumber}* is already connected under your account. Use /delsession to remove it first.`, { parse_mode: 'Markdown' });
   }
 
   const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
@@ -756,18 +777,17 @@ bot.onText(/\/connect(?: (\d+))?/, async (msg, match) => {
   if (!fs.existsSync(sessionPath)) {
     fs.mkdirSync(sessionPath, { recursive: true });
     console.log(`Session directory created for ${phoneNumber}.`);
-    bot.sendMessage(chatId, `Session directory created for ${phoneNumber}.`);
+    bot.sendMessage(chatId, `✅ Session created for *${phoneNumber}*. Generating pairing code...`, { parse_mode: 'Markdown' });
     startWhatsAppBot(phoneNumber, chatId).catch(err => {
       console.log('Error:', err);
-      bot.sendMessage(chatId, 'An error occurred while connecting.');
+      bot.sendMessage(chatId, '❌ An error occurred while connecting. Please try again.');
     });
   } else {
-    const isAlreadyConnected = connectedUsers[chatId] && connectedUsers[chatId].some(user => user.phoneNumber === phoneNumber);
-    if (isAlreadyConnected) {
-      bot.sendMessage(chatId, `The phone number ${phoneNumber} is already connected. Please use /delsession to remove it before connecting again.`);
-      return;
-    }
-    bot.sendMessage(chatId, `The session for ${phoneNumber} already exists. You can use /delsession to remove it or connect again.`);
+    bot.sendMessage(chatId, `ℹ️ A session for *${phoneNumber}* already exists. Reconnecting...`, { parse_mode: 'Markdown' });
+    startWhatsAppBot(phoneNumber, chatId).catch(err => {
+      console.log('Error:', err);
+      bot.sendMessage(chatId, '❌ An error occurred while reconnecting. Please try again.');
+    });
   }
 });
 function formatRuntime(seconds) {
@@ -784,30 +804,37 @@ bot.onText(/\/runtime/, async (msg) => {
   const uptime = Math.floor((Date.now() - botStartTime) / 1000);
   bot.sendMessage(chatId, `⚡ Bot has been running for: *${formatRuntime(uptime)}*`, { parse_mode: 'Markdown' });
 });
-// Handle /delete command
+// Handle /delsession command
 bot.onText(/\/delsession (\d+)/, async (msg, match) => {
   const chatId = msg.chat.id;
-  const ownerId = msg.from.id.toString();
   const phoneNumber = match[1];
   const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
 
   try {
-    // Check if the session directory exists
-    if (fs.existsSync(sessionPath)) {
-      fs.rmSync(sessionPath, { recursive: true, force: true });
-      bot.sendMessage(chatId, `Session for ${phoneNumber} has been deleted. You can now request a new pairing code.`);
-
-      // Check if connectedUsers is defined and has the chatId property
-      if (connectedUsers && connectedUsers[chatId]) {
-        connectedUsers[chatId] = connectedUsers[chatId].filter(user => user.phoneNumber !== phoneNumber);
-        saveConnectedUsers(); // Save updated connected users
-      }
-    } else {
-      bot.sendMessage(chatId, `No session found for ${phoneNumber}. It may have already been deleted.`);
+    if (!fs.existsSync(sessionPath)) {
+      return bot.sendMessage(chatId, `❌ No session found for *${phoneNumber}*.`, { parse_mode: 'Markdown' });
     }
+
+    // Ownership check: block if the number belongs to a different Telegram user
+    const owner = getSessionOwner(phoneNumber);
+    if (owner && owner !== String(chatId)) {
+      return bot.sendMessage(chatId, `⛔ You cannot delete *${phoneNumber}* — it belongs to another user.`, { parse_mode: 'Markdown' });
+    }
+
+    fs.rmSync(sessionPath, { recursive: true, force: true });
+
+    // Remove from connectedUsers for the owning chatId
+    const ownerKey = owner || String(chatId);
+    if (connectedUsers[ownerKey]) {
+      connectedUsers[ownerKey] = connectedUsers[ownerKey].filter(u => u.phoneNumber !== phoneNumber);
+      if (connectedUsers[ownerKey].length === 0) delete connectedUsers[ownerKey];
+    }
+    saveConnectedUsers();
+
+    bot.sendMessage(chatId, `✅ Session for *${phoneNumber}* deleted. You can now connect a new number.`, { parse_mode: 'Markdown' });
   } catch (error) {
     console.error('Error deleting session:', error);
-    bot.sendMessage(chatId, 'Failed to delete session. Please try again later.');
+    bot.sendMessage(chatId, '❌ Failed to delete session. Please try again.');
   }
 });
     
