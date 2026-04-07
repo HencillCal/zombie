@@ -98,9 +98,6 @@ function getSessionOwner(phoneNumber) {
     return null;
 }
 
-// Pending delete approvals: key = `requesterUserId~phoneNumber` → { requesterChatId }
-const pendingDelRequests = new Map();
-
 // Perform the actual session deletion and notify the user
 async function performDelete(notifyChatId, phoneNumber, ownerChatId) {
     const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
@@ -922,97 +919,43 @@ bot.on('callback_query', async (query) => {
     return bot.sendMessage(chatId, CMD_INFO[data], { parse_mode: 'Markdown' });
   }
 
-  // ── My Sessions list ─────────────────────────────────────────────
+  // ── My Sessions list (owner only) ────────────────────────────────
   if (data === 'my_sessions') {
-    const sessions = connectedUsers[chatId] || [];
-    if (!sessions.length) {
+    if (userId !== String(OWNER_ID)) {
+      return bot.sendMessage(chatId, '⛔ This feature is restricted to the bot owner only.');
+    }
+    // Collect ALL sessions across every Telegram user
+    const allSessions = [];
+    for (const [tid, sessions] of Object.entries(connectedUsers)) {
+      if (Array.isArray(sessions)) {
+        sessions.forEach(s => allSessions.push({ telegramId: tid, phoneNumber: s.phoneNumber }));
+      }
+    }
+    if (!allSessions.length) {
       return bot.sendMessage(chatId,
-        `╭══〘 *📋 MY SESSIONS* 〙═⊷\n┃❍ No WhatsApp sessions connected yet.\n┃❍ Use /connect to add one.\n╰══════════════════`,
+        `╭══〘 *📋 ALL SESSIONS* 〙═⊷\n┃❍ No WhatsApp sessions connected.\n╰══════════════════`,
         { parse_mode: 'Markdown' }
       );
     }
-    const keyboard = sessions.map(s => ([
-      { text: `📱 ${s.phoneNumber}`, callback_data: `noop` },
-      { text: `🗑️ Delete`, callback_data: `del_req~${s.phoneNumber}` }
+    const keyboard = allSessions.map(s => ([
+      { text: `📱 ${s.phoneNumber} (${s.telegramId})`, callback_data: `noop` },
+      { text: `🗑️ Delete`, callback_data: `del_req~${s.telegramId}~${s.phoneNumber}` }
     ]));
     return bot.sendMessage(chatId,
-      `╭══〘 *📋 MY SESSIONS* 〙═⊷\n┃❍ *Total:* ${sessions.length} session(s)\n┃❍ Tap 🗑️ Delete to remove a session\n╰══════════════════`,
+      `╭══〘 *📋 ALL SESSIONS* 〙═⊷\n┃❍ *Total:* ${allSessions.length} session(s)\n┃❍ Tap 🗑️ Delete to remove any session\n╰══════════════════`,
       { parse_mode: 'Markdown', reply_markup: { inline_keyboard: keyboard } }
     );
   }
 
-  // ── Delete request ────────────────────────────────────────────────
+  // ── Delete session (owner only) ───────────────────────────────────
   if (data.startsWith('del_req~')) {
-    const phoneNumber = data.slice(8);
-    const owner = getSessionOwner(phoneNumber);
-
-    // Block if number belongs to someone else
-    if (owner && owner !== userId && owner !== String(chatId)) {
-      return bot.sendMessage(chatId, `⛔ You don't own session *${phoneNumber}*.`, { parse_mode: 'Markdown' });
+    if (userId !== String(OWNER_ID)) {
+      return bot.sendMessage(chatId, '⛔ Only the bot owner can delete sessions.');
     }
-
-    const ownerChatId = owner || String(chatId);
-
-    // Main owner → delete instantly, no approval needed
-    if (userId === String(OWNER_ID)) {
-      return performDelete(chatId, phoneNumber, ownerChatId);
-    }
-
-    // Regular user → request approval from main owner
-    const key = `${userId}~${phoneNumber}`;
-    pendingDelRequests.set(key, { requesterChatId: chatId, ownerChatId });
-
-    bot.sendMessage(chatId,
-      `⏳ Your request to delete *${phoneNumber}* has been sent to the admin for approval.`,
-      { parse_mode: 'Markdown' }
-    );
-    return bot.sendMessage(OWNER_ID,
-      `╭══〘 *🗑️ DELETE REQUEST* 〙═⊷\n┃❍ *From:* \`${chatId}\`\n┃❍ *Number:* \`${phoneNumber}\`\n┃❍ *Action:* Wants to delete session\n╰══════════════════`,
-      {
-        parse_mode: 'Markdown',
-        reply_markup: {
-          inline_keyboard: [[
-            { text: '✅ Approve', callback_data: `del_approve~${userId}~${phoneNumber}` },
-            { text: '❌ Reject',  callback_data: `del_reject~${userId}~${phoneNumber}` }
-          ]]
-        }
-      }
-    );
-  }
-
-  // ── Admin approves deletion ───────────────────────────────────────
-  if (data.startsWith('del_approve~')) {
-    if (userId !== String(OWNER_ID)) return;
-    const [, requesterUserId, phoneNumber] = data.split('~');
-    const key = `${requesterUserId}~${phoneNumber}`;
-    const pending = pendingDelRequests.get(key);
-    if (!pending) {
-      return bot.sendMessage(chatId, '⚠️ Request expired or already handled.');
-    }
-    pendingDelRequests.delete(key);
-    await performDelete(pending.requesterChatId, phoneNumber, pending.ownerChatId);
-    return bot.editMessageReplyMarkup({ inline_keyboard: [] }, {
-      chat_id: chatId, message_id: query.message.message_id
-    }).catch(() => {});
-  }
-
-  // ── Admin rejects deletion ────────────────────────────────────────
-  if (data.startsWith('del_reject~')) {
-    if (userId !== String(OWNER_ID)) return;
-    const [, requesterUserId, phoneNumber] = data.split('~');
-    const key = `${requesterUserId}~${phoneNumber}`;
-    const pending = pendingDelRequests.get(key);
-    if (!pending) {
-      return bot.sendMessage(chatId, '⚠️ Request expired or already handled.');
-    }
-    pendingDelRequests.delete(key);
-    bot.sendMessage(pending.requesterChatId,
-      `❌ Your request to delete *${phoneNumber}* was rejected by the admin.`,
-      { parse_mode: 'Markdown' }
-    );
-    return bot.editMessageReplyMarkup({ inline_keyboard: [] }, {
-      chat_id: chatId, message_id: query.message.message_id
-    }).catch(() => {});
+    const parts = data.split('~');
+    const ownerChatId = parts[1];
+    const phoneNumber = parts[2];
+    return performDelete(chatId, phoneNumber, ownerChatId);
   }
 });
 
