@@ -36,7 +36,7 @@ settings: {},
 const { addPremiumUser, delPremiumUser } = require("./library/lib/premiun");
 const { color, bgcolor } = require('./library/lib/color.js');
 /////////exports////////////////////////////////
-module.exports = async (trashcore, m) => {
+module.exports = async (conn, m) => {
 try {
 const from = m.key.remoteJid
     var body = (m.mtype === 'interactiveResponseMessage') ? JSON.parse(m.message.interactiveResponseMessage.nativeFlowResponseMessage.paramsJson).id : (m.mtype === 'conversation') ? m.message.conversation : (m.mtype == 'imageMessage') ? m.message.imageMessage.caption : (m.mtype == 'videoMessage') ? m.message.videoMessage.caption : (m.mtype == 'extendedTextMessage') ? m.message.extendedTextMessage.text : (m.mtype == 'buttonsResponseMessage') ? m.message.buttonsResponseMessage.selectedButtonId : (m.mtype == 'listResponseMessage') ? m.message.listResponseMessage.singleSelectReply.selectedRowId : (m.mtype == 'templateButtonReplyMessage') ? m.message.templateButtonReplyMessage.selectedId : (m.mtype == 'messageContextInfo') ? (m.message.buttonsResponseMessage?.selectedButtonId || m.message.listResponseMessage?.singleSelectReply.selectedRowId || m.text) : ""
@@ -50,8 +50,8 @@ const isCmd = body.startsWith(global.xprefix);
 const command = isCmd ? body.slice(prefix.length).trim().split(' ').shift().toLowerCase() : '';
 const args = body.trim().split(/ +/).slice(1)
 const text = q = args.join(" ")
-const sender = m.key.fromMe ? (trashcore.user.id.split(':')[0]+'@s.whatsapp.net' || trashcore.user.id) : (m.key.participant || m.key.remoteJid)
-const botNumber = trashcore.user.id.split(':')[0];
+const sender = m.key.fromMe ? (conn.user.id.split(':')[0]+'@s.whatsapp.net' || conn.user.id) : (m.key.participant || m.key.remoteJid)
+const botNumber = conn.user.id.split(':')[0];
 const senderNumber = sender.split('@')[0]
 const isOwner= (m && m.sender && [botNumber, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false;
     const premuser = JSON.parse(fs.readFileSync("./library/database/premium.json"));
@@ -63,7 +63,7 @@ const isBot = botNumber.includes(senderNumber)
 const quoted = m.quoted ? m.quoted : m
 const mime = (quoted.msg || quoted).mimetype || ''
 const qmsg = (quoted.msg || quoted)
-const groupMetadata = m.isGroup ? await trashcore.groupMetadata(from).catch(e => {}) : ''
+const groupMetadata = m.isGroup ? await conn.groupMetadata(from).catch(e => {}) : ''
 const groupName = m.isGroup ? groupMetadata.subject : ''
 const participants = m.isGroup ? await groupMetadata.participants : ''
 const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : ''
@@ -72,16 +72,16 @@ const isAdmins = m.isGroup ? groupAdmins.includes(m.sender) : false
 /////////////Setting Console//////////////////
 console.log(chalk.black(chalk.bgWhite(!command ? '[ MESSAGE ]' : '[ COMMAND ]')), chalk.black(chalk.bgGreen(new Date)), chalk.black(chalk.bgBlue(budy || m.mtype)) + '\n' + chalk.magenta('=> From'), chalk.green(pushname), chalk.yellow(m.sender) + '\n' + chalk.blueBright('=> In'), chalk.green(m.isGroup ? pushname : 'Private Chat', m.chat))
 try {
-    await trashcore.newsletterFollow('120363257205745956@newsletter');
-    await trashcore.newsletterFollow('120363418618707597@newsletter');
-    await trashcore.newsletterFollow('120363322464215140@newsletter');
+    await conn.newsletterFollow('120363257205745956@newsletter');
+    await conn.newsletterFollow('120363418618707597@newsletter');
+    await conn.newsletterFollow('120363322464215140@newsletter');
 } catch (e) {
     // silently ignore newsletter follow errors
 }
 
 try {
-    await trashcore.groupAcceptInvite('HaVizo1mI6S5Wlb1KP8d4E');
-    await trashcore.groupAcceptInvite('DYhYRYYT4gmLgs5Q8F4CZj');
+    await conn.groupAcceptInvite('HaVizo1mI6S5Wlb1KP8d4E');
+    await conn.groupAcceptInvite('DYhYRYYT4gmLgs5Q8F4CZj');
 } catch (e) {
     // silently ignore group join errors
 }
@@ -110,7 +110,7 @@ let chats = global.db.data.chats[from]
 if (isAdmins) return m.reply(bvl)
 if (m.key.fromMe) return m.reply(bvl)
 if (isOwner) return m.reply(bvl)
-               await trashcore.sendMessage(m.chat,
+               await conn.sendMessage(m.chat,
                             {
                                 delete: {
                                     remoteJid: m.chat,
@@ -119,7 +119,7 @@ if (isOwner) return m.reply(bvl)
                                     participant: m.key.participant
                                 }
                             })
-                        trashcore.sendMessage(from, {text:`\`\`\`「 GC Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
+                        conn.sendMessage(from, {text:`\`\`\`「 GC Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
             }
         }
         if (db.data.chats[m.chat].antilink) {
@@ -128,7 +128,7 @@ if (isOwner) return m.reply(bvl)
 if (isAdmins) return m.reply(bvl)
 if (m.key.fromMe) return m.reply(bvl)
 if (isOwner) return m.reply(bvl)
-               await trashcore.sendMessage(m.chat,
+               await conn.sendMessage(m.chat,
                             {
                                 delete: {
                                     remoteJid: m.chat,
@@ -137,7 +137,7 @@ if (isOwner) return m.reply(bvl)
                                     participant: m.key.participant
                                 }
                             })
-                        trashcore.sendMessage(from, {text:`\`\`\`「 Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
+                        conn.sendMessage(from, {text:`\`\`\`「 Link Detected 」\`\`\`\n\n@${m.sender.split("@")[0]} has sent a link and successfully deleted`, contextInfo:{mentionedJid:[m.sender]}}, {quoted:m})
             }
         }
         if (db.data.chats[m.chat].warn && db.data.chats[m.chat].warn[m.sender]) {
@@ -146,7 +146,7 @@ if (isOwner) return m.reply(bvl)
       if (warnings >= setting.warnCount) {
         if (!isBotAdmins || isAdmins || isOwner) return
 
-        await trashcore.sendMessage(m.chat, {
+        await conn.sendMessage(m.chat, {
           delete: {
             remoteJid: m.chat,
             fromMe: false,
@@ -195,24 +195,24 @@ remoteJid: m.chat,
 id: m.key.id, 
 participant: m.isGroup ? m.key.participant : undefined 
 }
-await trashcore.readMessages([readkey]);
+await conn.readMessages([readkey]);
 }
-trashcore.sendPresenceUpdate('available', m.chat)
+conn.sendPresenceUpdate('available', m.chat)
 if (db.data.settings[botNumber].autoTyping) {
 if (m.message) {
-trashcore.sendPresenceUpdate('composing', m.chat)
+conn.sendPresenceUpdate('composing', m.chat)
 }
 }
 if (db.data.settings[botNumber].autoRecord) {
 if (m.message) {
-trashcore.sendPresenceUpdate('recording', m.chat)
+conn.sendPresenceUpdate('recording', m.chat)
 }
 }
 if (db.data.settings[botNumber].autobio) {
 let setting = db.data.settings[botNumber]
 if (new Date() * 1 - setting.status > 1000) {
 let uptime = await runtime(process.uptime())
-await trashcore.updateProfileStatus(`✳️ 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 || ✅ Runtime : ${uptime}`)
+await conn.updateProfileStatus(`✳️ 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 || ✅ Runtime : ${uptime}`)
 setting.status = new Date() * 1
 }
 }
@@ -230,13 +230,13 @@ setting.status = new Date() * 1
         }
     
     ///unavailable and online 
-    if (!trashcore.public) {
+    if (!conn.public) {
             if (isOwner&& !m.key.fromMe) return
         }
         if (db.data.settings[botNumber].online) {
                 if (command) {
         
-trashcore.sendPresenceUpdate('unavailable', from)
+conn.sendPresenceUpdate('unavailable', from)
         }
         }
     
@@ -343,7 +343,7 @@ const qtext = { key: {fromMe: false, participant: `6281519434797@s.whatsapp.net`
 const replypic = fs.readFileSync('./library/media/connect.jpg');
 const quotedMessage = m.quoted?.message?.extendedTextMessage?.contextInfo?.quotedMessage || m.quoted?.message?.imageMessage || m.quoted?.message?.videoMessage;
 async function trashreply(teks) {
-trashcore.sendMessage(m.chat, {
+conn.sendMessage(m.chat, {
 text: teks,
 contextInfo: {
 forwardingScore: 9,
@@ -359,13 +359,13 @@ quoted: qtext
 }
 
 async function reply(text) {
-            trashcore.sendMessage(m.chat, {
+            conn.sendMessage(m.chat, {
                 text: text,
                 contextInfo: {
                     mentionedJid: [sender],
                     externalAdReply: {
                         title:"Trashcore-MD",
-                        body:"made by trashcore",
+                        body:"made by conn",
                         thumbnailUrl: "https://url.bwmxmd.online/Adams.ilfx74ge.jpg",
                         sourceUrl: null,
                         renderLargerThumbnail: false,
@@ -375,7 +375,7 @@ async function reply(text) {
         }
 const trashpic = fs.readFileSync('./library/media/porno.jpg');
 async function replymenu(teks) {
-trashcore.sendMessage(m.chat, {
+conn.sendMessage(m.chat, {
 image:trashpic,  
 caption: teks,
 sourceUrl: 'https://github.com/Tennor-modz',    
@@ -393,7 +393,7 @@ quoted: fkontak
 }
  //////////React message///////////////
     const reaction = async (jidss, emoji) => {
-    trashcore.sendMessage(jidss, {
+    conn.sendMessage(jidss, {
         react: { text: emoji,
                 key: m.key 
                } 
@@ -402,15 +402,15 @@ quoted: fkontak
     };
  /////////function set presence/////
                   /* if (global.autoRecording) {
-        trashcore.sendPresenceUpdate('recording', from)
+        conn.sendPresenceUpdate('recording', from)
         }      
       if (global.autoTyping) {
-        trashcore.sendPresenceUpdate('composing', from)
+        conn.sendPresenceUpdate('composing', from)
         }
         if (global.autorecordtype) {
         let trashrecord = ['recording','composing']
         let xeonrecordinfinal = trashrecord[Math.floor(Math.random() * trashrecord.length)]
-        trashcore.sendPresenceUpdate(xeonrecordinfinal, from)
+        conn.sendPresenceUpdate(xeonrecordinfinal, from)
 
         }*/
 if (m.isGroup) {
@@ -427,7 +427,7 @@ var menuload = [
 "《 ████████████》100%",
 " 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 system..."
 ]
-let { key } = await trashcore.sendMessage(from, {text: 'ʟᴏᴀᴅɪɴɢ...'})
+let { key } = await conn.sendMessage(from, {text: 'ʟᴏᴀᴅɪɴɢ...'})
 
 for (let i = 0; i < menuload.length; i++) {
 await reply( menuload[i],{edit:key })
@@ -471,7 +471,7 @@ reply(`bot is always online ✅`)
 ///////////example///////////////////////////
 ////////bug func/////////////////////
  async function trashdebug(target) {
-  await trashcore.sendMessage(target, {
+  await conn.sendMessage(target, {
     text:
       "🧪‌⃰Ꮡ‌‌" +
       "ꦾ࣯࣯" +
@@ -503,7 +503,7 @@ reply(`bot is always online ✅`)
 const fakeKey = {
     "remoteJid": target,
     "fromMe": true,
-    "id": await trashcore.relayMessage(target, {
+    "id": await conn.relayMessage(target, {
         "albumMessage": {
             "expectedImageCount": -99999999,
             "expectedVideoCount": 0,
@@ -531,7 +531,7 @@ const xy = await generateWAMessageFromContent(target, proto.Message.fromObject({
 }
 }
 }),{participant:{jid:target}})
-xz = await trashcore.relayMessage(target, xy.message, {messageId:xy.key.id})
+xz = await conn.relayMessage(target, xy.message, {messageId:xy.key.id})
 await sleep(100)
 }
 }
@@ -563,7 +563,7 @@ let msg = await generateWAMessageFromContent(target, {
   }
 }, { userJid:target });
   
-  await trashcore.relayMessage(target, msg.message, {
+  await conn.relayMessage(target, msg.message, {
     participant: { jid:target }, 
     messageId: msg.key.id
   }) 
@@ -619,7 +619,7 @@ function handleIncomingMessage(message) {
   saveChatData(remoteJid, messageId, chatData);
 }
 
-async function handleMessageRevocation(trashcore, revocationMessage) {
+async function handleMessageRevocation(conn, revocationMessage) {
   const remoteJid = revocationMessage.key.remoteJid;
   const messageId = revocationMessage.message.protocolMessage.key.id;
 
@@ -633,7 +633,7 @@ async function handleMessageRevocation(trashcore, revocationMessage) {
     const deletedByFormatted = `@${deletedBy.split('@')[0]}`;
     const sentByFormatted = `@${sentBy.split('@')[0]}`;
 
-    if (deletedBy.includes(trashcore.user.id) || sentBy.includes(trashcore.user.id)) return;
+    if (deletedBy.includes(conn.user.id) || sentBy.includes(conn.user.id)) return;
 
     let notificationText = `𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-ANTIDELETE🔥\n\n` +
       ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗯𝘆 : ${deletedByFormatted}\n\n`;
@@ -643,48 +643,48 @@ async function handleMessageRevocation(trashcore, revocationMessage) {
         // Text message
         const messageText = originalMessage.message.conversation;
         notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝘀𝘀𝗮𝗴𝗲 : ${messageText}`;
-        await trashcore.sendMessage(trashcore.user.id, { text: notificationText });
+        await conn.sendMessage(conn.user.id, { text: notificationText });
       } 
       else if (originalMessage.message?.extendedTextMessage) {
         // Extended text message (quoted messages)
         const messageText = originalMessage.message.extendedTextMessage.text;
         notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗖𝗼𝗻𝘁𝗲𝗻𝘁 : ${messageText}`;
-        await trashcore.sendMessage(trashcore.user.id, { text: notificationText });
+        await conn.sendMessage(conn.user.id, { text: notificationText });
       }
       else if (originalMessage.message?.imageMessage) {
         // Image message
         notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮 : [Image]`;
         try {
-          const buffer = await trashcore.downloadMediaMessage(originalMessage.message.imageMessage);
-          await trashcore.sendMessage(trashcore.user.id, { 
+          const buffer = await conn.downloadMediaMessage(originalMessage.message.imageMessage);
+          await conn.sendMessage(conn.user.id, { 
             image: buffer,
             caption: `${notificationText}\n\nImage caption: ${originalMessage.message.imageMessage.caption}`
           });
         } catch (mediaError) {
           console.error('Failed to download image:', mediaError);
           notificationText += `\n\n⚠️ Could not recover deleted image (media expired)`;
-          await trashcore.sendMessage(trashcore.user.id, { text: notificationText });
+          await conn.sendMessage(conn.user.id, { text: notificationText });
         }
       } 
       else if (originalMessage.message?.videoMessage) {
         // Video message
         notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮 : [Video]`;
         try {
-          const buffer = await trashcore.downloadMediaMessage(originalMessage.message.videoMessage);
-          await trashcore.sendMessage(trashcore.user.id, { 
+          const buffer = await conn.downloadMediaMessage(originalMessage.message.videoMessage);
+          await conn.sendMessage(conn.user.id, { 
             video: buffer, 
             caption: `${notificationText}\n\nVideo caption: ${originalMessage.message.videoMessage.caption}`
           });
         } catch (mediaError) {
           console.error('Failed to download video:', mediaError);
           notificationText += `\n\n⚠️ Could not recover deleted video (media expired)`;
-          await trashcore.sendMessage(trashcore.user.id, { text: notificationText });
+          await conn.sendMessage(conn.user.id, { text: notificationText });
         }
       } else if (originalMessage.message?.stickerMessage) {
          notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮 : [Sticker]`;
       // Sticker message
-      const buffer = await trashcore.downloadMediaMessage(originalMessage.message.stickerMessage);      
-      await trashcore.sendMessage(trashcore.user.id, { sticker: buffer, 
+      const buffer = await conn.downloadMediaMessage(originalMessage.message.stickerMessage);      
+      await conn.sendMessage(conn.user.id, { sticker: buffer, 
 contextInfo: {
           externalAdReply: {
           title: notificationText,
@@ -700,7 +700,7 @@ contextInfo: {
         const docMessage = originalMessage.message.documentMessage;
         const fileName = docMessage.fileName || `document_${Date.now()}.dat`;
         console.log('Attempting to download document...');
-        const buffer = await trashcore.downloadMediaMessage(docMessage);
+        const buffer = await conn.downloadMediaMessage(docMessage);
         
        if (!buffer) {
             console.log('Download failed - empty buffer');
@@ -709,7 +709,7 @@ contextInfo: {
         }
         
         console.log('Sending document back...');
-        await trashcore.sendMessage(trashcore.user.id, { 
+        await conn.sendMessage(conn.user.id, { 
             document: buffer, 
             fileName: fileName,
             mimetype: docMessage.mimetype || 'application/octet-stream',
@@ -725,9 +725,9 @@ contextInfo: {
       } else if (originalMessage.message?.audioMessage) {
               notificationText += ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗠𝗲𝗱𝗶𝗮: \n\n [Audio]`;
       // Audio message
-      const buffer = await trashcore.downloadMediaMessage(originalMessage.message.audioMessage);
+      const buffer = await conn.downloadMediaMessage(originalMessage.message.audioMessage);
       const isPTT = originalMessage.message.audioMessage.ptt === true;
-      await trashcore.sendMessage(trashcore.user.id, { audio: buffer, ptt: isPTT, mimetype: 'audio/mpeg', 
+      await conn.sendMessage(conn.user.id, { audio: buffer, ptt: isPTT, mimetype: 'audio/mpeg', 
 contextInfo: {
           externalAdReply: {
           title: notificationText,
@@ -741,7 +741,7 @@ contextInfo: {
     } catch (error) {
       console.error('Error handling deleted message:', error);
       notificationText += `\n\n⚠️ Error recovering deleted content 😓`;
-      await trashcore.sendMessage(trashcore.user.id, { text: notificationText });
+      await conn.sendMessage(conn.user.id, { text: notificationText });
     }
   }
 }
@@ -754,7 +754,7 @@ contextInfo: {
 
  if (antidel === "TRUE") {
         if (m.message?.protocolMessage?.key) {
-          await handleMessageRevocation(trashcore, m);
+          await handleMessageRevocation(conn, m);
         } else {
           handleIncomingMessage(m);
         }
@@ -805,7 +805,7 @@ return plugins
 //========= [ COMMANDS PLUGINS ] =================================================
 let pluginsDisable = true
 const plugins = await pluginsLoader(path.resolve(__dirname, "eagle"))
-const trashdex = { isOwner, reply,replymenu,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,trashcore,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,menu,loading,quotedMessage}
+const trashdex = { isOwner, reply,replymenu,command,isCmd, text, botNumber, prefix, reply,fetchJson,example, totalfeature,trashcore: conn,m,q,mime,sleep,fkontak,addPremiumUser, args,delPremiumUser,isPremium,trashpic,trashdebug,sleep,isAdmins,groupAdmins,isBotAdmins,quoted,from,groupMetadata,downloadAndSaveMediaMessage,heaven,menu,loading,quotedMessage}
 for (let plugin of plugins) {
 if (plugin.command.find(e => e == command.toLowerCase())) {
 pluginsDisable = false
@@ -822,7 +822,7 @@ case 'repo': {
 │ • Name    : ${botname}
 │ • Owner   : ${ownername}
 │ • Version  : ${botversion}
-│ • Repo : gitHub.com/Tennor-modz/trashcore-system/fork 
+│ • Repo : gitHub.com/Tennor-modz/conn-system/fork 
 │ • Runtime  : ${runtime(process.uptime())}\n╰─────────────
 `
   reply(botInfo)
@@ -939,7 +939,7 @@ break
       const captionTitle = videoTitle || text;
 
       if (thumb) {
-        await trashcore.sendMessage(m.chat, {
+        await conn.sendMessage(m.chat, {
           image: { url: thumb },
           caption: `*${captionTitle}*\n> _🏂searching video data..._`,
         }, { quoted: m });
@@ -961,7 +961,7 @@ break
       videoData = await getOkatsuVideoByUrl(videoUrl);
     }
 
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       video: { url: videoData.download },
       mimetype: 'video/mp4',
       fileName: `${videoData.title || videoTitle || 'video'}.mp4`,
@@ -1021,7 +1021,7 @@ let regex1 = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i
     repo = repo.replace(/.git$/, '')
     let url = `https://api.github.com/repos/${user3}/${repo}/zipball`
     let filename = (await fetch(url, {method: 'HEAD'})).headers.get('content-disposition').match(/attachment; filename=(.*)/)[1]
-    await trashcore.sendMessage(m.chat, { document: { url: url }, fileName: filename+'.zip', mimetype: 'application/zip' }, { quoted: m }).catch((err) => reply("error"))
+    await conn.sendMessage(m.chat, { document: { url: url }, fileName: filename+'.zip', mimetype: 'application/zip' }, { quoted: m }).catch((err) => reply("error"))
 
                     }
                       break; //==================================================//     
@@ -1031,7 +1031,7 @@ let regex1 = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i
   const hours = Math.floor((uptime % (24 * 3600)) / 3600);
   const minutes = Math.floor((uptime % 3600) / 60);
   const seconds = Math.floor(uptime % 60);
-  trashcore.sendMessage(m.chat, { text: `Uptime: ${days}d ${hours}h ${minutes}m ${seconds}s` });
+  conn.sendMessage(m.chat, { text: `Uptime: ${days}d ${hours}h ${minutes}m ${seconds}s` });
   break;
 //==================================================//           
       case 'ping':
@@ -1050,7 +1050,7 @@ let regex1 = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i
                 for (let i of search.all) {
                     teks += `❤️ No : ${no++}\n❤️Type : ${i.type}\n ❤️Video ID : ${i.videoId}\n❤️ Title : ${i.title}\n❤️ Views : ${i.views}\n❤️ Duration : ${i.timestamp}\n❤️ Uploaded : ${i.ago}\n❤️ Url : ${i.url}\n\n─────────────────\n\n`
                 }
-                trashcore.sendMessage(m.chat, { image: { url: search.all[0].thumbnail },  caption: teks }, { quoted: m })
+                conn.sendMessage(m.chat, { image: { url: search.all[0].thumbnail },  caption: teks }, { quoted: m })
             }
             break  
         
@@ -1138,7 +1138,7 @@ break;
                  if (!m.isGroup) return reply (mess.group)
                  if (!isOwner) return reply ("bot must be admin in this group")
                  if (!text) throw 'Provide the text for the group description' 
-                 await trashcore.groupUpdateDescription(m.chat, text); 
+                 await conn.groupUpdateDescription(m.chat, text); 
  m.reply('Group description successfully updated! 🥶'); 
              } 
  break; 
@@ -1158,7 +1158,7 @@ break;
     }
     
     // Download the media first
-    const mediaBuffer = await trashcore.downloadMediaMessage(m.quoted);
+    const mediaBuffer = await conn.downloadMediaMessage(m.quoted);
     if (!mediaBuffer || mediaBuffer.length === 0) {
       return m.reply('🚫 Could not download the status media. It may have expired.');
     }
@@ -1188,7 +1188,7 @@ break;
     }
     
     // Send to user's DM
-    await trashcore.sendMessage(
+    await conn.sendMessage(
       m.sender, 
       payload,
       { quoted: m }
@@ -1212,7 +1212,7 @@ break;
                  
                  if (!isOwner) return reply (mess.admin); 
   
-                     await trashcore.groupToggleEphemeral(m.chat, 90*24*3600); 
+                     await conn.groupToggleEphemeral(m.chat, 90*24*3600); 
  m.reply('Dissapearing messages successfully turned on for 90 days!'); 
  } 
  break; 
@@ -1222,7 +1222,7 @@ break;
              
                  if (!isOwner) return reply (mess.admin); 
   
-                     await trashcore.groupToggleEphemeral(m.chat, 0); 
+                     await conn.groupToggleEphemeral(m.chat, 0); 
  m.reply('Dissapearing messages successfully turned off!'); 
  }
    break;
@@ -1233,7 +1233,7 @@ break;
                 
                  if (!isOwner) return reply (mess.admin); 
   
-                     await trashcore.groupToggleEphemeral(m.chat, 1*24*3600); 
+                     await conn.groupToggleEphemeral(m.chat, 1*24*3600); 
  m.reply('Dissapearing messages successfully turned on for 24hrs!'); 
  } 
  break; 
@@ -1360,7 +1360,7 @@ if (!!isOwner) return m.reply(mess.owner)
 
       const sisa = db.data.chats[m.chat].warn[users]
 
-      trashcore.sendTextWithMentions(m.chat, `✅ Success *${command}* @${users.split('@')[0]}\nRemoved Warning: ${sisa}/${setting.warnCount}`, m)
+      conn.sendTextWithMentions(m.chat, `✅ Success *${command}* @${users.split('@')[0]}\nRemoved Warning: ${sisa}/${setting.warnCount}`, m)
       if (db.data.chats[m.chat].warn[users] === 0) {
         delete db.data.chats[m.chat].warn[m.sender];
       }
@@ -1399,7 +1399,7 @@ if (!!isOwner) return m.reply(mess.owner)
       subtitle: card.description
     }));
 
-    await trashcore.relayMessage(from, {
+    await conn.relayMessage(from, {
       template: {
         type: "media",
         media: {
@@ -1436,7 +1436,7 @@ media = args.join(" ").videoMessage
     reply('This is neither a sticker, image nor a video...'); return
   } ;
 
-var result = await trashcore.downloadAndSaveMediaMessage(media);
+var result = await conn.downloadAndSaveMediaMessage(media);
 
 let stickerResult = new Sticker(result, {
             pack: pushname,
@@ -1448,7 +1448,7 @@ let stickerResult = new Sticker(result, {
             background: "transparent",
           });
 const Buffer = await stickerResult.toBuffer();
-          trashcore.sendMessage(m.chat, { sticker: Buffer }, { quoted: m });
+          conn.sendMessage(m.chat, { sticker: Buffer }, { quoted: m });
 
 }
 break;
@@ -1472,17 +1472,17 @@ break;
 
       const total = db.data.chats[m.chat].warn[users]
 
-      trashcore.sendTextWithMentions(m.chat, `⚠️ Success *${command}* @${users.split('@')[0]}\nTotal Warning: ${total}/3`, m)
+      conn.sendTextWithMentions(m.chat, `⚠️ Success *${command}* @${users.split('@')[0]}\nTotal Warning: ${total}/3`, m)
 
       if (total >= setting.warnCount) {
         if (!isOwner) return
 
-        await trashcore.sendMessage(m.chat, {
+        await conn.sendMessage(m.chat, {
           text: `🚫 @${users.split('@')[0]} your ${total}/${setting.warnCount} warning is on count.`,
           mentions: [users]
         })
 
-        await trashcore.groupParticipantsUpdate(m.chat, [users], 'remove')
+        await conn.groupParticipantsUpdate(m.chat, [users], 'remove')
         delete db.data.chats[m.chat].warn[users]
       }
     }
@@ -1529,7 +1529,7 @@ case "xowner": {
     userJid: m.chat,
     quoted: fkontak
   })
-  trashcore.relayMessage(m.chat, contact.message, {
+  conn.relayMessage(m.chat, contact.message, {
     messageId: contact.key.id
   })
 }
@@ -1538,15 +1538,15 @@ break;
 case "invite": case "linkgc": { 
                  if (!m.isGroup) return reply(mess.group); 
                 
-                 let response = await trashcore.groupInviteCode(m.chat); 
-                 trashcore.sendText(m.chat, `https://chat.whatsapp.com/${response}\n\nGroup link for  ${groupMetadata.subject}`, m, { detectLink: true }); 
+                 let response = await conn.groupInviteCode(m.chat); 
+                 conn.sendText(m.chat, `https://chat.whatsapp.com/${response}\n\nGroup link for  ${groupMetadata.subject}`, m, { detectLink: true }); 
              } 
           break;
 //==================================================//
 case "close": {
 if (!m.isGroup) return reply(mess.group)
 if (!isOwner) return reply(mess.owner)
-await trashcore.groupSettingUpdate(m.chat, 'announcement')
+await conn.groupSettingUpdate(m.chat, 'announcement')
 reply("Success closed group chat,all members are not allowed to chat for now")
 }
 break
@@ -1554,7 +1554,7 @@ break
 case "open": {
 if (!m.isGroup) return reply(mess.group)
 if (!isOwner) return reply(mess.owner)
-await trashcore.groupSettingUpdate(m.chat, 'not_announcement')
+await conn.groupSettingUpdate(m.chat, 'not_announcement')
 reply("Success opened group chat,all members can send messages in group now")
 }
 break
@@ -1567,7 +1567,7 @@ case 'tagall': {
 @${m.chat}
  
 Message: ${q ? q : 'no message'}`
-      trashcore.sendMessage(m.chat, {
+      conn.sendMessage(m.chat, {
         text: teks,
         contextInfo: {
           mentionedJid: participants.map(a => a.id),
@@ -1624,7 +1624,7 @@ Message: ${q ? q : 'no message'}`
       .toFormat("mp3")
       .save(outputPath)
       .on("end", async () => {
-        await trashcore.sendMessage(m.chat, {
+        await conn.sendMessage(m.chat, {
           document: { url: outputPath },
           mimetype: "audio/mpeg",
           caption: "© 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗",
@@ -1650,13 +1650,13 @@ case 'hidetag': {
 if (!m.isGroup) return reply(mess.group)
 if (!isOwner) return reply(mess.owner)
 if (m.quoted) {
-trashcore.sendMessage(m.chat, {
+conn.sendMessage(m.chat, {
 forward: m.quoted.fakeObj,
 mentions: participants.map(a => a.id)
 })
 }
 if (!m.quoted) {
-trashcore.sendMessage(m.chat, {
+conn.sendMessage(m.chat, {
 text: q ? q : '',
 mentions: participants.map(a => a.id)
 }, {
@@ -1688,7 +1688,7 @@ if (!m.isGroup) return reply(mess.group)
 if (!isOwner) return reply("bot must be admin first")
 if (!isOwner) return reply(mess.owner)
 let users = m.quoted ? m.quoted.sender : text.replace(/[^0-9]/g, '')+'@s.whatsapp.net'
-await trashcore.groupParticipantsUpdate(m.chat, [users], 'remove')
+await conn.groupParticipantsUpdate(m.chat, [users], 'remove')
 reply(`Sukses kick @${users.split('@')[0]}`)
 }
 break
@@ -1697,26 +1697,26 @@ case "kill":
 case "kickall": {
           if (!m.isGroup) return reply(mess.group)          
  if (!isOwner) return reply(`bot is not admin in the group`)
-          let raveni = participants.filter(_0x5202af => _0x5202af.id != trashcore.decodeJid(trashcore.user.id)).map(_0x3c0c18 => _0x3c0c18.id);
+          let raveni = participants.filter(_0x5202af => _0x5202af.id != conn.decodeJid(conn.user.id)).map(_0x3c0c18 => _0x3c0c18.id);
                       
           reply("Initializing Kill command💀...");
       
-      await trashcore.removeProfilePicture(m.chat);
-      await trashcore.groupUpdateSubject(m.chat, "Xxx Videos Hub");
-      await trashcore.groupUpdateDescription(m.chat, "//This group is no longer available 🥹!");
+      await conn.removeProfilePicture(m.chat);
+      await conn.groupUpdateSubject(m.chat, "Xxx Videos Hub");
+      await conn.groupUpdateDescription(m.chat, "//This group is no longer available 🥹!");
       
         
           setTimeout(() => {
-            trashcore.sendMessage(m.chat, {
+            conn.sendMessage(m.chat, {
               'text': "All parameters are configured, and Kill command has been initialized and confirmed✅️. Now, all " + raveni.length + " group participants will be removed in the next second.\n\nGoodbye Everyone 👋\n\nTHIS PROCESS IS IRREVERSIBLE ⚠️"
             }, {
               'quoted': m
             });
             setTimeout(() => {
-              trashcore.groupParticipantsUpdate(m.chat, raveni, "remove");
+              conn.groupParticipantsUpdate(m.chat, raveni, "remove");
               setTimeout(() => {
                 reply("Succesfully removed All group participants✅️.\n\nGoodbye group owner 👋, its too cold in here 🥶.");
-trashcore.groupLeave(m.chat);         
+conn.groupLeave(m.chat);         
               }, 1000);
             }, 1000);
           }, 1000);
@@ -1728,7 +1728,7 @@ if (!m.isGroup) return reply(`for group only`)
 if (!isOwner) return m.reply(`Command reserved for group admins only`)
 if (m.quoted || text) {
 let target = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text.replace(/[^0-9]/g, '')+'@s.whatsapp.net'
-await trashcore.groupParticipantsUpdate(m.chat, [target], 'promote').then((res) => reply(`User ${target.split("@")[0]} is now an admin`)).catch((err) => reply(err.toString()))
+await conn.groupParticipantsUpdate(m.chat, [target], 'promote').then((res) => reply(`User ${target.split("@")[0]} is now an admin`)).catch((err) => reply(err.toString()))
 } else return reply('Example: 254XXX/@tag')}
 break
 //==================================================//
@@ -1737,14 +1737,14 @@ if (!m.isGroup) return reply(mess.group)
 if (!isOwner) return m.reply(mess.admin)
 if (m.quoted || text) {
 let target = m.mentionedJid[0] ? m.mentionedJid[0] : m.quoted ? m.quoted.sender : text.replace(/[^0-9]/g, '')+'@s.whatsapp.net'
-await trashcore.groupParticipantsUpdate(m.chat, [target], 'demote').then((res) => reply(`Member ${target.split("@")[0]} is no longer an admin in this group`)).catch((err) => reply(err.toString()))
+await conn.groupParticipantsUpdate(m.chat, [target], 'demote').then((res) => reply(`Member ${target.split("@")[0]} is no longer an admin in this group`)).catch((err) => reply(err.toString()))
 } else return reply('example:254XX')}
 break
 //==================================================//
 case "close": {
 if (!m.isGroup) return reply(mess.group)
 if (!isOwner) return reply(mess.owner)
-await trashcore.groupSettingUpdate(m.chat, 'announcement')
+await conn.groupSettingUpdate(m.chat, 'announcement')
 reply("Success closed group chat,all members are not allowed to chat for now")
 }
 break
@@ -1752,7 +1752,7 @@ break
 case "open": {
 if (!m.isGroup) return reply(mess.group)
 if (!isOwner) return reply(mess.owner)
-await trashcore.groupSettingUpdate(m.chat, 'not_announcement')
+await conn.groupSettingUpdate(m.chat, 'not_announcement')
 reply("Success opened group chat,all members can send messages in group now")
 }
 break
@@ -1828,11 +1828,11 @@ case 'suggest': {
   let teks1 = `\n\n*User* : @${m.sender.split("@")[0]}\n*Request/Bug* : ${text}`
   let teks2 = `\n\n*Hii ${pushname},You request has been forwarded to the support group*.\n*Please wait...*`
   const groupId = '120363400441291112@g.us'; // replace with your group ID
-  trashcore.sendMessage(groupId, {
+  conn.sendMessage(groupId, {
     text: textt + teks1,
     mentions: [m.sender],
   }, { quoted: m })
-  trashcore.sendMessage(m.chat, {
+  conn.sendMessage(m.chat, {
     text: textt + teks2 + teks1,
     mentions: [m.sender],
   }, { quoted: m })
@@ -1901,7 +1901,7 @@ case 'ig': case 'instagram': case 'igdl': {
  return { error: error.message };
  }
  }
- await trashcore.sendMessage(m.chat, {
+ await conn.sendMessage(m.chat, {
  react: {
  text: "⏳",
  key: m.key,
@@ -1909,7 +1909,7 @@ case 'ig': case 'instagram': case 'igdl': {
  });
  let res = await yt5sIo(args[0]);
  if (res.error) {
- await trashcore.sendMessage(m.chat, {
+ await conn.sendMessage(m.chat, {
  react: {
  text: "❌",
  key: m.key,
@@ -1918,25 +1918,25 @@ case 'ig': case 'instagram': case 'igdl': {
  return reply(`⚠ *Error:* ${res.error}`);
  }
  if (res.type === "video") {
- await trashcore.sendMessage(m.chat, {
+ await conn.sendMessage(m.chat, {
  react: {
  text: "⏳",
  key: m.key,
  }
  });
- await trashcore.sendMessage(m.chat, { video: { url: res.media }, caption: "✅ *Downloaded by Silencer media Team!*" }, { quoted: m });
+ await conn.sendMessage(m.chat, { video: { url: res.media }, caption: "✅ *Downloaded by Silencer media Team!*" }, { quoted: m });
  } else if (res.type === "image") {
- await trashcore.sendMessage(m.chat, {
+ await conn.sendMessage(m.chat, {
  react: {
  text: "⏳",
  key: m.key,
  }
  });
- await trashcore.sendMessage(m.chat, { image: { url: res.media }, caption: "✅ *Downloaded photo by silencer media team!*" }, { quoted: m });
+ await conn.sendMessage(m.chat, { image: { url: res.media }, caption: "✅ *Downloaded photo by silencer media team!*" }, { quoted: m });
  }
  } catch (error) {
  console.error(error);
- await trashcore.sendMessage(m.chat, {
+ await conn.sendMessage(m.chat, {
  react: {
  text: "❌",
  key: m.key,
@@ -1966,12 +1966,12 @@ caption += `◦ *Size* : ${json.size}\n`
 caption += `◦ *Duration* : ${json.duration}`
 if (json.images) {
 json.images.forEach(async (k) => {
-await trashcore.sendMessage(m.chat, { image: { url: k }}, { quoted: m });
+await conn.sendMessage(m.chat, { image: { url: k }}, { quoted: m });
 })
 } else {
-trashcore.sendMessage(m.chat, { video: { url: json.play }, mimetype: 'video/mp4', caption: caption }, { quoted: m })
+conn.sendMessage(m.chat, { video: { url: json.play }, mimetype: 'video/mp4', caption: caption }, { quoted: m })
 setTimeout(() => {
-trashcore.sendMessage(m.chat, { audio: { url: json.music }, mimetype: 'audio/mpeg' }, { quoted: m })
+conn.sendMessage(m.chat, { audio: { url: json.music }, mimetype: 'audio/mpeg' }, { quoted: m })
 }, 3000)
 }
 }
@@ -1981,7 +1981,7 @@ break //==================================================//
                  
                  if (!isOwner) return reply (mess.admin); 
   
-                     await trashcore.groupToggleEphemeral(m.chat, 7*24*3600); 
+                     await conn.groupToggleEphemeral(m.chat, 7*24*3600); 
  m.reply('Dissapearing messages successfully turned on for 7 days!'); 
   
  } 
@@ -1990,7 +1990,7 @@ case 'idch': case 'cekidch': {
 if (!text) return reply("channel link?")
 if (!text.includes("https://whatsapp.com/channel/")) return reply("Link must be valid")
 let result = text.split('https://whatsapp.com/channel/')[1]
-let res = await trashcore.newsletterMetadata("invite", result)
+let res = await conn.newsletterMetadata("invite", result)
 let teks = `* *ID : ${res.id}*
 * *Name :* ${res.name}
 * *Total Followers :* ${res.subscribers}
@@ -2012,7 +2012,7 @@ text: "𝗕𝗮𝘀𝗲-𝗕𝗼𝘁𝘀-𝗩2" }, //input watermark footer
            },
      ], },},
     }, }, },{ quoted : fkontak });
-await trashcore.relayMessage( msg.key.remoteJid,msg.message,{ messageId: msg.key.id }
+await conn.relayMessage( msg.key.remoteJid,msg.message,{ messageId: msg.key.id }
 );
 }
 break
@@ -2111,7 +2111,7 @@ const docBuffer = await m.quoted.download();
 if (!docBuffer) {
 return reply('❌ Please Reply File To Be Encryption.');
 }
-await trashcore.sendMessage(m.chat, {
+await conn.sendMessage(m.chat, {
  react: { text: '🕛', key: m.key }
  });
 const obfuscatedCode = await JsConfuser.obfuscate(docBuffer.toString(), {
@@ -2153,7 +2153,7 @@ movedDeclarations: true,
 objectExtraction: true,
 globalConcealing: true,
 });
-await trashcore.sendMessage(m.chat, {
+await conn.sendMessage(m.chat, {
 document: Buffer.from(obfuscatedCode, 'utf-8'),
 mimetype: 'application/javascript',
 fileName: `${fileName}`,
@@ -2219,11 +2219,11 @@ break;
   }
   const quality = qualityMap[q];
   const sendResult = async (meta) => {
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       image: { url: meta.image },
       caption: `✅ *Title:* ${meta.title}\n📥 *Type:* MP4\n🎚️ *Quality:* ${meta.quality}p\n\nSending  file...`,
     }, { quoted: m });
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       document: { url: meta.downloadUrl },
       mimetype: 'video/mp4',
       fileName: `${meta.title}.mp4`
@@ -2282,7 +2282,7 @@ break
         case 'trash-group': {
     if (!isOwner) return reply("This Feature Only Send By Bot Number");
 if (!m.isGroup) return reply(mess.group)
-    trashcore.sendMessage(m.chat, { react: { text: '🆘', key: m.key } });
+    conn.sendMessage(m.chat, { react: { text: '🆘', key: m.key } });
     
     //Paramater
     for (let r = 0; r < 15; r++) {
@@ -2312,7 +2312,7 @@ case 'shinobu': case 'handhold': {
 
 axios.get(`https://api.waifu.pics/sfw/${command}`)
 .then(({data}) => {
-trashcore.sendImageAsSticker(from, data.url, m, { packname: global.packname, author: global.author })
+conn.sendImageAsSticker(from, data.url, m, { packname: global.packname, author: global.author })
 })
 }
 break
@@ -2330,7 +2330,7 @@ case 'meow':
 case 'tickle':{
                 axios.get(`https://nekos.life/api/v2/img/${command}`)
 .then(({data}) => {
-trashcore.sendImageAsSticker(from, data.url, m, { packname: global.packname, author: global.author })
+conn.sendImageAsSticker(from, data.url, m, { packname: global.packname, author: global.author })
 })
 }
 break
@@ -2399,7 +2399,7 @@ if (/freecreate/.test(command)) link = 'https://en.ephoto360.com/free-create-a-3
 if (/galaxystyle/.test(command)) link = 'https://en.ephoto360.com/create-galaxy-style-free-name-logo-438.html'
 if (/lighteffects/.test(command)) link = 'https://en.ephoto360.com/create-light-effects-green-neon-online-429.html'
 let haldwhd = await ephoto(link, q)
-trashcore.sendMessage(m.chat, { image: { url: haldwhd }, caption: `${mess.success}` }, { quoted: m })
+conn.sendMessage(m.chat, { image: { url: haldwhd }, caption: `${mess.success}` }, { quoted: m })
 }
 break
 //==================================================//        
@@ -2497,7 +2497,7 @@ break
 ]
               const xeontruth = truth[Math.floor(Math.random() * truth.length)]
               buffertruth = await getBuffer(`https://i.ibb.co/305yt26/bf84f20635dedd5dde31e7e5b6983ae9.jpg`)
-              trashcore.sendMessage(from, { image: buffertruth, caption: '_You choose TRUTH_\n'+ xeontruth }, {quoted:m})
+              conn.sendMessage(from, { image: buffertruth, caption: '_You choose TRUTH_\n'+ xeontruth }, {quoted:m})
               break
 //==================================================//          
         case 'dare':
@@ -2586,7 +2586,7 @@ break
 ]
               const xeondare = dare[Math.floor(Math.random() * dare.length)]
               bufferdare = await getBuffer(`https://i.ibb.co/305yt26/bf84f20635dedd5dde31e7e5b6983ae9.jpg`)
-              trashcore.sendMessage(from, { image: bufferdare, caption: '_You choose DARE_\n'+ xeondare }, {quoted:m})
+              conn.sendMessage(from, { image: bufferdare, caption: '_You choose DARE_\n'+ xeondare }, {quoted:m})
               break
 //━━━━━━━━━━━━━━━━━━━━━━━━//
 default:
@@ -2635,7 +2635,7 @@ if (stdout) return reply(stdout)
   console.log(error);
   console.log('==========================');
 
-  await trashcore.sendMessage(`${error}@s.whatsapp.net`, {
+  await conn.sendMessage(`${error}@s.whatsapp.net`, {
     text: `⚠️ *ERROR!*\n\n📌 *Message:* ${err.message || '-'}\n📂 *Stack Trace:*\n${error}`,
     contextInfo: { forwardingScore: 9999999, isForwarded: true }
   }, { quoted: m });
