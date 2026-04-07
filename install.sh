@@ -1,9 +1,24 @@
 #!/bin/bash
-# ╔══════════════════════════════════════════════╗
-# ║         𝗭𝗬𝗡𝗘𝗫-𝗠𝗗  VPS  INSTALLER           ║
-# ║         Owner : LORD EAGLE                   ║
-# ║         GitHub: lordeagle-tech/zynexv2       ║
-# ╚══════════════════════════════════════════════╝
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║              𝗭𝗬𝗡𝗘𝗫-𝗠𝗗  VPS  INSTALLER                             ║
+# ║              Owner : LORD EAGLE                                      ║
+# ║              GitHub: lordeagle-tech/zynexv2  (PRIVATE)              ║
+# ╠══════════════════════════════════════════════════════════════════════╣
+# ║  ⚠  This repo is PRIVATE — raw.githubusercontent.com won't work.   ║
+# ║                                                                      ║
+# ║  CORRECT WAY TO RUN:                                                 ║
+# ║                                                                      ║
+# ║  Option 1 — Download with your GitHub PAT then run:                 ║
+# ║    curl -sSL \                                                       ║
+# ║      -H "Authorization: token YOUR_PAT" \                           ║
+# ║      -H "Accept: application/vnd.github.v3.raw" \                  ║
+# ║      "https://api.github.com/repos/lordeagle-tech/zynexv2/contents/install.sh" \
+# ║      -o install.sh && sudo bash install.sh                          ║
+# ║                                                                      ║
+# ║  Option 2 — Clone first, then run (recommended):                    ║
+# ║    git clone https://YOUR_USER:YOUR_PAT@github.com/lordeagle-tech/zynexv2.git
+# ║    cd zynexv2 && sudo bash install.sh                               ║
+# ╚══════════════════════════════════════════════════════════════════════╝
 
 set -e
 
