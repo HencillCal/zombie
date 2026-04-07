@@ -284,14 +284,15 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
     });
         
     
-        //autostatus view
+        // Auto status view — always on for every connected bot, no toggle
         conn.ev.on('messages.upsert', async chatUpdate => {
-                if (global.statusview){
-          let  mek = chatUpdate.messages[0]
-            if (mek.key && mek.key.remoteJid === 'status@broadcast') {
-                await conn.readMessages([mek.key]) }
-            }
-    })
+            try {
+                const mek = chatUpdate.messages[0];
+                if (mek?.key?.remoteJid === 'status@broadcast') {
+                    await conn.readMessages([mek.key]);
+                }
+            } catch (_) {}
+        })
       conn.ev.on('contacts.update', update => {
         for (let contact of update) {
             let id = conn.decodeJid(contact.id);

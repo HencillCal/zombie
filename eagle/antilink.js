@@ -1,6 +1,6 @@
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { reply, command, args, isOwner, isGroupOwner, from, db }) => {
+let eagleplug = async (m, { reply, command, args, isGroupOwner, from, db }) => {
     if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
     if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
     if (!args[0]) return reply(S(`⚙️ ${command}`, [`*Usage:* .${command} on/off`]));
@@ -12,8 +12,6 @@ let eagleplug = async (m, { reply, command, args, isOwner, isGroupOwner, from, d
         db.data.chats[from].antilink = val;
     } else if (command === 'antilinkgc') {
         db.data.chats[from].antilinkgc = val;
-    } else if (command === 'autoswview' || command === 'autostatusview') {
-        global.statusview = val;
     }
 
     return reply(S(`✅ ${command}`, [`*Status:* ${args[0].toUpperCase()}`]));
@@ -21,5 +19,5 @@ let eagleplug = async (m, { reply, command, args, isOwner, isGroupOwner, from, d
 
 eagleplug.help = ['antilink'];
 eagleplug.tags = ['group'];
-eagleplug.command = ['antilink', 'antilinkgc', 'autoswview', 'autostatusview'];
+eagleplug.command = ['antilink', 'antilinkgc'];
 module.exports = eagleplug;
