@@ -919,42 +919,50 @@ bot.on('callback_query', async (query) => {
     return bot.sendMessage(chatId, CMD_INFO[data], { parse_mode: 'Markdown' });
   }
 
-  // ── My Sessions list (owner only) ────────────────────────────────
+  // ── My Sessions list ─────────────────────────────────────────────
   if (data === 'my_sessions') {
-    if (userId !== String(OWNER_ID)) {
-      return bot.sendMessage(chatId, '⛔ This feature is restricted to the bot owner only.');
-    }
-    // Collect ALL sessions across every Telegram user
-    const allSessions = [];
-    for (const [tid, sessions] of Object.entries(connectedUsers)) {
-      if (Array.isArray(sessions)) {
-        sessions.forEach(s => allSessions.push({ telegramId: tid, phoneNumber: s.phoneNumber }));
+    const isOwner = userId === String(OWNER_ID);
+    let allSessions = [];
+
+    if (isOwner) {
+      // Owner sees ALL sessions from every Telegram user
+      for (const [tid, sessions] of Object.entries(connectedUsers)) {
+        if (Array.isArray(sessions)) {
+          sessions.forEach(s => allSessions.push({ telegramId: tid, phoneNumber: s.phoneNumber }));
+        }
       }
+    } else {
+      // Regular user sees only their own sessions
+      const mine = connectedUsers[chatId] || [];
+      mine.forEach(s => allSessions.push({ telegramId: String(chatId), phoneNumber: s.phoneNumber }));
     }
+
     if (!allSessions.length) {
       return bot.sendMessage(chatId,
-        `╭══〘 *📋 ALL SESSIONS* 〙═⊷\n┃❍ No WhatsApp sessions connected.\n╰══════════════════`,
+        `╭══〘 *📋 MY SESSIONS* 〙═⊷\n┃❍ No WhatsApp sessions connected.\n┃❍ Use /connect to add one.\n╰══════════════════`,
         { parse_mode: 'Markdown' }
       );
     }
+    const title = isOwner ? `📋 ALL SESSIONS` : `📋 MY SESSIONS`;
     const keyboard = allSessions.map(s => ([
-      { text: `📱 ${s.phoneNumber} (${s.telegramId})`, callback_data: `noop` },
+      { text: isOwner ? `📱 ${s.phoneNumber} (${s.telegramId})` : `📱 ${s.phoneNumber}`, callback_data: `noop` },
       { text: `🗑️ Delete`, callback_data: `del_req~${s.telegramId}~${s.phoneNumber}` }
     ]));
     return bot.sendMessage(chatId,
-      `╭══〘 *📋 ALL SESSIONS* 〙═⊷\n┃❍ *Total:* ${allSessions.length} session(s)\n┃❍ Tap 🗑️ Delete to remove any session\n╰══════════════════`,
+      `╭══〘 *${title}* 〙═⊷\n┃❍ *Total:* ${allSessions.length} session(s)\n┃❍ Tap 🗑️ Delete to remove a session\n╰══════════════════`,
       { parse_mode: 'Markdown', reply_markup: { inline_keyboard: keyboard } }
     );
   }
 
-  // ── Delete session (owner only) ───────────────────────────────────
+  // ── Delete session ────────────────────────────────────────────────
   if (data.startsWith('del_req~')) {
-    if (userId !== String(OWNER_ID)) {
-      return bot.sendMessage(chatId, '⛔ Only the bot owner can delete sessions.');
-    }
     const parts = data.split('~');
     const ownerChatId = parts[1];
     const phoneNumber = parts[2];
+    // Owner can delete any session; regular users can only delete their own
+    if (userId !== String(OWNER_ID) && ownerChatId !== String(chatId)) {
+      return bot.sendMessage(chatId, '⛔ You can only delete your own sessions.');
+    }
     return performDelete(chatId, phoneNumber, ownerChatId);
   }
 });
