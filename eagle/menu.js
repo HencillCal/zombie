@@ -96,7 +96,7 @@ function countPlugins() {
     try { return fs.readdirSync(path.resolve('./eagle')).filter(f => f.endsWith('.js')).length; } catch (_) { return 0; }
 }
 
-let eagleplug = async (m, { conn, reply, prefix, command, botNumber }) => {
+let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }) => {
     const sectionKey = sections_data[command] ? command : shortAliasMap[command] || null;
     const botName = global.botname || '𝘇𝘆𝗻𝗲𝘅-𝗺𝗱';
     const ownerName = global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
@@ -114,7 +114,7 @@ let eagleplug = async (m, { conn, reply, prefix, command, botNumber }) => {
     const mode = (global.typebot || (global.public ? 'Public' : 'Private')).toUpperCase();
     const categories = sectionKeys.map(key => `│ ❐➻ ${sections_data[key].emoji} ${prefix}${toBold(sections_data[key].short)}`).join('\n');
 
-    return reply(
+    return replymenu(
 `┏━━◆ *${botName} - 𝐌𝐀𝐈𝐍 𝐌𝐄𝐍𝐔* ◆━━┓
 ┃ ❐➻ ʜɪ *${userName}* ${greetEmoji}
 ┃ ❐➻ ʙᴏᴛ ɴᴀᴍᴇ 「 *${botName}* 」
