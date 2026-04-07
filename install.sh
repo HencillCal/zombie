@@ -227,16 +227,16 @@ fi
 echo ""
 echo -e "${BOLD}━━━ Starting Bot with PM2 ━━━${RESET}"
 
-pm2 delete zynex-md 2>/dev/null || true
+pm2 delete zynexte-md 2>/dev/null || true
 pm2 start "$INSTALL_DIR/server.js" \
-    --name "zynex-md" \
+    --name "zynexte-md" \
     --restart-delay 5000 \
     --max-restarts 10 \
     --log "$INSTALL_DIR/logs/bot.log" \
     --merge-logs \
     -- 2>/dev/null || \
 pm2 start "$INSTALL_DIR/index.js" \
-    --name "zynex-md" \
+    --name "zynexte-md" \
     --restart-delay 5000 \
     --max-restarts 10
 
@@ -260,9 +260,9 @@ echo -e "  ${GREEN}Owner ID     :${RESET} $OWNER_ID"
 echo -e "  ${GREEN}Prefix       :${RESET} $BOT_PREFIX"
 echo ""
 echo -e "  ${BOLD}Useful PM2 commands:${RESET}"
-echo -e "  ${CYAN}pm2 logs zynex-md${RESET}      — View live logs"
-echo -e "  ${CYAN}pm2 restart zynex-md${RESET}   — Restart the bot"
-echo -e "  ${CYAN}pm2 stop zynex-md${RESET}      — Stop the bot"
+echo -e "  ${CYAN}pm2 logs zynexte-md${RESET}      — View live logs"
+echo -e "  ${CYAN}pm2 restart zynexte-md${RESET}   — Restart the bot"
+echo -e "  ${CYAN}pm2 stop zynexte-md${RESET}      — Stop the bot"
 echo -e "  ${CYAN}pm2 status${RESET}             — Check bot status"
 echo ""
 echo -e "  ${BOLD}Next step:${RESET} Open Telegram and send ${BOLD}/connect <your_wa_number>${RESET}"
