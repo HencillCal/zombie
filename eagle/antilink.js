@@ -1,8 +1,8 @@
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { reply, command, args, isOwner, from, db }) => {
+let eagleplug = async (m, { reply, command, args, isOwner, isGroupOwner, from, db }) => {
     if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
-    if (!isOwner) return reply(global.mess?.owner || '❌ Admin only.');
+    if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
     if (!args[0]) return reply(S(`⚙️ ${command}`, [`*Usage:* .${command} on/off`]));
 
     const val = args[0] === 'on';

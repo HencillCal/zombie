@@ -1,8 +1,8 @@
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { conn, reply, text, isOwner }) => {
+let eagleplug = async (m, { conn, reply, text, isOwner, isGroupOwner }) => {
     if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
-    if (!isOwner) return reply(global.mess?.admin || '❌ Admin only.');
+    if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
     const target = m.mentionedJid?.[0] || (m.quoted ? m.quoted.sender : null) || (text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : null);
     if (!target) return reply(S('👑 Demote', ['*Usage:* .demote @user or reply to a message']));
     try {

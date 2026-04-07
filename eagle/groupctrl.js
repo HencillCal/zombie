@@ -1,6 +1,6 @@
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { conn, reply, command, q, args, isOwner, from, groupMetadata, participants, db }) => {
+let eagleplug = async (m, { conn, reply, command, q, args, isOwner, isGroupOwner, from, groupMetadata, participants, db }) => {
     const isGroup = m.isGroup;
     const adminOnly = () => reply(global.mess?.admin || '❌ Admin only.');
     const ownerOnly = () => reply(global.mess?.owner || '❌ Owner only.');
@@ -8,19 +8,19 @@ let eagleplug = async (m, { conn, reply, command, q, args, isOwner, from, groupM
 
     if (command === 'close' || command === 'lockgroup') {
         if (!isGroup) return groupOnly();
-        if (!isOwner) return ownerOnly();
+        if (!isGroupOwner) return adminOnly();
         await conn.groupSettingUpdate(m.chat, 'announcement');
         return reply(S('🔒 Group Locked', ['*Status:* Only admins can send messages now.']));
     }
     if (command === 'open' || command === 'unlockgroup') {
         if (!isGroup) return groupOnly();
-        if (!isOwner) return ownerOnly();
+        if (!isGroupOwner) return adminOnly();
         await conn.groupSettingUpdate(m.chat, 'not_announcement');
         return reply(S('🔓 Group Unlocked', ['*Status:* All members can send messages now.']));
     }
     if (command === 'tagall') {
         if (!isGroup) return groupOnly();
-        if (!isOwner) return ownerOnly();
+        if (!isGroupOwner) return adminOnly();
         const teks = `*👥 Tag All*\n\n@${m.chat}\n\nMessage: ${q || 'no message'}`;
         return conn.sendMessage(m.chat, {
             text: teks,
@@ -32,12 +32,13 @@ let eagleplug = async (m, { conn, reply, command, q, args, isOwner, from, groupM
     }
     if (command === 'invite' || command === 'linkgc') {
         if (!isGroup) return groupOnly();
+        if (!isGroupOwner) return adminOnly();
         const code = await conn.groupInviteCode(m.chat);
         return conn.sendText(m.chat, `https://chat.whatsapp.com/${code}\n\nGroup link for ${groupMetadata.subject}`, m, { detectLink: true });
     }
     if (command === 'h' || command === 'hidetag') {
         if (!isGroup) return groupOnly();
-        if (!isOwner) return ownerOnly();
+        if (!isGroupOwner) return adminOnly();
         if (m.quoted) {
             return conn.sendMessage(m.chat, { forward: m.quoted.fakeObj, mentions: participants.map(a => a.id) });
         }
@@ -45,7 +46,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, isOwner, from, groupM
     }
     if (command === 'welcome') {
         if (!isGroup) return groupOnly();
-        if (!isOwner) return adminOnly();
+        if (!isGroupOwner) return adminOnly();
         if (!args[0]) return reply(S('👋 Welcome', ['*Usage:* .welcome on/off']));
         if (args[0] === 'on') {
             if (db.data.chats[m.chat].welcome) return reply('Already activated previously');
@@ -58,7 +59,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, isOwner, from, groupM
     }
     if (command === 'goodbye') {
         if (!isGroup) return groupOnly();
-        if (!isOwner) return ownerOnly();
+        if (!isGroupOwner) return adminOnly();
         if (!args[0]) return reply(S('👋 Goodbye', ['*Usage:* .goodbye on/off']));
         if (args[0] === 'on') {
             if (db.data.chats[m.chat].goodbye) return reply('Already activated previously');
@@ -71,7 +72,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, isOwner, from, groupM
     }
     if (command === 'setdesc' || command === 'desc') {
         if (!isGroup) return groupOnly();
-        if (!isOwner) return reply('Bot must be admin in this group');
+        if (!isGroupOwner) return adminOnly();
         if (!q) return reply(S('📝 Set Description', ['*Usage:* .setdesc <text>']));
         await conn.groupUpdateDescription(m.chat, q);
         return reply(S('✅ Description', ['*Status:* Group description updated!']));

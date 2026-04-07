@@ -7,9 +7,9 @@ const MODES = {
     'disp-off': { secs: 0,                 label: 'OFF' },
 };
 
-let eagleplug = async (m, { conn, reply, command, isOwner }) => {
+let eagleplug = async (m, { conn, reply, command, isOwner, isGroupOwner }) => {
     if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
-    if (!isOwner) return reply(global.mess?.admin || '❌ Admin only.');
+    if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
     const mode = MODES[command];
     if (!mode) return;
     await conn.groupToggleEphemeral(m.chat, mode.secs);

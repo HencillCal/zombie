@@ -1,8 +1,8 @@
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { conn, reply, command, text, isOwner, setting, db }) => {
+let eagleplug = async (m, { conn, reply, command, text, isOwner, isGroupOwner, setting, db }) => {
     if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
-    if (!isOwner) return reply(global.mess?.admin || '❌ Admin only.');
+    if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
 
     const users = m.mentionedJid?.[0] ||
         (m.quoted ? m.quoted.sender : null) ||

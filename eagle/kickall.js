@@ -1,8 +1,8 @@
 const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { conn, reply, isOwner, participants }) => {
+let eagleplug = async (m, { conn, reply, isOwner, isGroupOwner, participants }) => {
     if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
-    if (!isOwner) return reply('Bot is not admin in this group');
+    if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
     const members = participants.filter(p => p.id !== conn.decodeJid(conn.user.id)).map(p => p.id);
     await conn.sendMessage(m.chat, { react: { text: '🆘', key: m.key } });
     await reply(S('💀 Kickall', [`*Status:* Removing ${members.length} members...`, '*Warning:* This is irreversible!']));
