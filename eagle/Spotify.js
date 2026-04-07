@@ -103,7 +103,7 @@ const s = {
     }
 }
 
-let trashplug = async (m, { text,trashcore,reply, prefix, command }) => {
+let trashplug = async (m, { text,conn,reply, prefix, command }) => {
     if (!text) return reply(`Example : ${command} <link>`)
     m.reply(mess.wait)
     const spotifyTrackUrl = text
@@ -112,7 +112,7 @@ let trashplug = async (m, { text,trashcore,reply, prefix, command }) => {
     if (!audioRes.ok) return reply (`api errors`)
     const audioBuffer = await audioRes.arrayBuffer()
 
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
         audio: Buffer.from(audioBuffer),
         mimetype: 'audio/mpeg',
         fileName: `${dl.song_name}.mp3`,

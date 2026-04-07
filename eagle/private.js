@@ -1,8 +1,8 @@
 const axios = require("axios");
  
-let trashplug = async (m, { isOwner,reply,trashcore }) => {
+let trashplug = async (m, { isOwner,reply,conn }) => {
                 if (!isOwner) return reply(mess.owner)
-                trashcore.public = false
+                conn.public = false
                 reply('*Successful in Changing To Self Usage*')
             };
             

@@ -1,6 +1,6 @@
 const fs = require("fs")
 
-let trashplug = async (m, { trashcore,isOwner, reply, text, example }) => {
+let trashplug = async (m, { conn,isOwner, reply, text, example }) => {
 if (!isOwner) return reply(mess.owner)  
 if (!text) return reply("provide a plugin name")
 if (!text.endsWith(".js")) return m.reply("file name must end with  .js")

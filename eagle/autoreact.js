@@ -1,5 +1,5 @@
 const axios = require('axios');
-let trashplug = async (m, { trashcore, isOwner,reply,text }) => {
+let trashplug = async (m, { conn, isOwner,reply,text }) => {
     if (!isOwner) return reply(mess.owner) 
 
     // Parse command for 'on' or 'off'

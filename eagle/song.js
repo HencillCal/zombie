@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const ffmpeg = require('fluent-ffmpeg');
 
-let trashplug = async (m, { reply, text, trashcore }) => {
+let trashplug = async (m, { reply, text, conn }) => {
   try {
     if (!text) {
       return reply('Usage: .play <song name or YouTube link>');
@@ -24,7 +24,7 @@ let trashplug = async (m, { reply, text, trashcore }) => {
     }
 
     // 🖼️ Send thumbnail preview
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       image: { url: video.thumbnail },
       caption: `🎵 Downloading: *${video.title || 'Unknown Title'}*\n⏱ Duration: ${video.timestamp || 'Unknown'}\n\nPlease wait...`,
     }, { quoted: m });
@@ -66,7 +66,7 @@ let trashplug = async (m, { reply, text, trashcore }) => {
 © 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗
     `;
 
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       audio: { url: outputFile },
       mimetype: 'audio/mpeg',
       ptt: false, // change to true for voice note style

@@ -2,7 +2,7 @@ const fs = require("fs")
 const path = require("path")
 const { downloadContentFromMessage } = require('toxic-baileys');
 
-let handler = async (m, { trashcore, isOwner, reply }) => {
+let handler = async (m, { conn, isOwner, reply }) => {
   if (!isOwner) return reply('You are not authorized to use this command!')
 
   try {
@@ -31,7 +31,7 @@ let handler = async (m, { trashcore, isOwner, reply }) => {
         buffer = Buffer.concat([buffer, chunk]);
       }
       const caption = mediaMessage.caption || '';
-      await trashcore.sendMessage(m.chat, { image: buffer, caption: `*Retrieved by Trashcore*\n\n*ViewOnce:* Image\n${caption ? `Caption: ${caption}` : ''}` }, { quoted: m });
+      await conn.sendMessage(m.chat, { image: buffer, caption: `*Retrieved by Trashcore*\n\n*ViewOnce:* Image\n${caption ? `Caption: ${caption}` : ''}` }, { quoted: m });
       return;
     }
 
@@ -49,7 +49,7 @@ let handler = async (m, { trashcore, isOwner, reply }) => {
       writeStream.end();
       await new Promise((resolve) => writeStream.on('finish', resolve));
       const caption = mediaMessage.caption || '';
-      await trashcore.sendMessage(m.chat, { video: fs.readFileSync(tempFile), caption: `*Retrieved by Trashcore*\n\n*ViewOnce* Video\n${caption ? `Caption: ${caption}` : ''}` }, { quoted: m });
+      await conn.sendMessage(m.chat, { video: fs.readFileSync(tempFile), caption: `*Retrieved by Trashcore*\n\n*ViewOnce* Video\n${caption ? `Caption: ${caption}` : ''}` }, { quoted: m });
       fs.unlinkSync(tempFile);
       return;
     }

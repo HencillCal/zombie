@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const yts = require("yt-search");
 
-let trashplug = async (m, { command, prefix, reply, text, trashcore }) => {
+let trashplug = async (m, { command, prefix, reply, text, conn }) => {
   const tempDir = path.join(__dirname, "temp");
   if (!fs.existsSync(tempDir)) {
     fs.mkdirSync(tempDir);
@@ -14,13 +14,13 @@ let trashplug = async (m, { command, prefix, reply, text, trashcore }) => {
   };
 
   if (!text) {
-    return trashcore.sendMessage(m.chat, {
+    return conn.sendMessage(m.chat, {
       text: formatStylishReply("Yo, drop a song name, fam! 🎵 Ex: .play Not Like Us")
     }, { quoted: m });
   }
 
   if (text.length > 100) {
-    return trashcore.sendMessage(m.chat, {
+    return conn.sendMessage(m.chat, {
       text: formatStylishReply("Keep it short, homie! Song name max 100 chars. 📝")
     }, { quoted: m });
   }
@@ -31,7 +31,7 @@ let trashplug = async (m, { command, prefix, reply, text, trashcore }) => {
     const video = searchResult.videos[0];
 
     if (!video) {
-      return trashcore.sendMessage(m.chat, {
+      return conn.sendMessage(m.chat, {
         text: formatStylishReply("No tunes found, bruh! 😕 Try another search!")
       }, { quoted: m });
     }
@@ -66,11 +66,11 @@ let trashplug = async (m, { command, prefix, reply, text, trashcore }) => {
       throw new Error("Download failed or file is empty");
     }
 
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       text: formatStylishReply(`Droppin' *${apiData.result.title || video.title}* for ya, fam! Crank it up! 🔥🎧`)
     }, { quoted: m });
 
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       audio: { url: filePath },
       mimetype: "audio/mpeg",
       fileName: `${(apiData.result.title || video.title).substring(0, 100)}.mp3`,
@@ -90,7 +90,7 @@ let trashplug = async (m, { command, prefix, reply, text, trashcore }) => {
       fs.unlinkSync(filePath);
     }
   } catch (error) {
-    await trashcore.sendMessage(m.chat, {
+    await conn.sendMessage(m.chat, {
       text: formatStylishReply(`Yo, we hit a snag: ${error.message}. Pick another track! 😎`)
     }, { quoted: m });
   }

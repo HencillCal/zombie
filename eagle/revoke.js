@@ -1,9 +1,9 @@
 const axios = require('axios');
-let trashplug = async (m, { isOwner,text,trashcore,reply,isAdmins }) => {
+let trashplug = async (m, { isOwner,text,conn,reply,isAdmins }) => {
 				if (!m.isGroup) return reply(mess.OnlyGrup);
 				if (!isAdmins && !isOwner) return reply(mess.admin);
 			
-				await trashcore.groupRevokeInvite(m.chat)
+				await conn.groupRevokeInvite(m.chat)
 					.then(res => {
 						reply(mess.succes)
 					}).catch(() => reply(mess.error))
