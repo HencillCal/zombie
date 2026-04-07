@@ -106,7 +106,7 @@ let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }
     if (sectionKey) {
         const sec = sections_data[sectionKey];
         const cmds = sec.commands.map(c => `┃ ❐➻ ${prefix}${c}`).join('\n');
-        return reply(`┏━━◆ ${sec.emoji} *${sec.title}* ◆━━┓\n${cmds}\n┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\n> 🌐 _website.lordeagle.tech_\n> 📡 _t.me/Eagle1591_\n> _${botName} — ${ownerName}_`);
+        return reply(`┏━━◆ ${sec.emoji} *${sec.title}* ◆━━┓\n${cmds}\n┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\n> 🌐 _website.lordeagle.tech_\n> _${botName} — ${ownerName}_`);
     }
 
     const { emoji: greetEmoji } = getGreeting();
