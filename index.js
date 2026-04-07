@@ -824,14 +824,6 @@ bot.onText(/\/start/, (msg) => {
 ┃❍ *Version:* 2.0.0
 ┃❍ *Platform:* WhatsApp + Telegram
 ┃❍ *Status:* 🟢 Online
-╰══════════════════
-
-╭══〘 *📋 COMMANDS* 〙═⊷
-┃❍ /connect <number> - Link WhatsApp
-┃❍ /delsession <number> - Unlink WhatsApp
-┃❍ /status - View active connections
-┃❍ /runtime - Check bot uptime
-┃❍ /start - Show this menu
 ╰══════════════════`;
 
   const options = {
@@ -839,6 +831,14 @@ bot.onText(/\/start/, (msg) => {
     parse_mode: 'Markdown',
     reply_markup: {
       inline_keyboard: [
+        [
+          { text: '🔗 Connect', callback_data: 'cmd_connect' },
+          { text: '🗑️ Del Session', callback_data: 'cmd_delsession' }
+        ],
+        [
+          { text: '📊 Status', callback_data: 'cmd_status' },
+          { text: '⏱️ Runtime', callback_data: 'cmd_runtime' }
+        ],
         [
           { text: '🌐 Website', url: 'https://website.lordeagle.tech' },
           { text: '👨‍💻 GitHub', url: 'https://github.com/Tennor-modz' }
@@ -852,6 +852,22 @@ bot.onText(/\/start/, (msg) => {
   };
 
   bot.sendPhoto(chatId, imageUrl, options);
+});
+
+const CMD_INFO = {
+  cmd_connect: `╭══〘 *🔗 CONNECT* 〙═⊷\n┃❍ *Usage:* /connect <wa\\_number>\n┃❍ *Example:* /connect 254712345678\n┃❍ *Note:* Use full number with country code\n╰══════════════════`,
+  cmd_delsession: `╭══〘 *🗑️ DEL SESSION* 〙═⊷\n┃❍ *Usage:* /delsession <wa\\_number>\n┃❍ *Example:* /delsession 254712345678\n┃❍ *Note:* Disconnects and removes the session\n╰══════════════════`,
+  cmd_status: `╭══〘 *📊 STATUS* 〙═⊷\n┃❍ *Usage:* /status\n┃❍ *Shows:* All connected WhatsApp numbers\n┃❍ *Info:* Uptime per connection\n╰══════════════════`,
+  cmd_runtime: `╭══〘 *⏱️ RUNTIME* 〙═⊷\n┃❍ *Usage:* /runtime\n┃❍ *Shows:* How long the bot has been running\n╰══════════════════`,
+};
+
+bot.on('callback_query', (query) => {
+  const chatId = query.message.chat.id;
+  const data = query.data;
+  if (CMD_INFO[data]) {
+    bot.answerCallbackQuery(query.id);
+    bot.sendMessage(chatId, CMD_INFO[data], { parse_mode: 'Markdown' });
+  }
 });
 
 
