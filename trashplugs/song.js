@@ -63,7 +63,7 @@ let trashplug = async (m, { reply, text, trashcore }) => {
 👤 Channel: ${video.author?.name || 'Unknown'}
 📎 URL: ${video.url}
 
-© 𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄 𝐁𝐎𝐓
+© 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗
     `;
 
     await trashcore.sendMessage(m.chat, {

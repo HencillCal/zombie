@@ -161,23 +161,23 @@ conn.public = true
                                 connectedUsers[telegramChatId].push({ phoneNumber, connectedAt: startTime });
                 saveConnectedUsers(); // Save connected users after updating
                 bot.sendMessage(telegramChatId, `
-┏━━『🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-≈🚭 』━━┓
+┏━━『🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 』━━┓
 
 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
   ◈ STATUS    : CONNECTED
   ◈ USER     : ${phoneNumber}
   ◈ SOCKET     : WHATSAPP
-  ◈ Dev     : t.me/trashcoredev
+  ◈ Dev     : t.me/Eagle1591
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 `)
                 console.log(`
-┏━━『 🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-≈🚭』━━┓
+┏━━『 🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗』━━┓
 
 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
   ◈ STATUS    : CONNECTED
   ◈ USER     : ${phoneNumber}
   ◈ SOCKET     : WHATSAPP
-  ◈ Dev     : t.me/trashcoredev
+  ◈ Dev     : t.me/Eagle1591
 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄`);
             }
 
@@ -819,9 +819,9 @@ bot.onText(/\/start/, (msg) => {
   const chatId = msg.chat.id;
   const imageUrl = 'https://url.bwmxmd.online/Adams.mgmt467f.jpg'; // Replace with your actual image URL
 
-  const menuText = `╭─⊷𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄─
-│▢ Owner: trashcore
-│▢ Version: 1.3.0
+  const menuText = `╭─⊷𝗭𝗬𝗡𝗘𝗫-𝗠𝗗─
+│▢ Owner: 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘
+│▢ Version: 2.0.0
 │▢ Type: TelexWa
 ╰────────────
 ╭─⊷🐦‍🔥MAIN-CMD─
@@ -837,7 +837,7 @@ bot.onText(/\/start/, (msg) => {
     reply_markup: {
       inline_keyboard: [
         [
-          { text: '📢 Join Channel', url: 'https://t.me/trashcoresystem' },
+          { text: '📢 Join Channel', url: 'https://t.me/Eagle1591' },
           { text: '👥 Join Group', url: 'https://t.me/theaccidentallygeniuses' }
         ]
       ]

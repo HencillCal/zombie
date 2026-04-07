@@ -23,11 +23,11 @@ global.autoTyping = process.env.AUTO_TYPE || false
 global.autoRecord = process.env.AUTO_RECORD || false
 global.thumb = "https://files.catbox.moe/4ryp6k.jpg"
 global.wagc = "https://chat.whatsapp.com/BPyIptm3ZH68y4pSPrLMyq?mode=r_t"
-global.caption = "Trashcore media"
+global.caption = "𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 media"
 //━━━━━━━━━━━━━━━━━━━━━━━━//
 // Sticker Marker
-global.packname = process.env.PACK_NAME ||'𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄'
-global.packname = process.env.AUTHOR||'🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐏𝐀𝐂𝐊𝐒‣—'
+global.packname = process.env.PACK_NAME ||'𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'
+global.packname = process.env.AUTHOR||'🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐏𝐀𝐂𝐊𝐒‣—'
 //━━━━━━━━━━━━━━━━━━━━━━━━//
 // Respon Message
 global.mess = {

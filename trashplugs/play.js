@@ -10,7 +10,7 @@ let trashplug = async (m, { command, prefix, reply, text, trashcore }) => {
   }
 
   const formatStylishReply = (message) => {
-    return `◈━━━━━━━━━━━━━━━━◈\n│❒ ${message}\n◈━━━━━━━━━━━━━━━━◈\n> By trashcore devs`;
+    return `◈━━━━━━━━━━━━━━━━◈\n│❒ ${message}\n◈━━━━━━━━━━━━━━━━◈\n> By 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘`;
   };
 
   if (!text) {
@@ -77,7 +77,7 @@ let trashplug = async (m, { command, prefix, reply, text, trashcore }) => {
       contextInfo: {
         externalAdReply: {
           title: apiData.result.title || video.title,
-          body: `${video.author.name || "Unknown Artist"} | Powered by trashcore`,
+          body: `${video.author.name || "Unknown Artist"} | Powered by 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗`,
           thumbnailUrl: apiData.result.thumbnail || video.thumbnail || "https://via.placeholder.com/120x90",                       
           sourceUrl: video.url,
           mediaType: 1,

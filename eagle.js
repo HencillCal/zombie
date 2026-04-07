@@ -88,7 +88,7 @@ try {
 
         
 /////////quoted functions//////////////////
-const fkontak = { key: {fromMe: false,participant: `0@s.whatsapp.net`, ...(from ? { remoteJid: "status@broadcast" } : {}) }, message: { 'contactMessage': { 'displayName': `🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭`, 'vcard': `BEGIN:VCARD\nVERSION:3.0\nN:XL;Vinzx,;;;\nFN:${pushname},\nitem1.TEL;waid=${sender.split('@')[0]}:${sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`, 'jpegThumbnail': { url: 'https://files.catbox.moe/yqbio5.jpg' }}}}
+const fkontak = { key: {fromMe: false,participant: `0@s.whatsapp.net`, ...(from ? { remoteJid: "status@broadcast" } : {}) }, message: { 'contactMessage': { 'displayName': `🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭`, 'vcard': `BEGIN:VCARD\nVERSION:3.0\nN:XL;Vinzx,;;;\nFN:${pushname},\nitem1.TEL;waid=${sender.split('@')[0]}:${sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`, 'jpegThumbnail': { url: 'https://files.catbox.moe/yqbio5.jpg' }}}}
 let chats = global.db.data.chats[from]
                if (typeof chats !== 'object') global.db.data.chats[from] = {}
                if (chats) {
@@ -212,7 +212,7 @@ if (db.data.settings[botNumber].autobio) {
 let setting = db.data.settings[botNumber]
 if (new Date() * 1 - setting.status > 1000) {
 let uptime = await runtime(process.uptime())
-await trashcore.updateProfileStatus(`✳️ TRASHCORE BOT || ✅ Runtime : ${uptime}`)
+await trashcore.updateProfileStatus(`✳️ 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 || ✅ Runtime : ${uptime}`)
 setting.status = new Date() * 1
 }
 }
@@ -323,7 +323,7 @@ amount1000: 999,
 requestFrom: '0@s.whatsapp.net',
 noteMessage: {
 extendedTextMessage: {
-text: `Made by Trashcore devs`
+text: `Made by 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘`
 }
 },
 expiryTimestamp: 999999999,
@@ -350,7 +350,7 @@ forwardingScore: 9,
 isForwarded: true,
 forwardedNewsletterMessageInfo: {
 newsletterJid: "120363322464215140@newsletter",
-newsletterName: "🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭" 
+newsletterName: "🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭" 
 }
 }
 }, {
@@ -384,7 +384,7 @@ forwardingScore: 9,
 isForwarded: true,
 forwardedNewsletterMessageInfo: {
 newsletterJid: "120363418618707597@newsletter",
-newsletterName: "🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭"
+newsletterName: "🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭"
 }
 }
 }, {
@@ -425,7 +425,7 @@ var menuload = [
 "《 ███████▒▒▒▒▒》50%",
 "《 ██████████▒▒》80%",
 "《 ████████████》100%",
-" Trashcore system..."
+" 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 system..."
 ]
 let { key } = await trashcore.sendMessage(from, {text: 'ʟᴏᴀᴅɪɴɢ...'})
 
@@ -635,7 +635,7 @@ async function handleMessageRevocation(trashcore, revocationMessage) {
 
     if (deletedBy.includes(trashcore.user.id) || sentBy.includes(trashcore.user.id)) return;
 
-    let notificationText = `TRASHCORE-ANTIDELETE🔥\n\n` +
+    let notificationText = `𝗭𝗬𝗡𝗘𝗫-𝗠𝗗-ANTIDELETE🔥\n\n` +
       ` 𝗗𝗲𝗹𝗲𝘁𝗲𝗱 𝗯𝘆 : ${deletedByFormatted}\n\n`;
 
     try {
@@ -1627,7 +1627,7 @@ Message: ${q ? q : 'no message'}`
         await trashcore.sendMessage(m.chat, {
           document: { url: outputPath },
           mimetype: "audio/mpeg",
-          caption: "© 𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄 𝐁𝐎𝐓",
+          caption: "© 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗",
           fileName: outputFileName,
         }, { quoted: qtext });
 

@@ -20,7 +20,7 @@ https://github.com/Tennor-modz/trashcore-system
 
 @${me.split("@")[0]}👋, Star ⭐ fork and deploy my repo 🤭
 
-> 🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭`;
+> 🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭`;
 trashcore.sendMessage(m.chat, { text : repos,
 contextInfo: {
 mentionedJid: [m.sender],
@@ -29,11 +29,11 @@ isForwarded: true,
 forwardedNewsletterMessageInfo: {
 newsletterJid: '120363418618707597@newsletter',
 serverMessageId: 20,
-newsletterName: '🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭'
+newsletterName: '🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭'
 },
 externalAdReply: {
-title: "🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭", 
-body: "🩸⃟‣𝐓𝐑𝐀𝐒𝐇𝐂𝐎𝐑𝐄-𝐂𝐋𝐈𝐄𝐍𝐓≈🚭",
+title: "🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭", 
+body: "🩸⃟‣𝗭𝗬𝗡𝗘𝗫-𝗠𝗗≈🚭",
 thumbnail: replypic, 
 sourceUrl: null,
 mediaType: 1
