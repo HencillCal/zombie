@@ -330,14 +330,14 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             return new Promise(async (resolve) => {
                 v = store.contacts[id] || {};
                 if (!(v.name || v.subject)) v = await conn.groupMetadata(id) || {};
-                resolve(v.name || v.subject || PhoneNumber(`+${id.replace('@s.whatsapp.net', '')}`).getNumber('international'));
+                resolve(v.name || v.subject || id.replace('@s.whatsapp.net', '').replace('@g.us', ''));
             });
         } else {
             v = id === '0@s.whatsapp.net' ? {
                 id,
                 name: 'WhatsApp'
             } : id === conn.decodeJid(conn.user.id) ? conn.user : (store.contacts[id] || {});
-            return (withoutContact ? '' : v.name) || v.subject || v.verifiedName || PhoneNumber(`+${jid.replace('@s.whatsapp.net', '')}`).getNumber('international');
+            return (withoutContact ? '' : v.name) || v.subject || v.verifiedName || jid.replace('@s.whatsapp.net', '').replace('@g.us', '');
         }
     };
     
@@ -346,7 +346,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         for (let i of kon) {
             list.push({
                 displayName: await conn.getName(i),
-                vcard: `BEGIN:VCARD\nVERSION:3.0\nN:${await trashcore.getName(i)}\nFN:${await trashcore.getName(i)}\nitem1.TEL;waid=${i.split('@')[0]}:${i.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`
+                vcard: `BEGIN:VCARD\nVERSION:3.0\nN:${await conn.getName(i)}\nFN:${await conn.getName(i)}\nitem1.TEL;waid=${i.split('@')[0]}:${i.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`
             });
         }
         conn.sendMessage(jid, {
@@ -423,7 +423,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
     };
     
     conn.sendPoll = (jid, name = '', values = [], selectableCount = 1) => {
-        return trashcore.sendMessage(jid, {
+        return conn.sendMessage(jid, {
             poll: {
                 name,
                 values,
@@ -590,7 +590,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         else if (/video/.test(mime)) type = 'video';
         else if (/audio/.test(mime)) type = 'audio';
         else type = 'document';
-        await trashcore.sendMessage(jid, {
+        await conn.sendMessage(jid, {
             [type]: {
                 url: pathFile
             },
@@ -694,11 +694,8 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         else if (/image/.test(type.mime) || (/webp/.test(type.mime) && options.asImage)) mtype = 'image';
         else if (/video/.test(type.mime)) mtype = 'video';
         else if (/audio/.test(type.mime)) {
-            convert = await (ptt ? toPTT : toAudio)(file, type.ext);
-            file = convert.data;
-            pathFile = convert.filename;
             mtype = 'audio';
-            mimetype = 'audio/ogg codecs=opus';
+            mimetype = ptt ? 'audio/ogg codecs=opus' : 'audio/mpeg';
         } else mtype = 'document';
         if (options.asDocument) mtype = 'document';
         delete options.asSticker;
@@ -750,7 +747,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         return {
             res,
             filename,
-            size: await getSizeMedia(data),
+            size: Buffer.isBuffer(data) ? data.length : 0,
             ...type,
             data
         };

@@ -91,7 +91,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix, sender, pushn
         const lines = [
             'Are you a magician? Because whenever I look at you, everyone else disappears.',
             'Do you have a map? I keep getting lost in your eyes.',
-            'Is your name Google? Because you have everything I've been searching for.',
+            "Is your name Google? Because you have everything I've been searching for.",
             'Are you a Wi-Fi signal? Because I feel a connection.',
             "I'd say God bless you, but it looks like He already did.",
             'Are you a time traveler? Because I see you in my future.',
