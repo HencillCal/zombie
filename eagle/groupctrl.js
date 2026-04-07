@@ -77,15 +77,9 @@ let eagleplug = async (m, { conn, reply, command, q, args, isOwner, isGroupOwner
         await conn.groupUpdateDescription(m.chat, q);
         return reply(S('✅ Description', ['*Status:* Group description updated!']));
     }
-    if (command === 'setprefix') {
-        if (!isOwner) return ownerOnly();
-        if (!q) return reply(S('⚙️ Set Prefix', ['*Usage:* .setprefix <symbol>']));
-        global.xprefix = q;
-        return reply(S('✅ Prefix Changed', [`*New Prefix:* ${q}`]));
-    }
 };
 
 eagleplug.help = ['groupctrl'];
 eagleplug.tags = ['group'];
-eagleplug.command = ['close', 'lockgroup', 'open', 'unlockgroup', 'tagall', 'invite', 'linkgc', 'h', 'hidetag', 'welcome', 'goodbye', 'setdesc', 'desc', 'setprefix'];
+eagleplug.command = ['close', 'lockgroup', 'open', 'unlockgroup', 'tagall', 'invite', 'linkgc', 'h', 'hidetag', 'welcome', 'goodbye', 'setdesc', 'desc'];
 module.exports = eagleplug;

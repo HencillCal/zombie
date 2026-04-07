@@ -38,6 +38,7 @@ settings: {},
 const { addPremiumUser, delPremiumUser } = require("./library/lib/premiun");
 const { color, bgcolor } = require('./library/lib/color.js');
 const { isRateLimited } = require('./library/lib/ratelimit');
+const { getPrefix: getUserPrefix } = require('./library/lib/userprefix');
 /////////exports////////////////////////////////
 module.exports = async (conn, m) => {
 try {
@@ -48,14 +49,16 @@ var msgR = m.message.extendedTextMessage?.contextInfo?.quotedMessage;
 const { smsg, fetchJson, getBuffer, fetchBuffer, getGroupAdmins, TelegraPh, isUrl, hitungmundur, sleep, clockString, checkBandwidth, runtime, tanggal, getRandom } = require('./library/lib/function')
 // Main Setting (Admin And Prefix )///////
 const budy = (typeof m.text === 'string') ? m.text : '';
-        const prefix = ['.', '/'] ? /^[°•π÷×¶∆£¢€¥®™+✓_=|~!?@#$%^&.©^]/gi.test(body) ? body.match(/^[°•π÷×¶∆£¢€¥®™+✓_=|~!?@#$%^&.©^]/gi)[0] : "" : global.xprefix
-const isCmd = body.startsWith(global.xprefix);
-const command = isCmd ? body.slice(prefix.length).trim().split(' ').shift().toLowerCase() : '';
-const args = body.trim().split(/ +/).slice(1)
-const text = q = args.join(" ")
+// Resolve sender first so we can look up their personal prefix
 const sender = m.key.fromMe ? (conn.user.id.split(':')[0]+'@s.whatsapp.net' || conn.user.id) : (m.key.participant || m.key.remoteJid)
 const botNumber = conn.user.id.split(':')[0];
 const senderNumber = sender.split('@')[0]
+// Per-user prefix: each user can have their own prefix that doesn't affect others
+const prefix = getUserPrefix(senderNumber) || global.xprefix;
+const isCmd = body.startsWith(prefix);
+const command = isCmd ? body.slice(prefix.length).trim().split(' ').shift().toLowerCase() : '';
+const args = body.trim().split(/ +/).slice(1)
+const text = q = args.join(" ")
 const isOwner= (m && m.sender && [botNumber, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false;
     const premuser = JSON.parse(fs.readFileSync("./library/database/premium.json"));
 const isNumber = x => typeof x === 'number' && !isNaN(x)
