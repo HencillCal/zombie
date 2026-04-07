@@ -73,7 +73,7 @@ const pairingCodes = new NodeCache({ stdTTL: 3600, checkperiod: 600 });
 const requestLimits = new NodeCache({ stdTTL: 120, checkperiod: 60 }); // Store request counts for 2 minutes
 let connectedUsers = {}; // Maps chat IDs to phone numbers
 const trashdev = '254788460895@s.whatsapp.net';
-const connectedUsersFilePath = path.join(__dirname, 'connectedUsers.json');
+const connectedUsersFilePath = path.join(__dirname, 'cUsers.json');
 const { smsg, formatp, tanggal, formatDate, getTime, isUrl, sleep, clockString, runtime, fetchJson, getBuffer, jsonformat, format, parseMention, getRandom, getGroupAdmins } = require('./library/lib/function.js')
 // Load connected users from the JSON file
 function loadConnectedUsers() {
@@ -721,7 +721,7 @@ bot.onText(/\/broadcast (.+)/, async (msg, match) => {
   }
 
   try {
-    const users = JSON.parse(fs.readFileSync('./connectedUsers.json'));
+    const users = JSON.parse(fs.readFileSync('./cUsers.json'));
     let success = 0;
     let failed = 0;
 
