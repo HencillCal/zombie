@@ -1,6 +1,4 @@
 const os = require('os');
-const fs = require('fs');
-const path = require('path');
 
 const sections_data = {
     'menu_main': {
@@ -100,8 +98,12 @@ function getNairobiDateTime() {
     return `${days[local.getDay()]}, ${months[local.getMonth()]} ${local.getDate()}, ${local.getFullYear()} | ${new Date().toLocaleTimeString('en-KE', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', hour12: true })} EAT`;
 }
 
-function countPlugins() {
-    try { return fs.readdirSync(path.resolve('./eagle')).filter(f => f.endsWith('.js')).length; } catch (_) { return 0; }
+function countCommands() {
+    const all = new Set();
+    for (const sec of Object.values(sections_data)) {
+        for (const cmd of sec.commands) all.add(cmd);
+    }
+    return all.size;
 }
 
 let eagleplug = async (m, { conn, replymenu, prefix, command, botNumber, trashpic }) => {
@@ -154,7 +156,7 @@ ${cmds}
 ┃ ❐➻ ʀᴜɴᴛɪᴍᴇ : ${getUptime()}
 ┃ ❐➻ ᴘʀᴇғɪx : 「 *${prefix}* 」
 ┃ ❐➻ ᴘʟᴀᴛғᴏʀᴍ : ${os.platform()}
-┃ ❐➻ ᴄᴏᴍᴍᴀɴᴅs : ${countPlugins()} total
+┃ ❐➻ ᴄᴏᴍᴍᴀɴᴅs : ${countCommands()} total
 ┃ 🕒 ${getNairobiDateTime()}
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
