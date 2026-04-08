@@ -74,7 +74,8 @@ const groupName = m.isGroup ? groupMetadata.subject || '' : ''
 const participants = m.isGroup ? (groupMetadata.participants || []) : []
 const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : []
 const isBotAdmins = m.isGroup ? groupAdmins.some(jid => jid.split('@')[0].split(':')[0] === botNumber) : false
-const isAdmins = m.isGroup ? groupAdmins.includes(m.sender) : false
+const senderNum = m.sender ? m.sender.split('@')[0].split(':')[0] : ''
+const isAdmins = m.isGroup ? groupAdmins.some(jid => jid.split('@')[0].split(':')[0] === senderNum) : false
 // isGroupOwner: global owner OR bot number OR group admin in this group
 const isGroupOwner = isOwner || (m.isGroup && isAdmins)
 // isMainOwner: ONLY the configured owner number (254717459770) — never the bot number
