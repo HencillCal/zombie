@@ -332,8 +332,8 @@ exports.smsg = (conn, m, store) => {
                         m.quoted.download = () => conn.downloadMediaMessage(m.quoted)
                 }
         }
-    if (m.msg.url) m.download = () => conn.downloadMediaMessage(m.msg)
-    m.text = m.msg.text || m.msg.caption || m.message.conversation || m.msg.contentText || m.msg.selectedDisplayText || m.msg.title || ''
+    if (m.msg && m.msg.url) m.download = () => conn.downloadMediaMessage(m.msg)
+    m.text = (m.msg && (m.msg.text || m.msg.caption || m.msg.contentText || m.msg.selectedDisplayText || m.msg.title)) || m.message?.conversation || ''
     /**
         * Reply to this message
         * @param {String|Object} text 
