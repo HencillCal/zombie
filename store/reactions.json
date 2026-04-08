@@ -166,5 +166,221 @@
         }
       }
     }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363405437457423@g.us",
+        "fromMe": false,
+        "id": "AC94EF0D0A7247339174FE23D981DED6",
+        "participant": "191740711542882@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363405437457423@g.us",
+          "fromMe": false,
+          "id": "AC847547A24D21EB9DE55E75E9852EC8",
+          "participant": "2347081827038@s.whatsapp.net"
+        },
+        "text": "❤️",
+        "senderTimestampMs": {
+          "low": 1820705979,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363405437457423@g.us",
+        "fromMe": false,
+        "id": "ACED5CD3ED6474132A6EF06F9AE3E45C",
+        "participant": "75884119765232@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363405437457423@g.us",
+          "fromMe": false,
+          "id": "ACD0CDF168370BC33D77141624497131",
+          "participant": "2347081827038@s.whatsapp.net"
+        },
+        "text": "😂",
+        "senderTimestampMs": {
+          "low": 1820621636,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363425213188252@g.us",
+        "fromMe": false,
+        "id": "AC0519AFB33B9B9570B9583F898B9DA3",
+        "participant": "28703316791374@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363425213188252@g.us",
+          "fromMe": false,
+          "id": "ACC651A6270F8C7B17FAFEA59484034D",
+          "participant": "254741654933@s.whatsapp.net"
+        },
+        "text": "😂",
+        "senderTimestampMs": {
+          "low": 1820775092,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363425213188252@g.us",
+        "fromMe": false,
+        "id": "A5849AAE9EE308FB0360857E0D4EE3E0",
+        "participant": "13448113082606@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363425213188252@g.us",
+          "fromMe": false,
+          "id": "ACC93D5D72974AF01A874DC62BB45B07",
+          "participant": "254741654933@s.whatsapp.net"
+        },
+        "text": "😂",
+        "senderTimestampMs": {
+          "low": 1820793526,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363405437457423@g.us",
+        "fromMe": false,
+        "id": "AC0AE99EA92A05FE7CA8335A52928C12",
+        "participant": "263002993500316@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363405437457423@g.us",
+          "fromMe": false,
+          "id": "ACAF9DD7848762E4836D38E0E1B9C700",
+          "participant": "2347081827038@s.whatsapp.net"
+        },
+        "text": "😂",
+        "senderTimestampMs": {
+          "low": 1820923300,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363405106532463@g.us",
+        "fromMe": false,
+        "id": "AC176DC4B266A739A53F5B9441245558",
+        "participant": "272473278947515@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363405106532463@g.us",
+          "fromMe": false,
+          "id": "3EB0F86398C5E44E5E6734",
+          "participant": "254792021944@s.whatsapp.net"
+        },
+        "text": "🥉",
+        "senderTimestampMs": {
+          "low": 1820274230,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363405106532463@g.us",
+        "fromMe": false,
+        "id": "AC176DC4B266A739A53F5B9441245558",
+        "participant": "272473278947515@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363405106532463@g.us",
+          "fromMe": false,
+          "id": "3EB02E9F178A872F11E993",
+          "participant": "254116469220@s.whatsapp.net"
+        },
+        "text": "🥉",
+        "senderTimestampMs": {
+          "low": 1820274354,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363405106532463@g.us",
+        "fromMe": false,
+        "id": "3EB0F86398C5E44E5E6734",
+        "participant": "272473278947515@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363405106532463@g.us",
+          "fromMe": false,
+          "id": "3EB055B0E4C49D6718408F",
+          "participant": "254116469220@s.whatsapp.net"
+        },
+        "text": "🥉",
+        "senderTimestampMs": {
+          "low": 1820275952,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
+  ],
+  [
+    {
+      "key": {
+        "remoteJid": "120363405106532463@g.us",
+        "fromMe": false,
+        "id": "3EB0F86398C5E44E5E6734",
+        "participant": "272473278947515@lid"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "120363405106532463@g.us",
+          "fromMe": false,
+          "id": "3EB0A871C4B5FF3B6D17AE",
+          "participant": "254116469220@s.whatsapp.net"
+        },
+        "text": "🥉",
+        "senderTimestampMs": {
+          "low": 1820953457,
+          "high": 413,
+          "unsigned": false
+        }
+      }
+    }
   ]
 ]

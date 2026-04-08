@@ -106,8 +106,32 @@
   "120363422125094549@g.us": {
     "id": "120363422125094549@g.us",
     "presences": {
-      "150805663477809@lid": {
+      "215186854154330@lid": {
         "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "120363424624417490@g.us": {
+    "id": "120363424624417490@g.us",
+    "presences": {
+      "125001265078484@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "120363404730988702@g.us": {
+    "id": "120363404730988702@g.us",
+    "presences": {
+      "222990994284617@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "120363405106532463@g.us": {
+    "id": "120363405106532463@g.us",
+    "presences": {
+      "265549959409864@lid": {
+        "lastKnownPresence": "recording"
       }
     }
   }
