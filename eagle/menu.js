@@ -109,7 +109,7 @@ const LINK_BTNS = [
     { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📡 Telegram Channel', url: 'https://t.me/Eagle1591' }) },
 ];
 
-let eagleplug = async (m, { conn, reply, sendBtn, prefix, command, botNumber }) => {
+let eagleplug = async (m, { conn, reply, replymenu, sendBtn, prefix, command, botNumber }) => {
     const sectionKey = sections_data[command] ? command : shortAliasMap[command] || null;
     const botName = global.botname || '𝘇𝘆𝗻𝗲𝘅-𝗺𝗱';
     const ownerName = global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
@@ -119,17 +119,18 @@ let eagleplug = async (m, { conn, reply, sendBtn, prefix, command, botNumber }) 
     if (sectionKey) {
         const sec = sections_data[sectionKey];
         const cmds = sec.commands.map(c => `┃ ❐➻ ${prefix}${c}`).join('\n');
-        const body =
+        await reply(
 `┏━━◆ ${sec.emoji} *${sec.title}* ◆━━┓
 ${cmds}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━┛`;
-        return sendBtn(botName, body, LINK_BTNS, ownerName);
+┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+> _${botName} — ${ownerName}_`);
+        return sendBtn('', '> _Tap a link below_', LINK_BTNS, botName);
     }
 
     const mode = (global.typebot || (global.public ? 'Public' : 'Private')).toUpperCase();
     const categories = sectionKeys.map(key => `│ ❐➻ ${sections_data[key].emoji} ${prefix}${toBold(sections_data[key].short)}`).join('\n');
 
-    const body =
+    await replymenu(
 `┏━━◆ *${botName} - 𝐌𝐀𝐈𝐍 𝐌𝐄𝐍𝐔* ◆━━┓
 ┃ ❐➻ ʙᴏᴛ ɴᴀᴍᴇ 「 *${botName}* 」
 ┃ ❐➻ ᴠᴇʀsɪᴏɴ : ${botVersion}
@@ -145,9 +146,9 @@ ${cmds}
 
 ┏━━◆ *𝐌𝐄𝐍𝐔 𝐂𝐀𝐓𝐄𝐆𝐎𝐑𝐈𝐄𝐒* ◆━━┓
 ${categories}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━┛`;
-
-    return sendBtn(botName, body, LINK_BTNS, ownerName);
+┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+> _${botName} — ${ownerName}_`);
+    return sendBtn('', '> _Tap a link below_', LINK_BTNS, botName);
 };
 
 eagleplug.help = ['menu'];
