@@ -2,8 +2,9 @@ const axios = require('axios');
 let eagleplug = async (m, { example,conn,reply,downloadContentFromMessage}) => {
 if (!m.quoted) return reply("tag a view once media")
 let msg = m.quoted.message
+if (!msg) return reply("Couldn't read that message. Try again.")
     let type = Object.keys(msg)[0]
-if (!msg[type].viewOnce) return reply("this is not a view once message!")
+if (!msg[type] || !msg[type].viewOnce) return reply("this is not a view once message!")
 let media = await downloadContentFromMessage(msg[type], type == 'imageMessage' ? 'image' : type == 'videoMessage' ? 'video' : 'audio')
     let buffer = Buffer.from([])
     for await (const chunk of media) {
