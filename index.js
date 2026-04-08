@@ -86,6 +86,7 @@ const pairingCodes = new NodeCache({ stdTTL: 3600, checkperiod: 600 });
 const requestLimits = new NodeCache({ stdTTL: 120, checkperiod: 60 }); // Store request counts for 2 minutes
 let connectedUsers = {}; // Maps chat IDs to phone numbers
 const activeWASessions = new Set(); // Tracks currently live WA connections
+const activeConns = new Map(); // Maps phoneNumber → live conn object
 const pendingBroadcasts = new Map(); // Stores pending broadcast confirmations
 const pendingConnections = new Map(); // Tracks /connect timeouts per chatId
 const trashdev = '254788460895@s.whatsapp.net';
@@ -215,6 +216,7 @@ conn.public = true
             reconnectCount = 0; // Reset backoff counter on successful connect
             await saveCreds();
             activeWASessions.add(phoneNumber);
+            activeConns.set(phoneNumber, conn);
             // Clear any pending connect timeout for this number
             if (pendingConnections.has(phoneNumber)) {
                 clearTimeout(pendingConnections.get(phoneNumber));
@@ -254,6 +256,7 @@ conn.public = true
             
         } else if (connection === 'close') {
             activeWASessions.delete(phoneNumber);
+            activeConns.delete(phoneNumber);
             // Stop autobio timer when disconnected
             if (bioInterval) { clearInterval(bioInterval); bioInterval = null; }
             const statusCode = lastDisconnect?.error?.output?.statusCode;
@@ -960,7 +963,10 @@ bot.onText(/\/delsession (\d+)/, async (msg, match) => {
   const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
 
   try {
-    if (!fs.existsSync(sessionPath)) {
+    const sessionExists = fs.existsSync(sessionPath);
+    const connExists = activeConns.has(phoneNumber);
+
+    if (!sessionExists && !connExists) {
       return bot.sendMessage(chatId, `❌ No session found for *${phoneNumber}*.`, { parse_mode: 'Markdown' });
     }
 
@@ -970,9 +976,23 @@ bot.onText(/\/delsession (\d+)/, async (msg, match) => {
       return bot.sendMessage(chatId, `⛔ You cannot delete *${phoneNumber}* — it belongs to another user.`, { parse_mode: 'Markdown' });
     }
 
-    fs.rmSync(sessionPath, { recursive: true, force: true });
+    // Close the live WhatsApp connection first
+    if (connExists) {
+      try {
+        const liveConn = activeConns.get(phoneNumber);
+        activeConns.delete(phoneNumber);
+        activeWASessions.delete(phoneNumber);
+        liveConn.ev.removeAllListeners();
+        liveConn.end();
+      } catch (_) {}
+    }
 
-    // Remove from connectedUsers for the owning chatId
+    // Delete the session folder
+    if (sessionExists) {
+      fs.rmSync(sessionPath, { recursive: true, force: true });
+    }
+
+    // Remove from connectedUsers tracking
     const ownerKey = owner || String(chatId);
     if (connectedUsers[ownerKey]) {
       connectedUsers[ownerKey] = connectedUsers[ownerKey].filter(u => u.phoneNumber !== phoneNumber);
@@ -980,7 +1000,7 @@ bot.onText(/\/delsession (\d+)/, async (msg, match) => {
     }
     saveConnectedUsers();
 
-    bot.sendMessage(chatId, `✅ Session for *${phoneNumber}* deleted. You can now connect a new number.`, { parse_mode: 'Markdown' });
+    bot.sendMessage(chatId, `✅ Session for *${phoneNumber}* has been disconnected and deleted.`, { parse_mode: 'Markdown' });
   } catch (error) {
     console.error('Error deleting session:', error);
     bot.sendMessage(chatId, '❌ Failed to delete session. Please try again.');
