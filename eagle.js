@@ -112,12 +112,20 @@ let chats = global.db.data.chats[from]
                            if (!('welcome' in chats)) chats.welcome = false
         if (!('goodbye' in chats)) chats.goodbye = false
         if (!('warn' in chats)) chats.warn = {}
+        if (!('antitag' in chats)) chats.antitag = false
+        if (!('antitagadmin' in chats)) chats.antitagadmin = false
+        if (!('antipromote' in chats)) chats.antipromote = false
+        if (!('antidemote' in chats)) chats.antidemote = false
                } else global.db.data.chats[from] = {
                   antilinkgc: false,
-                  antilinkgc: false,
+                  antilink: false,
                   welcome: false,
                   goodbye: false,
-                  warn: {} 
+                  warn: {},
+                  antitag: false,
+                  antitagadmin: false,
+                  antipromote: false,
+                  antidemote: false,
                }
     if (db.data.chats[m.chat].antilinkgc) {
             if (budy.match(`chat.whatsapp.com`)) {
@@ -170,6 +178,29 @@ if (isOwner) return m.reply(bvl)
           }
         })
       }
+    }
+
+    // Antitag enforcement — non-admins cannot mention/tag anyone
+    if (m.isGroup && !isAdmins && !isOwner && !m.key.fromMe && db.data.chats[m.chat]?.antitag) {
+        const msgType = getContentType(m.message);
+        const mentions = m.message?.[msgType]?.contextInfo?.mentionedJid || [];
+        if (mentions.length > 0) {
+            await conn.sendMessage(m.chat, { delete: { remoteJid: m.chat, fromMe: false, id: m.key.id, participant: m.key.participant } }).catch(() => {});
+            conn.sendMessage(from, { text: `⚠️ @${m.sender.split('@')[0]} tagging/mentioning members is not allowed here.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
+        }
+    }
+
+    // Antitagadmin enforcement — non-admins cannot tag/mention admins specifically
+    if (m.isGroup && !isAdmins && !isOwner && !m.key.fromMe && db.data.chats[m.chat]?.antitagadmin) {
+        const msgType = getContentType(m.message);
+        const mentions = m.message?.[msgType]?.contextInfo?.mentionedJid || [];
+        if (mentions.length > 0) {
+            const taggedAdmin = mentions.some(jid => groupAdmins.includes(jid));
+            if (taggedAdmin) {
+                await conn.sendMessage(m.chat, { delete: { remoteJid: m.chat, fromMe: false, id: m.key.id, participant: m.key.participant } }).catch(() => {});
+                conn.sendMessage(from, { text: `⚠️ @${m.sender.split('@')[0]} You are not allowed to tag admins here.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
+            }
+        }
     }
 
 const setting = db.data.settings[botNumber]

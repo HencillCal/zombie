@@ -296,6 +296,45 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             };
         }
     });
+
+    // Antipromote / Antidemote enforcement
+    conn.ev.on('group-participants.update', async (update) => {
+        try {
+            const { id, participants, action, actor } = update;
+            const chat = global.db?.data?.chats?.[id];
+            if (!chat) return;
+
+            const botJid = (conn.user?.id || '').replace(/:\d+@/, '@');
+            const ownerJids = (global.owner || []).map(n => `${n.replace(/[^0-9]/g, '')}@s.whatsapp.net`);
+            const actorJid = actor || '';
+            const isBotActor = actorJid === botJid;
+            const isOwnerActor = ownerJids.includes(actorJid);
+
+            if (action === 'promote' && chat.antipromote) {
+                if (isBotActor || isOwnerActor) return;
+                for (const jid of participants) {
+                    await conn.groupParticipantsUpdate(id, [jid], 'demote').catch(() => {});
+                    await conn.sendMessage(id, {
+                        text: `🛡️ *Anti-Promote* active!\n\n@${jid.split('@')[0]} was auto-demoted. Only the group owner can promote admins.`,
+                        contextInfo: { mentionedJid: [jid] }
+                    }).catch(() => {});
+                }
+            }
+
+            if (action === 'demote' && chat.antidemote) {
+                if (isBotActor || isOwnerActor) return;
+                for (const jid of participants) {
+                    await conn.groupParticipantsUpdate(id, [jid], 'promote').catch(() => {});
+                    await conn.sendMessage(id, {
+                        text: `🛡️ *Anti-Demote* active!\n\n@${jid.split('@')[0]} was auto-promoted back. Only the group owner can demote admins.`,
+                        contextInfo: { mentionedJid: [jid] }
+                    }).catch(() => {});
+                }
+            }
+        } catch (e) {
+            console.error('[group-participants.update]', e.message);
+        }
+    });
     
     conn.setStatus = (status) => {
         conn.query({
