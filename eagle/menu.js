@@ -104,7 +104,7 @@ function countPlugins() {
     try { return fs.readdirSync(path.resolve('./eagle')).filter(f => f.endsWith('.js')).length; } catch (_) { return 0; }
 }
 
-let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }) => {
+let eagleplug = async (m, { conn, reply, replymenu, sendBtn, prefix, command, botNumber }) => {
     const sectionKey = sections_data[command] ? command : shortAliasMap[command] || null;
     const botName = global.botname || '𝘇𝘆𝗻𝗲𝘅-𝗺𝗱';
     const ownerName = global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
@@ -114,7 +114,11 @@ let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }
     if (sectionKey) {
         const sec = sections_data[sectionKey];
         const cmds = sec.commands.map(c => `┃ ❐➻ ${prefix}${c}`).join('\n');
-        return reply(`┏━━◆ ${sec.emoji} *${sec.title}* ◆━━┓\n${cmds}\n┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\n> 🌐 _website.lordeagle.tech_\n> _${botName} — ${ownerName}_`);
+        await reply(`┏━━◆ ${sec.emoji} *${sec.title}* ◆━━┓\n${cmds}\n┗━━━━━━━━━━━━━━━━━━━━━━━━━┛\n> _${botName} — ${ownerName}_`);
+        return sendBtn('🔗 Our Links', `${botName} official links`, [
+            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '🌐 Website', url: 'https://website.lordeagle.tech' }) },
+            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📡 Telegram Channel', url: 'https://t.me/Eagle1591' }) },
+        ]);
     }
 
     const { emoji: greetEmoji } = getGreeting();
@@ -122,7 +126,7 @@ let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }
     const mode = (global.typebot || (global.public ? 'Public' : 'Private')).toUpperCase();
     const categories = sectionKeys.map(key => `│ ❐➻ ${sections_data[key].emoji} ${prefix}${toBold(sections_data[key].short)}`).join('\n');
 
-    return replymenu(
+    await replymenu(
 `┏━━◆ *${botName} - 𝐌𝐀𝐈𝐍 𝐌𝐄𝐍𝐔* ◆━━┓
 ┃ ❐➻ ʙᴏᴛ ɴᴀᴍᴇ 「 *${botName}* 」
 ┃ ❐➻ ᴠᴇʀsɪᴏɴ : ${botVersion}
@@ -139,9 +143,11 @@ let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }
 ┏━━◆ *𝐌𝐄𝐍𝐔 𝐂𝐀𝐓𝐄𝐆𝐎𝐑𝐈𝐄𝐒* ◆━━┓
 ${categories}
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
-> 🌐 _website.lordeagle.tech_
-> 📡 _t.me/Eagle1591_
 > _${botName} — ${ownerName}_`);
+    return sendBtn('🔗 Our Links', `${botName} official links`, [
+        { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '🌐 Website', url: 'https://website.lordeagle.tech' }) },
+        { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📡 Telegram Channel', url: 'https://t.me/Eagle1591' }) },
+    ]);
 };
 
 eagleplug.help = ['menu'];
