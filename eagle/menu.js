@@ -128,7 +128,7 @@ let eagleplug = async (m, { conn, replymenu, prefix, command, botNumber, trashpi
             forwardingScore: 9,
             isForwarded: true,
             forwardedNewsletterMessageInfo: {
-                newsletterJid: '120363418618707597@newsletter',
+                newsletterJid: '120363425383414251@newsletter',
                 newsletterName: '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗',
             }
         }
@@ -162,7 +162,9 @@ ${cmds}
 
 ┏━━◆ *𝐌𝐄𝐍𝐔 𝐂𝐀𝐓𝐄𝐆𝐎𝐑𝐈𝐄𝐒* ◆━━┓
 ${categories}
-┗━━━━━━━━━━━━━━━━━━━━━━━━━┛`);
+┗━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+❒ *${botName}* | 𝗢𝘄𝗻𝗲𝗿: *${ownerName}*`);
 };
 
 eagleplug.help = ['menu'];
