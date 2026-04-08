@@ -6,18 +6,17 @@ let eagleplug = async (m, { text, reply, prefix, command, senderNumber }) => {
     if (!text) return reply(
         `╭══〘 *🔧 SET PREFIX* 〙═⊷\n` +
         `┃❍ *Your Prefix:* [ ${current} ]\n` +
-        `┃❍ *Global Prefix:* [ ${global.xprefix || '.'} ]\n` +
         `┃\n` +
-        `┃ *Usage (personal):*\n` +
-        `┃ • ${current}setprefix . → dot\n` +
-        `┃ • ${current}setprefix ! → exclamation\n` +
-        `┃ • ${current}setprefix 🤖 → emoji\n` +
+        `┃ *How to change:*\n` +
+        `┃ • ${current}setprefix .   → dot (default)\n` +
+        `┃ • ${current}setprefix !   → exclamation mark\n` +
+        `┃ • ${current}setprefix #   → hash\n` +
+        `┃ • ${current}setprefix 🤖  → any emoji\n` +
         `┃ • ${current}setprefix noprefix → no prefix\n` +
-        `┃ • ${current}setprefix reset → restore default\n` +
+        `┃ • ${current}setprefix reset   → back to default\n` +
         `┃\n` +
-        `┃ _Only affects YOUR messages_\n` +
-        `┃ _Owners: use ${current}changeprefix to\n` +
-        `┃  change prefix for ALL users_\n` +
+        `┃ _Each user sets their own prefix._\n` +
+        `┃ _Only YOUR messages are affected._\n` +
         `╰══════════════════⊷`
     );
 
@@ -36,13 +35,15 @@ let eagleplug = async (m, { text, reply, prefix, command, senderNumber }) => {
     reply(
         `╭══〘 *✅ PREFIX UPDATED* 〙═⊷\n` +
         `┃❍ *New Prefix:* [ ${text.trim()} ]\n` +
-        `┃❍ *Example:* ${text.trim()}${command}\n` +
-        `╰══════════════════⊷\n` +
-        `_Only your messages are affected_`
+        `┃❍ *Try it:* ${text.trim()}menu\n` +
+        `┃\n` +
+        `┃ _Only your messages use this prefix_\n` +
+        `┃ _Other users keep their own prefix_\n` +
+        `╰══════════════════⊷`
     );
 };
 
-eagleplug.command = ['setprefix', 'myprefix'];
+eagleplug.command = ['setprefix', 'changeprefix', 'myprefix'];
 eagleplug.tags = ['main'];
 eagleplug.help = ['setprefix <symbol or emoji>'];
 
