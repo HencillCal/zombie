@@ -84,10 +84,21 @@ if (m.isGroup) {
 const groupName = m.isGroup ? groupMetadata.subject || '' : ''
 const participants = m.isGroup ? (groupMetadata.participants || []) : []
 const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : []
-// Normalize both sides: strip domain + device suffix for reliable comparison
-const isBotAdmins = m.isGroup ? groupAdmins.some(jid => jid.split('@')[0].split(':')[0] === botNumber) : false
+// Check isBotAdmins directly from participants — handles LID JIDs and phone JIDs
+const isBotAdmins = m.isGroup ? participants.some(p => {
+    if (!p.id) return false
+    if (p.admin !== 'admin' && p.admin !== 'superadmin') return false
+    const jidNum = p.id.split('@')[0].split(':')[0].replace(/[^0-9]/g, '')
+    // Match last 9 digits to handle country-code prefix variations
+    return jidNum.slice(-9) === botNumber.slice(-9)
+}) : false
 const senderNum = (m.sender || sender || '').split('@')[0].split(':')[0]
-const isAdmins = m.isGroup ? groupAdmins.some(jid => jid.split('@')[0].split(':')[0] === senderNum) : false
+const isAdmins = m.isGroup ? participants.some(p => {
+    if (!p.id) return false
+    if (p.admin !== 'admin' && p.admin !== 'superadmin') return false
+    const jidNum = p.id.split('@')[0].split(':')[0].replace(/[^0-9]/g, '')
+    return jidNum.slice(-9) === senderNum.replace(/[^0-9]/g, '').slice(-9)
+}) : false
 if (m.isGroup && isCmd) console.log('[ADMIN-DEBUG]', { botNumber, senderNum, groupAdmins: groupAdmins.map(j => j.split('@')[0].split(':')[0]), isBotAdmins, isAdmins })
 // isGroupOwner: global owner OR bot number OR group admin in this group
 const isGroupOwner = isOwner || (m.isGroup && isAdmins)
