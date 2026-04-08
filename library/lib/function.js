@@ -270,9 +270,9 @@ exports.smsg = (conn, m, store) => {
                 
                 
                 // t
-                let quoted = m.quoted = m.msg.contextInfo ? m.msg.contextInfo.quotedMessage : null
-                //m.mentionedJid = m.msg.contextInfo ? m.msg.contextInfo.mentionedJid : []
-                m.mentionedJid = m.msg.contextInfo ? m.msg.contextInfo.mentionedJid : []
+                let quoted = m.quoted = (m.msg && m.msg.contextInfo) ? m.msg.contextInfo.quotedMessage : null
+                //m.mentionedJid = (m.msg && m.msg.contextInfo) ? m.msg.contextInfo.mentionedJid : []
+                m.mentionedJid = (m.msg && m.msg.contextInfo) ? m.msg.contextInfo.mentionedJid : []
                 if (m.quoted) {
                         let type = Object.keys(quoted)[0]
                         m.quoted = m.quoted[type]

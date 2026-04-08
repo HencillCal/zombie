@@ -1,0 +1,46 @@
+AILING] Tailing last 15 lines for [zynex] process (change the value with --lines option)
+/root/.pm2/logs/zynex-error.log last 15 lines:
+0|zynex    |     at async /root/zynexv2/node_modules/toxic-baileys/lib/Socket/messages-recv.js:819:33
+0|zynex    |     at async /root/zynexv2/node_modules/toxic-baileys/lib/Utils/make-mutex.js:18:36 {
+0|zynex    |   data: null,
+0|zynex    |   isBoom: true,
+0|zynex    |   isServer: false,
+0|zynex    |   output: {
+0|zynex    |     statusCode: 428,
+0|zynex    |     payload: {
+0|zynex    |       statusCode: 428,
+0|zynex    |       error: 'Precondition Required',
+0|zynex    |       message: 'Connection Closed'
+0|zynex    |     },
+0|zynex    |     headers: {}
+0|zynex    |   }
+0|zynex    | }
+/root/.pm2/logs/zynex-out.log last 15 lines:
+0|zynex    |     at processNodeWithBuffer (/root/zynexv2/node_modules/toxic-baileys/lib/Socket/messages-recv.js:1004:12)
+0|zynex    | [ MESSAGE ] Wed Apr 08 2026 09:06:39 GMT+0000 (Coordinated Universal Time) Ehhh make we use am do garri day😂
+0|zynex    | => From usman 2349127184799@s.whatsapp.net
+0|zynex    | => In usman 120363419783415171@g.us
+0|zynex    | TypeError: Cannot read properties of undefined (reading 'contextInfo')
+0|zynex    |     at exports.smsg (/root/zynexv2/library/lib/function.js:273:47)
+0|zynex    |     at EventEmitter.<anonymous> (/root/zynexv2/index.js:811:21)
+0|zynex    |     at EventEmitter.emit (node:events:536:35)
+0|zynex    |     at EventEmitter.<anonymous> (/root/zynexv2/node_modules/toxic-baileys/lib/Utils/event-buffer.js:40:16)
+0|zynex    |     at EventEmitter.emit (node:events:524:28)
+0|zynex    |     at Object.flush (/root/zynexv2/node_modules/toxic-baileys/lib/Utils/event-buffer.js:73:16)
+0|zynex    |     at processNodeWithBuffer (/root/zynexv2/node_modules/toxic-baileys/lib/Socket/messages-recv.js:1004:12)
+0|zynex    | [ MESSAGE ] Wed Apr 08 2026 09:06:41 GMT+0000 (Coordinated Universal Time) Haezi pataa hata bao moja akitoa
+0|zynex    | => From Ŏmâří 254786618088@s.whatsapp.net
+0|zynex    | => In Ŏmâří 120363406680523695@g.us
+0|zynex  | [ MESSAGE ] Wed Apr 08 2026 09:06:45 GMT+0000 (Coordinated Universal Time) 𝙶𝚘𝚘𝚍
+0|zynex  | => From 🌚𝔗𝔬𝔣𝔢𝔪𝔰😍🫠 2349137148605@s.whatsapp.net
+0|zynex  | => In Private Chat 2349137148605@s.whatsapp.net
+0|zynex  | [ MESSAGE ] Wed Apr 08 2026 09:06:45 GMT+0000 (Coordinated Universal Time) messageContextInfo
+0|zynex  | => From ~Um_Nuella~ 233549027208@s.whatsapp.net
+0|zynex  | => In ~Um_Nuella~ 120363421572234366@g.us
+0|zynex  | [ MESSAGE ] Wed Apr 08 2026 09:06:49 GMT+0000 (Coordinated Universal Time) 😂😂
+0|zynex  | => From Raymond626☠️☠️ 2347087908906@s.whatsapp.net
+0|zynex  | => In Raymond626☠️☠️ 120363419783415171@g.us
+0|zynex  | [ MESSAGE ] Wed Apr 08 2026 09:06:53 GMT+0000 (Coordinated Universal Time) stickerMessage
+0|zynex  | => From 𝕾𝖈𝖞𝖙𝖍𝖊 2348148472374@s.whatsapp.net
+0|zynex  | => In 𝕾𝖈𝖞𝖙𝖍𝖊 120363405437457423@g.us
+0|zynex  | [ MES
