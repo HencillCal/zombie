@@ -124,7 +124,6 @@ let eagleplug = async (m, { conn, reply, replymenu, prefix, command, botNumber }
 
     return replymenu(
 `┏━━◆ *${botName} - 𝐌𝐀𝐈𝐍 𝐌𝐄𝐍𝐔* ◆━━┓
-┃ ❐➻ ʜɪ *${userName}* ${greetEmoji}
 ┃ ❐➻ ʙᴏᴛ ɴᴀᴍᴇ 「 *${botName}* 」
 ┃ ❐➻ ᴠᴇʀsɪᴏɴ : ${botVersion}
 ┃ ❐➻ ᴏᴡɴᴇʀ : ${ownerName}
