@@ -1,4 +1,6 @@
 const { S } = require('../library/lib/style');
+const fs = require('fs');
+const path = require('path');
 
 let eagleplug = async (m, { conn, reply, sendBtn, command, args, q, prefix, isOwner, isMainOwner, botNumber, sender, db, setting, participants }) => {
 
@@ -84,11 +86,29 @@ let eagleplug = async (m, { conn, reply, sendBtn, command, args, q, prefix, isOw
     // ── changeprefix ─────────────────────────────────────────────────
     if (command === 'changeprefix') {
         if (!isMainOwner) return reply(global.mess?.owner || '❌ Owner only.');
-        if (!args[0]) return reply(S('🔧 Change Prefix', [`*Usage:* ${prefix}changeprefix <new_prefix>`, `*Current:* ${prefix}`]));
+        if (!args[0]) return reply(S('🔧 Change Prefix', [
+            `*Usage:* ${prefix}changeprefix <new_prefix>`,
+            `*Current global prefix:* ${global.xprefix || '.'}`,
+            `*Note:* This changes the prefix for ALL users (global)`,
+            `*Tip:* Use ${prefix}setprefix for your personal prefix only`,
+        ]));
         const newPrefix = args[0].trim().slice(0, 3);
         global.xprefix = newPrefix;
         setting.prefix = newPrefix;
-        return reply(S('✅ Prefix Changed', [`*New Prefix:* ${newPrefix}`, `*Example:* ${newPrefix}menu`]));
+        try {
+            const cfgPath = path.resolve(__dirname, '../config.json');
+            const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+            cfg.prefix = newPrefix;
+            fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+        } catch (e) {
+            console.error('[changeprefix] Failed to save to config.json:', e.message);
+        }
+        return reply(S('✅ Global Prefix Changed', [
+            `*New Prefix:* [ ${newPrefix} ]`,
+            `*Example:* ${newPrefix}menu`,
+            `*Affects:* All users who haven't set a personal prefix`,
+            `*Persists:* Yes — survives bot restarts`,
+        ]));
     }
 
     // ── listgc ────────────────────────────────────────────────────────

@@ -5,7 +5,9 @@ if (fs.existsSync('.env')) require('dotenv').config({ path: __dirname+'/.env' })
 
 global.SESSION_ID = process.env.SESSION_ID || '' 
 // Owner Setting
-global.xprefix = process.env.BOT_PREFIX ||'.'
+global.xprefix = process.env.BOT_PREFIX || (function () {
+    try { return require('./config.json').prefix || '.'; } catch { return '.'; }
+})() || '.'
 global.owner = ["254717459770",]
 global.error = ["6666",]
 global.ownername = process.env.OWNER_NAME ||'𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'
