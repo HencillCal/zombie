@@ -227,6 +227,12 @@ conn.public = true
                 } catch (_) {}
             }, 30 * 1000);
 
+            // Reload persistent scheduled jobs from database
+            try {
+                const { reloadJobs } = require('./library/lib/schedulerdb');
+                setTimeout(() => reloadJobs(conn), 3000);
+            } catch (_) {}
+
             // Send success messages to the user on Telegram
             if (telegramChatId) {
                 if (!connectedUsers[telegramChatId]) {

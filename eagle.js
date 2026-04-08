@@ -337,6 +337,37 @@ conn.sendPresenceUpdate('recording', m.chat)
     if (!isOwner && command && db.data.users?.[sender]?.banned) {
         return m.reply(`🚫 You are banned from using this bot. Contact the owner to get unbanned.`)
     }
+
+    // XP tracking — award XP for every non-bot message (command or not)
+    if (!m.key.fromMe && !isBot && sender) {
+        try {
+            const { addXP } = require('./library/lib/userdb');
+            const xpResult = addXP(sender);
+            if (xpResult.leveledUp) {
+                conn.sendMessage(from, {
+                    text: `🎉 *Level Up!* @${sender.split('@')[0]} just reached *Level ${xpResult.newLevel}*! 🚀`,
+                    mentions: [sender]
+                }).catch(() => {});
+            }
+        } catch (_) {}
+    }
+
+    // Auto-responder — check group messages for keyword triggers
+    if (m.isGroup && !m.key.fromMe && !isBot && budy && !isCmd) {
+        try {
+            const autoreplies = global.db.data.chats[from]?.autoreplies || {};
+            const keys = Object.keys(autoreplies);
+            if (keys.length > 0) {
+                const msgLower = budy.toLowerCase().trim();
+                for (const keyword of keys) {
+                    if (msgLower.includes(keyword.toLowerCase())) {
+                        await conn.sendMessage(from, { text: autoreplies[keyword] }, { quoted: m }).catch(() => {});
+                        break;
+                    }
+                }
+            }
+        } catch (_) {}
+    }
     
     if (!m.isGroup && !isOwner&& db.data.settings[botNumber].onlygrub ) {
                 if (command){
@@ -646,9 +677,10 @@ pluginsDisable = false
 if (typeof plugin !== "function") return
 // Rate limit: 3 seconds per command per user (skip for owner)
 if (!isMainOwner) {
-  const wait = isRateLimited(sender, command, 3000)
+  const wait = isRateLimited(sender, command, null, isPremium)
   if (wait) {
-    await reply(`⏳ Slow down! Please wait *${wait}s* before using *${prefix}${command}* again.`)
+    const premiumHint = !isPremium ? ` _(Premium users get shorter cooldowns)_` : '';
+    await reply(`⏳ Slow down! Please wait *${wait}s* before using *${prefix}${command}* again.${premiumHint}`)
     return
   }
 }

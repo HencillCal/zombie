@@ -11,7 +11,7 @@ const sections_data = {
     },
     'menu_group': {
         short: 'group', emoji: '👥', title: '𝐆𝐑𝐎𝐔𝐏 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['add', 'remove', 'kick', 'promote', 'demote', 'dismiss', 'revoke', 'approve', 'reject', 'antilinkgc', 'antilink', 'tagall', 'tag', 'mentionall', 'totag', 'pingtag', 'tagadmins', 'tagadmin', 'mentionadmins', 'hidetag', 'htag', 'close', 'open', 'lockgroup', 'unlockgroup', 'kickall', 'linkgc', 'link', 'getlink', 'invitelink', 'resetlink', 'invite', 'setppgc', 'setppgroup', 'setgcprofile', 'gcicon', 'seticon', 'removeicon', 'setdesc', 'groupdesc', 'gcbio', 'desc', 'setname', 'setgcname', 'setsubject', 'tagme', 'warn', 'warning', 'unwarn', 'unwarning', 'welcome', 'goodbye', 'pin', 'silent', 'h', 'chatbot', 'creategroup', 'newgroup', 'gcreate', 'gtext', 'grouptext', 'gimage', 'groupimage', 'gvideo', 'groupvideo', 'gaudio', 'groupaudio', 'gcast', 'groupcast', 'remind', 'reminder', 'remin', 'take', 'disp-1', 'disp-7', 'disp-90', 'disp-off']
+        commands: ['add', 'remove', 'kick', 'promote', 'demote', 'dismiss', 'revoke', 'approve', 'reject', 'antilinkgc', 'antilink', 'tagall', 'tag', 'mentionall', 'totag', 'pingtag', 'tagadmins', 'tagadmin', 'mentionadmins', 'hidetag', 'htag', 'close', 'open', 'lockgroup', 'unlockgroup', 'kickall', 'linkgc', 'link', 'getlink', 'invitelink', 'resetlink', 'invite', 'setppgc', 'setppgroup', 'setgcprofile', 'gcicon', 'seticon', 'removeicon', 'setdesc', 'groupdesc', 'gcbio', 'desc', 'setname', 'setgcname', 'setsubject', 'tagme', 'warn', 'warning', 'unwarn', 'unwarning', 'welcome', 'goodbye', 'pin', 'silent', 'h', 'chatbot', 'creategroup', 'newgroup', 'gcreate', 'gtext', 'grouptext', 'gimage', 'groupimage', 'gvideo', 'groupvideo', 'gaudio', 'groupaudio', 'gcast', 'groupcast', 'remind', 'reminder', 'remin', 'take', 'disp-1', 'disp-7', 'disp-90', 'disp-off', 'addreply', 'delreply', 'listreplies', 'clearreplies', 'gsettings', 'groupdash', 'listschedules', 'setdaily', 'schedulepost']
     },
     'menu_media': {
         short: 'media', emoji: '🏓', title: '𝐌𝐄𝐃𝐈𝐀 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
@@ -76,6 +76,10 @@ const sections_data = {
     'menu_search2': {
         short: 'search', emoji: '🔍', title: '𝐒𝐄𝐀𝐑𝐂𝐇 𝐓𝐎𝐎𝐋𝐒',
         commands: ['imgsearch', 'bingsearch', 'bravesearch', 'tgsearch', 'wagroupsearch', 'apksearch', 'ttstory', 'ttuserpost', 'instauser', 'tweetssearch', 'tweetposts', 'stickerpack', 'tgstickerpack']
+    },
+    'menu_economy': {
+        short: 'eco', emoji: '💰', title: '𝐄𝐂𝐎𝐍𝐎𝐌𝐘 & 𝐋𝐄𝐕𝐄𝐋𝐒',
+        commands: ['balance', 'bal', 'coins', 'wallet', 'daily', 'give', 'transfer', 'leaderboard', 'lb', 'richlist', 'top', 'rank', 'level', 'xp', 'profile']
     }
 };
 
