@@ -104,11 +104,6 @@ function countPlugins() {
     try { return fs.readdirSync(path.resolve('./eagle')).filter(f => f.endsWith('.js')).length; } catch (_) { return 0; }
 }
 
-const LINK_BTNS = [
-    { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '🌐 Website', url: 'https://website.lordeagle.tech' }) },
-    { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📡 Join Telegram Channel', url: 'https://t.me/Eagle1591' }) },
-];
-
 let eagleplug = async (m, { conn, replymenu, sendBtn, prefix, command, botNumber, trashpic }) => {
     const sectionKey = sections_data[command] ? command : shortAliasMap[command] || null;
     const botName    = global.botname   || '𝘇𝘆𝗻𝗲𝘅-𝗺𝗱';
@@ -116,7 +111,13 @@ let eagleplug = async (m, { conn, replymenu, sendBtn, prefix, command, botNumber
     const ownerNumber = (botNumber || '').split('@')[0].split(':')[0];
     const botVersion  = global.botversion || '2.0.0';
 
-    // Fetch bot PP URL for thumbnail; fall back to nothing on failure
+    const LINK_BTNS = [
+        { id: `${prefix}menu`, text: '🏠 Main Menu' },
+        { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '🌐 Website', url: 'https://website.lordeagle.tech' }) },
+        { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📡 Telegram Channel', url: 'https://t.me/Eagle1591' }) },
+    ];
+
+    // Fetch bot PP URL for thumbnail; fall back to buffer on failure
     const ppUrl = await conn.profilePictureUrl(ownerNumber + '@s.whatsapp.net', 'image').catch(() => null);
 
     const sendMenu = async (text) => {
@@ -136,7 +137,7 @@ let eagleplug = async (m, { conn, replymenu, sendBtn, prefix, command, botNumber
                 }
             }
         }, { quoted: m });
-        return sendBtn('', '', LINK_BTNS, botName);
+        return sendBtn('🔗 Official Links', botName, LINK_BTNS, ownerName);
     };
 
     if (sectionKey) {

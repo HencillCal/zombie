@@ -421,6 +421,7 @@ async function sendBtn(title, body, btns, footer) {
             buttons: btns,
         });
     } catch (e) {
+        console.error('[sendBtn ERROR]', e?.message || e);
         const fallbackText = (title ? `*${title}*\n\n` : '') + body + (footer ? `\n\n_${footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}`}_` : '');
         return conn.sendMessage(m.chat, { text: fallbackText }, { quoted: m });
     }
