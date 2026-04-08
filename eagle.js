@@ -73,7 +73,7 @@ const groupMetadata = m.isGroup ? await conn.groupMetadata(from).catch(() => ({}
 const groupName = m.isGroup ? groupMetadata.subject || '' : ''
 const participants = m.isGroup ? (groupMetadata.participants || []) : []
 const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : []
-const isBotAdmins = m.isGroup ? groupAdmins.includes(botNumber + '@s.whatsapp.net') || groupAdmins.includes(botNumber) : false
+const isBotAdmins = m.isGroup ? groupAdmins.some(jid => jid.split('@')[0].split(':')[0] === botNumber) : false
 const isAdmins = m.isGroup ? groupAdmins.includes(m.sender) : false
 // isGroupOwner: global owner OR bot number OR group admin in this group
 const isGroupOwner = isOwner || (m.isGroup && isAdmins)
