@@ -8,8 +8,6 @@ const {
 const fs = require('fs');
 const path = require('path');
 const pino = require('pino');
-const { patchConnection } = require('../library/lib/connPatch');
-
 if (!global.subBots) global.subBots = {};
 if (!global.subBotReconnectAttempts) global.subBotReconnectAttempts = {};
 

@@ -1119,6 +1119,9 @@ loadAllSessions().catch(err => {
     console.log('Error loading sessions:', err);
 });
 
+// Keepalive — prevents Node from exiting when Telegram polling is disabled (Replit dev mode)
+const _keepAlive = setInterval(() => {}, 1000 * 60 * 5);
+
 // Start the bot
 console.log('Telegram bot is running...');
 
