@@ -68,20 +68,35 @@ console.log("Bot Name:", config.BotName);
 console.log("Token Loaded:", BOT_TOKEN ? "✅ Yes" : "❌ No");
 const adminFilePath = './adminID.json';
 let OWNER_ID = settings.OWNER_ID
-const isReplit = !!(process.env.REPL_ID || process.env.REPLIT_CLUSTER || process.env.REPL_SLUG);
-const bot = new TelegramBot(BOT_TOKEN, { polling: !isReplit });
-if (isReplit) {
-    console.log('[Telegram] Replit detected — polling disabled. WhatsApp bot running normally.');
-} else {
-    bot.on('polling_error', (err) => {
-        if (err.message && err.message.includes('409 Conflict')) {
-            console.warn('[Telegram] 409 Conflict: Another instance running. Stopping Telegram polling.');
-            bot.stopPolling().catch(() => {});
-        } else {
-            console.error('[Telegram] Polling error:', err.message);
-        }
-    });
-}
+const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+let _tgRecovering = false;
+let _tg409Count = 0;
+let _tg409LastTime = 0;
+bot.on('polling_error', async (err) => {
+    const is409 = err.message && err.message.includes('409');
+    if (is409) {
+        if (Date.now() - _tg409LastTime > 120000) _tg409Count = 0;
+        _tg409Count++;
+        _tg409LastTime = Date.now();
+        if (_tgRecovering) return;
+        _tgRecovering = true;
+        const delay = Math.min(10000 * _tg409Count, 60000);
+        console.warn(`[Telegram] 409 Conflict — another instance detected. Recovering in ${delay / 1000}s...`);
+        try { await bot.stopPolling(); } catch {}
+        setTimeout(async () => {
+            try {
+                const _c = new TelegramBot(BOT_TOKEN, { polling: false });
+                await _c.deleteWebhook({ drop_pending_updates: true });
+                try { await _c.close(); } catch {}
+            } catch {}
+            await new Promise(r => setTimeout(r, 2000));
+            try { await bot.startPolling({ restart: true }); } catch {}
+            _tgRecovering = false;
+        }, delay);
+    } else {
+        console.error('[Telegram] Polling error:', err.message);
+    }
+});
 const pairingCodes = new NodeCache({ stdTTL: 3600, checkperiod: 600 });
 const requestLimits = new NodeCache({ stdTTL: 120, checkperiod: 60 }); // Store request counts for 2 minutes
 let connectedUsers = {}; // Maps chat IDs to phone numbers
