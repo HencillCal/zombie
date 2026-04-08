@@ -54,10 +54,12 @@ const sender = m.key.fromMe ? (conn.user.id.split(':')[0]+'@s.whatsapp.net' || c
 // Always strip domain AND device suffix to get bare number
 const botNumber = conn.user.id.split('@')[0].split(':')[0];
 const senderNumber = sender.split('@')[0].split(':')[0]
-// Per-user prefix: each user can have their own prefix that doesn't affect others
-const prefix = getUserPrefix(senderNumber) || global.xprefix;
-const isCmd = body.startsWith(prefix);
-const command = isCmd ? body.slice(prefix.length).trim().split(' ').shift().toLowerCase() : '';
+// Per-user prefix: each user can have their own prefix; null means use global default
+const _pfx = getUserPrefix(senderNumber);
+const prefix = (_pfx !== null) ? _pfx : (global.xprefix || '.');
+// If prefix is '' (noprefix), any non-empty message is a command
+const isCmd = prefix ? body.startsWith(prefix) : !!body.trim();
+const command = isCmd ? (prefix ? body.slice(prefix.length) : body).trim().split(' ').shift().toLowerCase() : '';
 const args = body.trim().split(/ +/).slice(1)
 const text = q = args.join(" ")
 const isOwner= (m && m.sender && [botNumber, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false;
