@@ -146,7 +146,7 @@ function makeBioText() {
     return `⚡ ${botName} | ⏱ ${uptime} | 📅 ${now.format('DD/MM/YY')} | 🕐 ${now.format('HH:mm:ss')}`;
 }
 
-async function startWhatsAppBot(phoneNumber, telegramChatId = null) {
+async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCount = 0) {
     const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
     let bioInterval = null; // Holds the autobio timer for this connection
 
@@ -207,6 +207,7 @@ conn.public = true
     conn.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect } = update;
         if (connection === 'open') {
+            reconnectCount = 0; // Reset backoff counter on successful connect
             await saveCreds();
             activeWASessions.add(phoneNumber);
             // Clear any pending connect timeout for this number
@@ -250,9 +251,19 @@ conn.public = true
             activeWASessions.delete(phoneNumber);
             // Stop autobio timer when disconnected
             if (bioInterval) { clearInterval(bioInterval); bioInterval = null; }
-            if (lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) {
-                console.log(`Session closed for ${phoneNumber}. Attempting to restart...`);
-                startWhatsAppBot(phoneNumber, telegramChatId);
+            const statusCode = lastDisconnect?.error?.output?.statusCode;
+            const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+            if (!isLoggedOut) {
+                // Exponential backoff: 3s, 6s, 12s, 24s — capped at 30s
+                const delay = Math.min(3000 * Math.pow(2, reconnectCount), 30000);
+                console.log(`[${phoneNumber}] Session closed (code ${statusCode}). Reconnecting in ${delay / 1000}s... (attempt ${reconnectCount + 1})`);
+                setTimeout(() => {
+                    startWhatsAppBot(phoneNumber, telegramChatId, reconnectCount + 1).catch(err => {
+                        console.error(`[${phoneNumber}] Reconnect failed:`, err.message);
+                    });
+                }, delay);
+            } else {
+                console.log(`[${phoneNumber}] Session logged out. Not reconnecting.`);
             }
         }
     });
@@ -263,10 +274,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
         quoted,
         ...options
     });
-        
-    conn.ev.on('creds.update', saveCreds);
 
-    
         conn.decodeJid = (jid) => {
         if (!jid) return jid;
         if (/:\d+@/gi.test(jid)) {
