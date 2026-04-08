@@ -1,42 +1,62 @@
-const axios = require('axios');
-const { S } = require('../library/lib/style');
+const fetch = require('node-fetch');
 
 const LANG_MAP = {
-    'python': 'python3', 'py': 'python3',
-    'js': 'nodejs', 'javascript': 'nodejs',
-    'c++': 'cpp17', 'cpp': 'cpp17', 'compile-c': 'c',
+    'python': { language: 'python', version: '3.10.0', ext: 'py' },
+    'py': { language: 'python', version: '3.10.0', ext: 'py' },
+    'js': { language: 'javascript', version: '18.15.0', ext: 'js' },
+    'javascript': { language: 'javascript', version: '18.15.0', ext: 'js' },
+    'c': { language: 'c', version: '10.2.0', ext: 'c' },
+    'compile-c': { language: 'c', version: '10.2.0', ext: 'c' },
+    'c++': { language: 'c++', version: '10.2.0', ext: 'cpp' },
+    'cpp': { language: 'c++', version: '10.2.0', ext: 'cpp' },
 };
 
-let eagleplug = async (m, { conn, reply, command, q, prefix, quoted }) => {
-    const lang = LANG_MAP[command];
-    const code = q || (quoted ? (m.quoted?.text || m.quoted?.body || '') : '');
+let eagleplug = async (m, { command, reply, text }) => {
+    const lang = LANG_MAP[command.toLowerCase()];
+    if (!lang) return reply('❌ Unknown language command.');
 
-    if (!code) return reply(S(`💻 ${command.toUpperCase()} Compiler`, [
-        `*Usage:* ${prefix}${command} <code>`,
-        `*Example:* ${prefix}${command} print("Hello World")`,
-        `*Languages:* Python, JS, C++`,
-    ]));
+    if (!text) {
+        return reply(
+            `*Usage:* .${command} <code>\n\n*Example:*\n.${command} print("Hello World")`
+        );
+    }
 
-    await reply(S(`⏳ Compiling ${command.toUpperCase()}...`, ['*Status:* Running code...']));
+    let code = text;
+    if (code.startsWith('```') && code.endsWith('```')) {
+        code = code.replace(/^```[a-z]*\n?/, '').replace(/```$/, '');
+    }
 
     try {
-        const res = await axios.post('https://api.codex.jaagrav.in', { code, language: lang }, { timeout: 30000 });
-        const output = res.data?.output || res.data?.stderr || 'No output';
-        const error = res.data?.stderr;
-        return reply(`╭══〘 *💻 ${command.toUpperCase()} OUTPUT* 〙═⊷\n┃❍ *Language:* ${lang}\n┃❍ *Status:* ${error && !output ? '❌ Error' : '✅ Success'}\n╰══════════════════\n\`\`\`\n${(output || error || 'No output').slice(0, 2000)}\n\`\`\``);
+        reply(`⏳ Running your ${lang.language} code...`);
+
+        const res = await fetch('https://emkc.org/api/v2/piston/execute', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                language: lang.language,
+                version: lang.version,
+                files: [{ name: `main.${lang.ext}`, content: code }],
+            }),
+        });
+
+        const data = await res.json();
+        const output = data?.run?.output || data?.compile?.stderr || 'No output.';
+        const stderr = data?.run?.stderr || '';
+        const stdout = data?.run?.stdout || '';
+
+        let result = '';
+        if (stdout) result += `📤 *Output:*\n\`\`\`\n${stdout}\n\`\`\`\n`;
+        if (stderr) result += `⚠️ *Error:*\n\`\`\`\n${stderr}\n\`\`\`\n`;
+        if (!stdout && !stderr) result = `\`\`\`\n${output}\n\`\`\``;
+
+        reply(`🖥️ *${lang.language.toUpperCase()} Compiler*\n\n${result.trim()}`);
     } catch (e) {
-        try {
-            const r2 = await axios.post('https://apiskeith.top/tools/compiler', { code, lang }, { timeout: 30000 });
-            const out = r2.data?.result || r2.data?.output || r2.data?.text;
-            if (!out) throw new Error('No output');
-            return reply(`╭══〘 *💻 ${command.toUpperCase()} OUTPUT* 〙═⊷\n╰══════════════════\n\`\`\`\n${out.slice(0, 2000)}\n\`\`\``);
-        } catch {
-            return reply(S('⚠️ Compile Error', [`*Language:* ${lang}`, `*Reason:* ${e.message}`, `*Tip:* Check your code syntax`]));
-        }
+        reply(`❌ Compiler error: ${e.message}`);
     }
 };
 
-eagleplug.help = ['compiler'];
+eagleplug.command = ['python', 'py', 'compile-c', 'c++', 'cpp', 'js', 'javascript'];
 eagleplug.tags = ['tool'];
-eagleplug.command = ['python', 'py', 'js', 'javascript', 'c++', 'cpp', 'compile-c'];
+eagleplug.help = ['python <code>', 'compile-c <code>', 'c++ <code>', 'js <code>'];
+
 module.exports = eagleplug;

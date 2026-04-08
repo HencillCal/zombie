@@ -1,35 +1,53 @@
 const axios = require('axios');
-const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { reply, sendBtn, text, command, prefix }) => {
-    if (!text) return reply(S('🔍 Google Search', [`*Usage:* ${prefix}${command} <query>`]));
-    await reply(S('🔍 Searching...', ['*Status:* Looking up Google results...']));
+let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
+    if (!text) return reply(`Example: ${prefix + command} <query>`);
+    reply(mess.wait);
+
     try {
-        const res = await axios.get('https://apiskeith.top/search/google', { params: { q: text }, timeout: 20000 });
-        const results = res.data?.result;
-        if (!results || (Array.isArray(results) && results.length === 0)) return reply(S('⚠️ No Results', [`*Query:* ${text}`]));
-        let bodyLines = [`*Query:* ${text}`, ``];
-        if (Array.isArray(results)) {
-            results.slice(0, 5).forEach((r, i) => {
-                bodyLines.push(`*${i + 1}.* ${r.title || r.name || ''}`);
-                if (r.description || r.snippet) bodyLines.push(`   ${(r.description || r.snippet).slice(0, 120)}`);
-                if (r.link || r.url) bodyLines.push(`   🔗 ${r.link || r.url}`);
-            });
-        } else {
-            bodyLines.push(`*Result:* ${typeof results === 'string' ? results : JSON.stringify(results)}`);
+        const { data } = await axios.get(`https://apiskeith.top/search/google?q=${encodeURIComponent(text)}`, { timeout: 15000 });
+
+        if (!data || !data.status || !data.result || !data.result.items || data.result.items.length === 0) {
+            return reply('No Google results found.');
         }
-        const body = `╭══〘 *🔍 Google Search* 〙═⊷\n${bodyLines.map(l => `┃❍ ${l}`).join('\n')}\n╰══════════════════⊷`;
-        return sendBtn('🔍 Google Search', body, [
-            { id: `${prefix}google`, text: '🔍 New Search' },
-            { id: `${prefix}translate ${text}`, text: '🌐 Translate This' },
-            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
-        ]);
-    } catch (e) {
-        return reply(S('⚠️ Search Error', [`*Reason:* ${e.message}`]));
+
+        const results = data.result.items.slice(0, 5);
+
+        let msg = `🔍 *Google Search: ${text}*\n━━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+        results.forEach((item, i) => {
+            msg += `*${i + 1}. ${item.title}*\n`;
+            msg += `${item.snippet || ''}\n`;
+            msg += `🔗 ${item.link}\n\n`;
+        });
+
+        msg += `━━━━━━━━━━━━━━━━━━━━━\n💡 _Powered by Zynex-MD_`;
+
+        const ogImage = results[0].pagemap?.metatags?.[0]?.['og:image'] ||
+                        results[0].pagemap?.cse_image?.[0]?.src || '';
+
+        await conn.sendMessage(m.chat, {
+            text: msg,
+            contextInfo: {
+                externalAdReply: {
+                    title: `Google: ${text}`,
+                    body: results[0].title,
+                    thumbnailUrl: ogImage,
+                    mediaType: 1,
+                    renderLargerThumbnail: true,
+                    sourceUrl: results[0].link
+                }
+            }
+        }, { quoted: m });
+
+    } catch (err) {
+        console.error('Google search error:', err.message);
+        reply('An error occurred while searching Google.');
     }
 };
 
-eagleplug.help = ['google'];
-eagleplug.tags = ['tool'];
+eagleplug.help = ['google <query>'];
+eagleplug.tags = ['tools'];
 eagleplug.command = ['google', 'gsearch'];
+
 module.exports = eagleplug;

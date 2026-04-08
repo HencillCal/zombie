@@ -1,42 +1,73 @@
-const axios = require('axios');
-const { S } = require('../library/lib/style');
+const fetch = require('node-fetch');
 
-const LANG_MAP = { 'sw': 'sw', 'en': 'en', 'fr': 'fr', 'es': 'es', 'de': 'de', 'ar': 'ar', 'hi': 'hi', 'zh': 'zh' };
+const LANGS = {
+    'en': 'en-US', 'sw': 'sw', 'fr': 'fr-FR', 'de': 'de-DE',
+    'es': 'es-ES', 'it': 'it-IT', 'pt': 'pt-BR', 'ar': 'ar',
+    'hi': 'hi-IN', 'zh': 'zh-CN', 'ja': 'ja-JP', 'ko': 'ko-KR',
+    'ru': 'ru-RU', 'tr': 'tr-TR', 'pl': 'pl-PL', 'nl': 'nl-NL',
+};
 
-let eagleplug = async (m, { conn, reply, command, args, q, prefix, text }) => {
-    const input = q || text;
-    if (!input) return reply(S('🔊 Text to Speech', [
-        `*Usage:* ${prefix}${command} <text>`,
-        `*Lang flag:* ${prefix}tts --lang=sw <text>`,
-        `*Languages:* en, sw, fr, es, de, ar, hi, zh`,
-        `*Example:* ${prefix}tts Hello world`,
-    ]));
+let eagleplug = async (m, { conn, reply, text, args }) => {
+    if (!text) {
+        return reply(
+            `🔊 *Text-to-Speech*\n\n` +
+            `*Usage:* .tts <text>\n` +
+            `*With lang:* .tts en|Hello World\n\n` +
+            `*Supported langs:* ${Object.keys(LANGS).join(', ')}\n\n` +
+            `*Example:* .tts sw|Habari yako`
+        );
+    }
 
     let lang = 'en';
-    let msg = input;
-    const langMatch = input.match(/^--lang=(\w+)\s+/i);
-    if (langMatch) { lang = LANG_MAP[langMatch[1]] || 'en'; msg = input.slice(langMatch[0].length); }
+    let message = text;
 
-    await reply(S('⏳ Generating Speech...', [`*Text:* ${msg.slice(0, 80)}${msg.length > 80 ? '...' : ''}`, `*Language:* ${lang}`]));
+    if (text.includes('|')) {
+        const [l, ...rest] = text.split('|');
+        const trimmedLang = l.trim().toLowerCase();
+        if (LANGS[trimmedLang]) {
+            lang = trimmedLang;
+            message = rest.join('|').trim();
+        }
+    }
+
+    if (!message) return reply('❌ Please provide text to convert.');
 
     try {
-        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encodeURIComponent(msg.slice(0, 200))}`;
+        reply('⏳ Converting text to speech...');
+
+        const res = await fetch('https://api.soundoftext.com/sounds', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                engine: 'Google',
+                data: { text: message, voice: LANGS[lang] || 'en-US' },
+            }),
+        });
+
+        const json = await res.json();
+        if (!json.success || !json.id) throw new Error('TTS generation failed');
+
+        await new Promise(r => setTimeout(r, 2000));
+
+        const statusRes = await fetch(`https://api.soundoftext.com/sounds/${json.id}`);
+        const status = await statusRes.json();
+
+        if (status.status !== 'Done' || !status.location) {
+            throw new Error('Audio not ready, try again in a moment.');
+        }
+
         await conn.sendMessage(m.chat, {
-            audio: { url },
+            audio: { url: status.location },
             mimetype: 'audio/mpeg',
             ptt: false,
         }, { quoted: m });
     } catch (e) {
-        try {
-            const res = await axios.get('https://apiskeith.top/tools/tts', { params: { text: msg, lang }, timeout: 30000, responseType: 'arraybuffer' });
-            await conn.sendMessage(m.chat, { audio: Buffer.from(res.data), mimetype: 'audio/mpeg', ptt: false }, { quoted: m });
-        } catch (e2) {
-            return reply(S('⚠️ TTS Failed', [`*Reason:* ${e2.message}`, `*Tip:* Try a shorter text or different language`]));
-        }
+        reply(`❌ TTS failed: ${e.message}`);
     }
 };
 
-eagleplug.help = ['tts'];
+eagleplug.command = ['tts', 'texttospeech', 'speak'];
 eagleplug.tags = ['tool'];
-eagleplug.command = ['tts', 'speak', 'texttospeech'];
+eagleplug.help = ['tts <text>', 'tts <lang>|<text>'];
+
 module.exports = eagleplug;

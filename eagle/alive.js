@@ -1,67 +1,65 @@
-const os = require('os');
-const { S } = require('../library/lib/style');
+const { runtime } = require('../library/lib/function');
+const fs = require('fs');
+const path = require('path');
 
-let eagleplug = async (m, { reply, sendBtn, prefix }) => {
-    const used = process.memoryUsage();
-    const toMB = b => (b / 1024 / 1024).toFixed(2);
-    let up = process.uptime();
-    const d = Math.floor(up / 86400); up %= 86400;
-    const h = Math.floor(up / 3600); up %= 3600;
-    const min = Math.floor(up / 60);
-    const sec = Math.floor(up % 60);
-    const uptime = `${d}d ${h}h ${min}m ${sec}s`;
-    const totalMem = (os.totalmem() / 1024 / 1024).toFixed(2);
-    const freeMem = (os.freemem() / 1024 / 1024).toFixed(2);
-    const botName = global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗';
+let eagleplug = async (m, { conn, prefix }) => {
+    const botName  = global.botname  || '𝐙𝐘𝐍𝐄𝐗-𝐌𝐃';
+    const ownerName = global.ownername || 'Lord Eagle';
+    const pushname  = m.pushName || 'User';
+    const uptime    = runtime(process.uptime());
 
-    // Count total connected WhatsApp sessions across all Telegram users
-    let totalSessions = 0;
-    try {
-        const fs = require('fs');
-        const path = require('path');
-        const cuFile = path.join(__dirname, '../cUsers.json');
-        if (fs.existsSync(cuFile)) {
-            const cu = JSON.parse(fs.readFileSync(cuFile, 'utf8'));
-            for (const sessions of Object.values(cu)) {
-                if (Array.isArray(sessions)) totalSessions += sessions.length;
+    const thumbnail = 'https://files.catbox.moe/xwugjv.jpg';
+
+    const localAudio = path.resolve('./Media/alive.mp3');
+    const audioSource = fs.existsSync(localAudio)
+        ? { url: localAudio }
+        : { url: 'https://files.catbox.moe/xwugjv.jpg' }; // fallback — replace with a hosted mp3 if needed
+
+    await conn.sendMessage(m.chat, {
+        audio: audioSource,
+        mimetype: 'audio/mp4',
+        ptt: true,
+        waveform: [100, 0, 100, 0, 100, 0, 100],
+        fileName: botName,
+        contextInfo: {
+            mentionedJid: [m.sender],
+            externalAdReply: {
+                title: `𝗛𝗶 ${pushname}👋, 𝗜 𝗮𝗺 𝗔𝗹𝗶𝘃𝗲 𝗮𝗹𝗹 𝘁𝗵𝗲 𝘁𝗶𝗺𝗲😂`,
+                body: botName,
+                thumbnailUrl: thumbnail,
+                sourceUrl: '',
+                mediaType: 1,
+                renderLargerThumbnail: true,
             }
         }
-    } catch (_) {}
+    }, { quoted: m });
 
-    // Count loaded plugins
-    let totalPlugins = 0;
-    try {
-        const fs = require('fs');
-        const path = require('path');
-        const pluginDir = path.join(__dirname, '../eagle');
-        totalPlugins = fs.readdirSync(pluginDir).filter(f => f.endsWith('.js')).length;
-    } catch (_) {}
-
-    const body = [
-        `┃❍ *Status:* 🟢 Online & Active`,
-        `┃❍ *Owner:* ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}`,
-        `┃❍ *Version:* ${global.botversion || '2.0.0'}`,
-        `┃❍ *Uptime:* ${uptime}`,
-        `┃❍ *Sessions:* ${totalSessions} WhatsApp number(s)`,
-        `┃❍ *Plugins:* ${totalPlugins} loaded`,
-        `┃❍ *RAM Used:* ${toMB(used.heapUsed)} MB / ${totalMem} MB`,
-        `┃❍ *RAM Free:* ${freeMem} MB`,
-        `┃❍ *Platform:* ${os.platform()} (${os.arch()})`,
-        `┃❍ *Prefix:* [ ${prefix} ]`,
-    ].join('\n');
-
-    return sendBtn(
-        `${botName} — Status`,
-        `╭══〘 *${botName} Status* 〙═⊷\n${body}\n╰══════════════════⊷`,
-        [
-            { id: `${prefix}menu`, text: '📋 Menu' },
-            { id: `${prefix}ping2`, text: '⚡ Speed Test' },
-            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
-        ]
-    );
+    // Follow-up status message
+    await conn.sendMessage(m.chat, {
+        text:
+            `╭══〘 *${botName}* 〙═⊷\n` +
+            `┃❍ *Status:* 🟢 Online & Active\n` +
+            `┃❍ *Uptime:* ${uptime}\n` +
+            `┃❍ *Owner:* ${ownerName}\n` +
+            `┃❍ *Plugins:* ${Object.keys(global.plugins || {}).length || '170'}+\n` +
+            `┃❍ *Prefix:* [ ${(global.xprefix || ['p']).join(' | ')} ]\n` +
+            `╰══════════════════⊷\n` +
+            `> 𝗕𝘆 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘`,
+        contextInfo: {
+            externalAdReply: {
+                title: `${botName} IS ALIVE`,
+                body: `Developed by ${ownerName}`,
+                thumbnailUrl: thumbnail,
+                sourceUrl: '',
+                mediaType: 1,
+                renderLargerThumbnail: false,
+            }
+        }
+    }, { quoted: m });
 };
 
-eagleplug.help = ['alive'];
+eagleplug.command = ['alive', 'test'];
 eagleplug.tags = ['main'];
-eagleplug.command = ['alive', 'up', 'uptime', 'botinfo', 'botstatus'];
+eagleplug.help = ['alive'];
+
 module.exports = eagleplug;

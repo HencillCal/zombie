@@ -1,29 +1,44 @@
-const { S } = require('../library/lib/style');
+const axios = require('axios')
 
-let eagleplug = async (m, { conn, reply, text }) => {
-    if (!text) return reply(S('📦 Git Clone', ['*Usage:* .gitclone <github repo url>']));
-    if (!text.includes('github.com')) return reply(S('⚠️ Invalid URL', ['*Reason:* That is not a GitHub repo link.']));
-    try {
-        const regex = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i;
-        const [, user, repo] = text.match(regex) || [];
-        if (!user || !repo) return reply(S('⚠️ Invalid URL', ['*Reason:* Could not parse GitHub URL.']));
-        const cleanRepo = repo.replace(/.git$/, '');
-        const url = `https://api.github.com/repos/${user}/${cleanRepo}/zipball`;
-        const headRes = await fetch(url, { method: 'HEAD' });
-        const disposition = headRes.headers.get('content-disposition') || '';
-        const filename = (disposition.match(/attachment; filename=(.*)/) || [])[1] || `${cleanRepo}.zip`;
-        await conn.sendMessage(m.chat, {
-            document: { url },
-            fileName: filename,
-            mimetype: 'application/zip',
-            caption: S('✅ Git Clone', [`*Repo:* ${user}/${cleanRepo}`, `*File:* ${filename}`]),
-        }, { quoted: m });
-    } catch (e) {
-        return reply(S('⚠️ Clone Error', [`*Reason:* ${e.message}`]));
+let eagleplug = async (m, { conn, text, reply, prefix, command }) => {
+  if (!text) return reply(`📦 Clone a GitHub repository as a zip file.\n\nUsage: ${prefix + command} https://github.com/user/repo`)
+  if (!text.includes('github.com')) return reply(`❌ That doesn't look like a GitHub link.`)
+
+  let regex1 = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i
+  let match = text.match(regex1)
+  if (!match) return reply(`❌ Invalid GitHub link.`)
+
+  let [, user, repo] = match
+  repo = repo.replace(/\.git$/, '').replace(/\/$/, '')
+
+  let apiUrl = `https://api.github.com/repos/${user}/${repo}`
+
+  try {
+    await reply('⏳ Fetching repository...')
+
+    let repoInfo = await axios.get(apiUrl)
+    let defaultBranch = repoInfo.data.default_branch || 'main'
+    let repoName = repoInfo.data.name || repo
+
+    let zipUrl = `https://github.com/${user}/${repo}/archive/refs/heads/${defaultBranch}.zip`
+    let filename = `${repoName}-${defaultBranch}.zip`
+
+    await conn.sendMessage(m.chat, {
+      document: { url: zipUrl },
+      fileName: filename,
+      mimetype: 'application/zip',
+      caption: `📦 *${user}/${repoName}*\n⭐ Stars: ${repoInfo.data.stargazers_count || 0}\n🍴 Forks: ${repoInfo.data.forks_count || 0}\n📝 ${repoInfo.data.description || 'No description'}`
+    }, { quoted: m })
+  } catch (err) {
+    if (err.response && err.response.status === 404) {
+      return reply(`❌ Repository not found. Make sure it exists and is public.`)
     }
-};
+    reply(`❌ Error: ${err.message}`)
+  }
+}
 
-eagleplug.help = ['gitclone'];
-eagleplug.tags = ['tool'];
-eagleplug.command = ['gitclone'];
-module.exports = eagleplug;
+eagleplug.help = ['gitclone <url>']
+eagleplug.tags = ['tools']
+eagleplug.command = ['gitclone', 'git']
+
+module.exports = eagleplug

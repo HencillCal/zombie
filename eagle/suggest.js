@@ -1,23 +1,18 @@
-const { S } = require('../library/lib/style');
+let eagleplug = async (m, { reply, text, conn, prefix, command }) => {
+  if (!text) return reply(`Example : ${prefix + command} hi dev the play command is not working`);
 
-let eagleplug = async (m, { conn, reply, text, command, prefix, sender, pushname }) => {
-    if (!text) return reply(S(`📩 ${command === 'request' ? 'Request' : 'Suggest'}`, [
-        `*Usage:* ${prefix}${command} <your message>`,
-        `*Example:* ${prefix}${command} the .play command is broken`,
-    ]));
-    const groupId = '120363400441291112@g.us';
-    const header = `*| ${command === 'request' ? 'FEATURE REQUEST' : 'SUGGESTION/BUG REPORT'} |*`;
-    const body = `\n\n*User:* @${sender.split('@')[0]}\n*Name:* ${pushname}\n*Message:* ${text}`;
-    try {
-        await conn.sendMessage(groupId, { text: header + body, mentions: [sender] }, { quoted: m });
-    } catch (_) {}
-    return conn.sendMessage(m.chat, {
-        text: `${header}\n\n*Hey ${pushname}, your ${command === 'request' ? 'request' : 'suggestion'} has been forwarded to the support team!*\n*Please wait for a response...*${body}`,
-        mentions: [sender],
-    }, { quoted: m });
+  const pushname = m.pushName || m.sender.split('@')[0];
+  const groupId = '120363400441291112@g.us';
+  const header = `*| REQUEST/SUGGESTION |*`;
+  const body = `\n\n*User* : @${m.sender.split('@')[0]}\n*Request/Bug* : ${text}`;
+  const ack = `\n\n*Hi ${pushname}, your request has been forwarded to the support group.*\n*Please wait...*`;
+
+  conn.sendMessage(groupId, { text: header + body, mentions: [m.sender] }, { quoted: m });
+  conn.sendMessage(m.chat, { text: header + ack + body, mentions: [m.sender] }, { quoted: m });
 };
 
-eagleplug.help = ['suggest'];
-eagleplug.tags = ['main'];
-eagleplug.command = ['suggest', 'request', 'report', 'bugreport'];
+eagleplug.command = ['suggest', 'request', 'bugreport'];
+eagleplug.tags = ['utility'];
+eagleplug.help = ['suggest <your message>'];
+
 module.exports = eagleplug;

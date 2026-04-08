@@ -1,79 +1,51 @@
 const axios = require('axios');
-const { S } = require('../library/lib/style');
-
-const TT_APIS = [
-    async (url) => {
-        const res = await axios.get('https://apiskeith.top/download/tiktokdl', { params: { url }, timeout: 30000 });
-        if (!res.data?.status) throw new Error('API returned failure status');
-        return res.data.result;
-    },
-    async (url) => {
-        const res = await axios.get('https://api.tiklydown.eu.org/api/download', { params: { url }, timeout: 30000 });
-        if (!res.data?.video) throw new Error('No video in response');
-        return {
-            video: res.data.video?.noWatermark || res.data.video?.cover,
-            music: res.data.music?.play_url || null,
-            title: res.data.title || '',
-        };
-    },
-];
 
 let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
-    if (!text) return reply(S('🎵 TikTok Downloader', [
-        `*Usage:* ${prefix}${command} <tiktok url>`,
-        `*Commands:* ${prefix}tt (video only), ${prefix}ttaudio (audio only)`,
-    ]));
-    if (!text.includes('tiktok') && !text.includes('vm.tiktok') && !text.includes('vt.tiktok')) {
-        return reply(S('⚠️ Invalid URL', ['*Reason:* Please provide a valid TikTok link!']));
+    if (!text) return reply(`Example: ${prefix}${command} <tiktok link>`);
+    if (!text.match(/tiktok\.com|vm\.tiktok|vt\.tiktok/i)) return reply('❌ Invalid TikTok link. Please send a valid TikTok URL.');
+
+    reply(global.mess.wait);
+
+    let data;
+    try {
+        const res = await axios.post('https://tikwm.com/api/', new URLSearchParams({ url: text, hd: '1' }), {
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            timeout: 20000
+        });
+        if (res.data.code !== 0) throw new Error(res.data.msg || 'API returned error');
+        data = res.data.data;
+    } catch (err) {
+        return reply(`❌ Failed to fetch TikTok info.\n\n_${err.message}_`);
     }
 
-    await reply(S('⏳ Downloading...', ['*Status:* Fetching from TikTok...']));
+    const videoUrl = data.hdplay || data.play;
+    const audioUrl = data.music;
+    const title = (data.title || 'TikTok Video').slice(0, 200);
+    const caption = `🎵 *${title}*\n\n*Downloaded by ${global.botname}*\n> ${prefix}${command}`;
 
-    let result = null;
-    let lastError = null;
-    for (const apiFn of TT_APIS) {
-        try {
-            result = await apiFn(text);
-            break;
-        } catch (e) {
-            lastError = e;
-        }
-    }
-
-    if (!result) {
-        return reply(S('⚠️ Download Failed', [
-            `*Reason:* All TikTok APIs failed — ${lastError?.message || 'unknown error'}`,
-            `*Tip:* Make sure the video is public and the link is valid`,
-        ]));
-    }
-
-    const videoUrl = typeof result === 'string' ? result : result.video || result.play || result.url;
-    const audioUrl = result.music || result.audio || null;
-    const title    = result.title || result.caption || `Downloaded by ${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}`;
-
-    if (!videoUrl && !audioUrl) {
-        return reply(S('⚠️ No Media', ['*Reason:* Video may be private or unavailable.']));
-    }
-
-    if ((command === 'ttaudio' || command === 'tiktokmp3') && audioUrl) {
-        return conn.sendMessage(m.chat, { audio: { url: audioUrl }, mimetype: 'audio/mp4' }, { quoted: m });
-    }
-
-    if (videoUrl) {
+    try {
         await conn.sendMessage(m.chat, {
             video: { url: videoUrl },
-            caption: S('🎵 TikTok Download', [
-                `*Title:* ${title}`,
-                `*Status:* ✅ Downloaded successfully`,
-                ...(audioUrl ? [`*Tip:* Use ${prefix}ttaudio <url> for audio only`] : []),
-            ]),
+            caption,
+            mimetype: 'video/mp4'
         }, { quoted: m });
-    } else if (audioUrl) {
-        await conn.sendMessage(m.chat, { audio: { url: audioUrl }, mimetype: 'audio/mp4' }, { quoted: m });
+
+        await conn.sendMessage(m.chat, {
+            audio: { url: audioUrl },
+            mimetype: 'audio/mpeg',
+            ptt: false
+        }, { quoted: m });
+
+    } catch (sendErr) {
+        reply(`❌ Failed to send: ${sendErr.message}`);
     }
 };
 
-eagleplug.help = ['tt'];
-eagleplug.tags = ['tiktok'];
-eagleplug.command = ['tt', 'tiktok', 'tiktokdl', 'ttaudio', 'tiktokmp3'];
+eagleplug.help = ['tt <link>', 'tiktok <link>'];
+eagleplug.tags = ['downloader'];
+eagleplug.command = ['tt', 'tiktok'];
+eagleplug.description = 'Download TikTok video + audio (no watermark)';
+eagleplug.emoji = '🎵';
+eagleplug.category = 'downloader';
+
 module.exports = eagleplug;

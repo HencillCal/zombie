@@ -1,79 +1,44 @@
 const axios = require('axios');
-const { S } = require('../library/lib/style');
-const { pushAIHistory, clearAIHistory } = require('../library/lib/userdb');
 
-const MODELS = {
-    gpt:     { label: '🤖 ZYNEX AI',  url: 'https://apiskeith.top/ai/gpt' },
-    gemini:  { label: '✨ Gemini AI',  url: 'https://apiskeith.top/ai/gemini' },
-    copilot: { label: '🤖 Copilot',    url: 'https://api.nekolabs.my.id/ai/copilot', param: 'text' },
-};
-
-let eagleplug = async (m, { reply, sendBtn, text, command, prefix, sender }) => {
-    if (command === 'clearai') {
-        clearAIHistory(sender);
-        return sendBtn('✅ AI History', '┃❍ *Action:* Chat history cleared!', [
-            { id: `${prefix}ai`, text: '🤖 Start Chatting' },
-        ]);
+let eagleplug = async (m, { conn, args, text, reply, command }) => {
+    if (!text) {
+        return reply(
+            `🤖 *Hello! I am Zynex AI.*\n\n` +
+            `How can I help you today?\n\n` +
+            `*Usage:*\n` +
+            `• \`.${command} What is gravity?\`\n` +
+            `• \`.${command} Write a Python script to scrape a website\``
+        );
     }
-
-    // Detect --model flag
-    let modelKey = 'gpt';
-    let query = text || '';
-    const modelMatch = query.match(/^--model\s+(\w+)\s*/i);
-    if (modelMatch) {
-        const requested = modelMatch[1].toLowerCase();
-        if (MODELS[requested]) modelKey = requested;
-        query = query.slice(modelMatch[0].length).trim();
-    }
-
-    if (!query) return reply(S('🤖 ZYNEX AI', [
-        `*Usage:* ${prefix}${command} <question>`,
-        `*Switch model:* ${prefix}${command} --model gemini <question>`,
-        `*Models:* gpt, gemini, copilot`,
-        `*Tip:* Use ${prefix}clearai to reset history`,
-    ]));
-
-    const model = MODELS[modelKey];
-    pushAIHistory(sender, 'user', query);
 
     try {
-        const paramKey = model.param || 'q';
-        const res = await axios.get(model.url, { params: { [paramKey]: query }, timeout: 30000 });
-        const answer = res.data?.result?.text || res.data?.result || res.data?.response || 'Sorry, no response received.';
-        pushAIHistory(sender, 'assistant', answer);
+        await conn.sendMessage(m.chat, { react: { text: "💬", key: m.key } });
 
-        const body = `╭══〘 *${model.label}* 〙═⊷\n┃❍ *Model:* ${modelKey.toUpperCase()}\n┃❍ *Query:* ${query}\n┃❍ *Answer:* ${answer}\n╰══════════════════⊷`;
-        const otherBtns = Object.keys(MODELS)
-            .filter(k => k !== modelKey)
-            .map(k => ({ id: `${prefix}ai --model ${k} ${query}`, text: MODELS[k].label }));
-        return sendBtn(model.label, body, [
-            ...otherBtns,
-            { id: `${prefix}clearai`, text: '🗑️ Clear History' },
-            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
-        ]);
-    } catch (e) {
-        // Fallback to GPT if primary fails and it's not already GPT
-        if (modelKey !== 'gpt') {
-            try {
-                const fallback = await axios.get(MODELS.gpt.url, { params: { q: query }, timeout: 30000 });
-                const answer = fallback.data?.result || 'No response received.';
-                pushAIHistory(sender, 'assistant', answer);
-                const body = `╭══〘 *🤖 ZYNEX AI (Fallback)* 〙═⊷\n┃❍ *Query:* ${query}\n┃❍ *Note:* ${modelKey} unavailable, using GPT\n┃❍ *Answer:* ${answer}\n╰══════════════════⊷`;
-                return sendBtn('🤖 ZYNEX AI', body, [
-                    { id: `${prefix}clearai`, text: '🗑️ Clear History' },
-                    { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
-                ]);
-            } catch (_) {}
+        let result = "";
+
+        try {
+            const { data } = await axios.get(`https://apiskeith.top/ai/gpt?q=${encodeURIComponent(text)}`, { timeout: 30000 });
+            if (data && data.status && data.result) {
+                result = data.result;
+            }
+        } catch (e1) {
+            console.log('[AI API FAILED]', e1.message);
         }
-        return reply(S('⚠️ AI Error', [
-            `*Model:* ${modelKey.toUpperCase()}`,
-            `*Reason:* ${e.response ? `HTTP ${e.response.status} — API may be down` : e.message}`,
-            `*Tip:* Try ${prefix}ai --model gemini <question>`,
-        ]));
+
+        if (!result) {
+            return reply(`❌ *AI Error:*\n\nSorry, the AI server is currently busy or unresponsive. Please try again later.`);
+        }
+
+        await reply(`🤖 *Zynex AI*\n\n${result}`);
+
+    } catch (err) {
+        console.error('[AI CHATBOT ERROR]', err);
+        reply(`❌ *An unexpected error occurred:*\n\n${err.message}`);
     }
 };
 
-eagleplug.help = ['ai'];
+eagleplug.command = ['ai', 'chatgpt', 'gpt', 'bot', 'zynex'];
 eagleplug.tags = ['ai'];
-eagleplug.command = ['ai', 'gpt', 'zynex', 'chatgpt', 'bot', 'clearai'];
+eagleplug.help = ['ai <query>', 'chatgpt <query>'];
+
 module.exports = eagleplug;

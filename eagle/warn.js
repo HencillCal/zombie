@@ -1,48 +1,47 @@
-const { S } = require('../library/lib/style');
+let eagleplug = async (m, { isOwner, isAdmins, reply, text, conn, command, chatFrom }) => {
+  if (!m.isGroup) return reply(global.mess.OnlyGrup);
+  if (!isOwner && !isAdmins) return reply(global.mess.admin);
 
-let eagleplug = async (m, { conn, reply, command, text, isOwner, isGroupOwner, setting, db }) => {
-    if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
-    if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
+  let users = m.mentionedJid[0]
+    ? m.mentionedJid[0]
+    : m.quoted
+      ? m.quoted.sender
+      : (text || '').replace(/[^0-9]/g, '') + '@s.whatsapp.net';
 
-    const users = m.mentionedJid?.[0] ||
-        (m.quoted ? m.quoted.sender : null) ||
-        (text ? text.replace(/[^0-9]/g, '') + '@s.whatsapp.net' : null);
+  if (!users || users === '@s.whatsapp.net') return reply(`Tag or reply to a user to ${command} them.`);
 
-    if (!users) return reply(S('⚠️ Warn', [`*Usage:* .${command} @user or reply to a message`]));
+  const db = global.db;
+  if (!db.data.chats[chatFrom]) db.data.chats[chatFrom] = {};
+  if (!db.data.chats[chatFrom].warn) db.data.chats[chatFrom].warn = {};
 
-    if (!db.data.chats[m.chat].warn) db.data.chats[m.chat].warn = {};
+  if (command === 'warn' || command === 'warning') {
+    db.data.chats[chatFrom].warn[users] = (db.data.chats[chatFrom].warn[users] || 0) + 1;
+    const total = db.data.chats[chatFrom].warn[users];
 
-    if (command === 'unwarn' || command === 'unwarning') {
-        const current = db.data.chats[m.chat].warn[users] || 0;
-        if (current === 0) return reply(S('ℹ️ Warn', ['*Status:* User has no active warnings.']));
-        db.data.chats[m.chat].warn[users] = current - 1;
-        if (db.data.chats[m.chat].warn[users] === 0) delete db.data.chats[m.chat].warn[users];
-        return conn.sendMessage(m.chat, {
-            text: `✅ Removed warning from @${users.split('@')[0]}\nWarnings remaining: ${db.data.chats[m.chat].warn[users] || 0}/${setting?.warnCount || 3}`,
-            mentions: [users],
-        }, { quoted: m });
+    await conn.sendMessage(m.chat, { text: `⚠️ *Warning* given to @${users.split('@')[0]}\nTotal Warnings: ${total}/3`, mentions: [users] }, { quoted: m });
+
+    if (total >= 3) {
+      await conn.sendMessage(m.chat, {
+        text: `🚫 @${users.split('@')[0]} has reached ${total}/3 warnings and has been kicked.`,
+        mentions: [users]
+      });
+      await conn.groupParticipantsUpdate(m.chat, [users], 'remove');
+      delete db.data.chats[chatFrom].warn[users];
     }
 
-    db.data.chats[m.chat].warn[users] = (db.data.chats[m.chat].warn[users] || 0) + 1;
-    const total = db.data.chats[m.chat].warn[users];
-    const maxWarn = setting?.warnCount || 3;
-
-    await conn.sendMessage(m.chat, {
-        text: `⚠️ *Warning* issued to @${users.split('@')[0]}\nTotal Warnings: ${total}/${maxWarn}`,
-        mentions: [users],
-    }, { quoted: m });
-
-    if (total >= maxWarn) {
-        await conn.sendMessage(m.chat, {
-            text: `🚫 @${users.split('@')[0]} has reached ${total}/${maxWarn} warnings and has been removed.`,
-            mentions: [users],
-        });
-        await conn.groupParticipantsUpdate(m.chat, [users], 'remove');
-        delete db.data.chats[m.chat].warn[users];
+  } else if (command === 'unwarn' || command === 'unwarning') {
+    if (!db.data.chats[chatFrom].warn[users] || db.data.chats[chatFrom].warn[users] === 0) {
+      return reply(`User has no warnings.`);
     }
+    db.data.chats[chatFrom].warn[users] -= 1;
+    const sisa = db.data.chats[chatFrom].warn[users];
+    await conn.sendMessage(m.chat, { text: `✅ Warning removed from @${users.split('@')[0]}\nRemaining: ${sisa}/3`, mentions: [users] }, { quoted: m });
+    if (sisa === 0) delete db.data.chats[chatFrom].warn[users];
+  }
 };
 
-eagleplug.help = ['warn'];
-eagleplug.tags = ['group'];
 eagleplug.command = ['warn', 'warning', 'unwarn', 'unwarning'];
+eagleplug.tags = ['group'];
+eagleplug.help = ['warn @user', 'unwarn @user'];
+
 module.exports = eagleplug;

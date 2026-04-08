@@ -1,9 +1,6 @@
 {
-  "sticker": {},
-  "database": {},
-  "game": {},
-  "others": {},
   "users": {},
+  "database": {},
   "chats": {
     "120363425383414251@newsletter": {
       "antilinkgc": false,
@@ -139,6 +136,7 @@
       "warn": {}
     }
   },
+  "game": {},
   "settings": {
     "923286515063": {
       "anticall": false,
@@ -189,5 +187,7 @@
       "menuType": "externalImage",
       "autoRecord": false
     }
-  }
+  },
+  "sticker": {},
+  "others": {}
 }

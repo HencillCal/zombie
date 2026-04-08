@@ -1,30 +1,55 @@
 const axios = require('axios');
-const yts = require('yt-search');
-const { S } = require('../library/lib/style');
+const fs = require('fs');
+const path = require('path');
+let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
+  try {
+    const yts = require('yt-search');
+    const ffmpeg = require('fluent-ffmpeg');
 
-let eagleplug = async (m, { conn, reply, text, prefix }) => {
-    if (!text) return reply(S('🎵 Play (Document)', [`*Usage:* .playdoc <song name>`]));
-    try {
-        const search = await yts(text);
-        const video = search.all?.[0];
-        if (!video) return reply(S('⚠️ No Results', [`*Query:* ${text}`]));
-        await reply(S('⬇️ Downloading...', [`*Song:* ${video.title}`]));
-        const apiUrl = `https://apiskeith.top/download/ytmp3?url=${encodeURIComponent(video.url)}`;
-        const { data } = await axios.get(apiUrl, { timeout: 60000 });
-        if (!data?.status || !data?.result) return reply(S('⚠️ Download Failed', ['*Reason:* API failed to fetch audio.']));
-        const title = video.title.replace(/[^a-zA-Z0-9 ]/g, '');
-        return conn.sendMessage(m.chat, {
-            document: { url: data.result },
-            mimetype: 'audio/mpeg',
-            caption: S('🎵 Audio', [`*Title:* ${video.title}`, `*Duration:* ${video.timestamp}`]),
-            fileName: `${title}.mp3`,
+    if (!text) return reply(`🎵 What song do you want to download?\nExample: ${prefix + command} faded`);
+
+    let search = await yts(text);
+    if (!search.all || !search.all.length) return reply('❌ No results found.');
+
+    let video = search.all[0];
+    const apiUrl = `https://api.privatezia.biz.id/api/downloader/ytmp3?url=${encodeURIComponent(video.url)}`;
+
+    let { data } = await axios.get(apiUrl);
+    if (!data || !data.status) return reply('⚠️ Failed to fetch download data.');
+
+    let title = video.title.replace(/[^a-zA-Z0-9 ]/g, '');
+    let outputFileName = `${title}.mp3`;
+    let outputPath = path.join(__dirname, '..', outputFileName);
+    let downloadUrl = data.result?.downloadUrl || data.url;
+
+    if (!downloadUrl) return reply('⚠️ Download URL not found in API response.');
+
+    const response = await axios({ url: downloadUrl, method: 'GET', responseType: 'stream' });
+    if (response.status !== 200) return reply('⚠️ API didn\'t respond correctly. Try again later.');
+
+    await reply(`⬇️ Downloading *${video.title}* as document...`);
+
+    ffmpeg(response.data)
+      .toFormat('mp3')
+      .save(outputPath)
+      .on('end', async () => {
+        await conn.sendMessage(m.chat, {
+          document: { url: outputPath },
+          mimetype: 'audio/mpeg',
+          caption: '© 𝐙𝐘𝐍𝐄𝐗 𝐁𝐎𝐓',
+          fileName: outputFileName,
         }, { quoted: m });
-    } catch (e) {
-        return reply(S('⚠️ Error', [`*Reason:* ${e.message}`]));
-    }
+        try { fs.unlinkSync(outputPath); } catch (_) {}
+      })
+      .on('error', (err) => reply('❌ Download failed: ' + err.message));
+
+  } catch (error) {
+    reply('❌ Download failed\n' + error.message);
+  }
 };
 
-eagleplug.help = ['playdoc'];
+eagleplug.command = ['playdoc', 'songdoc', 'audiodoc'];
 eagleplug.tags = ['media'];
-eagleplug.command = ['playdoc', 'dlsong'];
+eagleplug.help = ['playdoc <song title>'];
+
 module.exports = eagleplug;

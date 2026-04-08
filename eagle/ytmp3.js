@@ -1,34 +1,59 @@
 const axios = require('axios');
-const { S } = require('../library/lib/style');
+let ytmp3mobi = async (youtubeUrl, format = "mp3") => {
+    const regYoutubeId = /https:\/\/(www.youtube.com\/watch\?v=|youtu.be\/|youtube.com\/shorts\/|youtube.com\/watch\?v=)([^&|^?]+)/
+    const videoId = youtubeUrl.match(regYoutubeId)?.[2]
+    if (!videoId) throw Error("cant extract youtube video id from given link. please check your youtube link")
 
-let eagleplug = async (m, { conn, text, args, command, reply, sendBtn, prefix }) => {
-    const url = args[0] || text;
-    if (!url) return reply(S('🎵 YouTube MP3', [
-        `*Usage:* ${prefix}${command} <youtube url>`,
-        `*Example:* ${prefix}${command} https://youtu.be/dQw4w9WgXcQ`,
-    ]));
-    if (!url.includes('youtu')) return reply(S('⚠️ Invalid URL', ['*Reason:* Please provide a valid YouTube URL.']));
-    await reply(S('⏳ Downloading...', ['*Status:* Fetching YouTube audio...']));
-    try {
-        const res = await axios.get('https://apiskeith.top/download/ytmp3', { params: { url }, timeout: 60000 });
-        const data = res.data;
-        if (!data?.status || !data?.result) return reply(S('⚠️ Download Failed', ['*Reason:* Check the URL and try again.']));
-        await conn.sendMessage(m.chat, {
-            audio: { url: data.result },
-            mimetype: 'audio/mpeg',
-            fileName: 'audio.mp3',
-        }, { quoted: m });
-        return sendBtn('🎵 YouTube MP3', '✅ Audio downloaded successfully!', [
-            { id: `${prefix}ytmp4 ${url}`, text: '🎬 Get MP4 Instead' },
-            { id: `${prefix}ytmp3`, text: '🔄 Download Another' },
-            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
-        ]);
-    } catch (e) {
-        return reply(S('⚠️ Error', [`*Reason:* ${e.message}`]));
+    const availableFormat = ["mp3", "mp4"]
+    const formatIndex = availableFormat.findIndex(v => v == format.toLowerCase())
+    if (formatIndex == -1) throw Error(`${format} is invalid format, available format : ${availableFormat.join(", ")}. pick one!`)
+
+    const urlParam = {
+        v: videoId,
+        f: format,
+        _: Math.random()
     }
-};
 
-eagleplug.help = ['ytmp3'];
-eagleplug.command = ['ytmp3', 'mp3', 'ytsong'];
-eagleplug.tags = ['downloader'];
+    const headers = { "Referer": "https://id.ytmp3.mobi/" }
+
+    const fetchJson = async (url, fetchDescription) => {
+        const res = await fetch(url, { headers })
+        if (!res.ok) throw Error(`fetch failed on ${fetchDescription} | ${res.status} ${res.statusText}`)
+        return await res.json()
+    }
+
+    const { convertURL } = await fetchJson("https://d.ymcdn.org/api/v1/init?p=y&23=1llum1n471&_=" + Math.random(), "get convertURL")
+    const { progressURL, downloadURL } = await fetchJson(`${convertURL}&${new URLSearchParams(urlParam).toString()}`, "get progressURL and downloadURL")
+
+    let { error, progress, title } = {}
+    while (progress != 3) {
+        ({ error, progress, title } = await fetchJson(progressURL, "fetch progressURL"))
+        if (error) throw Error(`error found in json object after fetch progressURL, here the value of error key : ${error}`)
+    }
+
+    return { title, downloadURL }
+}
+
+let eagleplug = async (m, { conn, args, command,reply }) => {
+    try {
+        if (!args[0]) return reply('provide a you tube link\n*Example :* .' + command + ' https://youtu.be/MN_JP4gyBNI?si=KNdrhuv6QfulNp1k')
+        
+        let format = command === 'ytmp4' ? 'mp4' : 'mp3'
+
+        reply(mess.wait)
+
+        const { title, downloadURL } = await ytmp3mobi(args[0], format)
+        
+        let filename = `${title}.${format}`
+        
+        await conn.sendMessage(m.chat, { document: { url: downloadURL }, fileName: filename, mimetype: format === 'mp4' ? 'video/mp4' : 'audio/mp3' }, { quoted: m })      
+    } catch (e) {
+        reply(e.message)
+    }
+}
+
+eagleplug.help = ['ytmp3', 'ytvid']
+eagleplug.command = ['ytmp3', 'ytmp4']
+eagleplug.tags = ['downloader']
+
 module.exports = eagleplug;

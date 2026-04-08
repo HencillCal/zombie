@@ -1,23 +1,34 @@
-const { S } = require('../library/lib/style');
+let eagleplug = async (m, { conn, text, reply, isOwner, isAdmins, command, chatFrom }) => {
+  if (!m.isGroup) return reply(global.mess.OnlyGrup);
+  if (!isAdmins && !isOwner) return reply(global.mess.admin);
 
-let eagleplug = async (m, { reply, command, args, isGroupOwner, from, db }) => {
-    if (!m.isGroup) return reply(global.mess?.group || '❌ Group only.');
-    if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
-    if (!args[0]) return reply(S(`⚙️ ${command}`, [`*Usage:* .${command} on/off`]));
+  if (typeof global.db.data.chats[chatFrom] !== 'object') global.db.data.chats[chatFrom] = {};
+  let chat = global.db.data.chats[chatFrom];
 
-    const val = args[0] === 'on';
-    if (args[0] !== 'on' && args[0] !== 'off') return reply('Use on or off');
+  if (command === 'antilink') {
+    if (!text) return reply(`🔗 *Anti-Link*\n\nStatus: *${chat.antilink ? 'ON' : 'OFF'}*\n\nUsage: .antilink on/off`);
+    if (text.toLowerCase() === 'on') {
+      chat.antilink = true;
+      reply('✅ *Anti-Link is now ON.* Links from non-admins will be deleted.');
+    } else if (text.toLowerCase() === 'off') {
+      chat.antilink = false;
+      reply('❌ *Anti-Link is now OFF.*');
+    } else reply('Usage: .antilink on/off');
 
-    if (command === 'antilink') {
-        db.data.chats[from].antilink = val;
-    } else if (command === 'antilinkgc') {
-        db.data.chats[from].antilinkgc = val;
-    }
-
-    return reply(S(`✅ ${command}`, [`*Status:* ${args[0].toUpperCase()}`]));
+  } else if (command === 'antilinkgc') {
+    if (!text) return reply(`🔗 *Anti-Link GC*\n\nStatus: *${chat.antilinkgc ? 'ON' : 'OFF'}*\n\nUsage: .antilinkgc on/off`);
+    if (text.toLowerCase() === 'on') {
+      chat.antilinkgc = true;
+      reply('✅ *Anti-Link GC is now ON.* Group invite links from non-admins will be deleted.');
+    } else if (text.toLowerCase() === 'off') {
+      chat.antilinkgc = false;
+      reply('❌ *Anti-Link GC is now OFF.*');
+    } else reply('Usage: .antilinkgc on/off');
+  }
 };
 
-eagleplug.help = ['antilink'];
-eagleplug.tags = ['group'];
 eagleplug.command = ['antilink', 'antilinkgc'];
+eagleplug.tags = ['group'];
+eagleplug.help = ['antilink on/off', 'antilinkgc on/off'];
+
 module.exports = eagleplug;

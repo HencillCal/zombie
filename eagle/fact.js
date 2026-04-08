@@ -1,23 +1,23 @@
-const axios = require('axios');
-const { S } = require('../library/lib/style');
+const fetch = require('node-fetch');
 
-let eagleplug = async (m, { reply, sendBtn, prefix }) => {
+let eagleplug = async (m, { command, reply }) => {
     try {
-        const res = await axios.get('https://apiskeith.top/fun/fact', { timeout: 15000 });
-        const fact = res.data?.result;
-        if (!fact) return reply(S('⚠️ Fact Error', ['*Reason:* No fact found, try again!']));
-        const body = `╭══〘 *🧠 Random Fact* 〙═⊷\n┃❍ *Fact:* ${fact}\n╰══════════════════⊷`;
-        return sendBtn('🧠 Random Fact', body, [
-            { id: `${prefix}fact`, text: '🔄 Another Fact' },
-            { id: `${prefix}joke`, text: '😂 Try a Joke' },
-            { id: `${prefix}quote`, text: '💬 Get a Quote' },
-        ]);
+        if (command === 'catfact') {
+            const res = await fetch('https://catfact.ninja/fact');
+            const data = await res.json();
+            reply(`🐱 *Cat Fact*\n\n${data.fact}`);
+        } else {
+            const res = await fetch('https://uselessfacts.jsph.pl/random.json?language=en');
+            const data = await res.json();
+            reply(`💡 *Random Fact*\n\n${data.text}`);
+        }
     } catch (e) {
-        return reply(S('⚠️ Error', [`*Reason:* ${e.message}`]));
+        reply(`❌ Failed to fetch fact: ${e.message}`);
     }
 };
 
-eagleplug.help = ['fact'];
+eagleplug.command = ['fact', 'randomfact', 'catfact'];
 eagleplug.tags = ['fun'];
-eagleplug.command = ['fact', 'randomfact'];
+eagleplug.help = ['fact', 'catfact'];
+
 module.exports = eagleplug;

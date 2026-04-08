@@ -1,71 +1,42 @@
-const { S } = require('../library/lib/style');
-const { getPrefix, setPrefix, resetPrefix } = require('../library/lib/userprefix');
+let eagleplug = async (m, { isOwner, text, reply, prefix, command, botNumber }) => {
+    if (!isOwner) return reply(global.mess.owner);
+    if (!text) return reply(
+        `*Set Prefix*\n\n` +
+        `Current: [ *${prefix || 'none'}* ]\n\n` +
+        `Usage:\n` +
+        `• *${prefix}${command} .* — set to dot\n` +
+        `• *${prefix}${command} !,#* — set multiple\n` +
+        `• *${prefix}${command} noprefix* — remove prefix\n` +
+        `• *${prefix}${command} reset* — reset to global default`
+    );
 
-const VALID_SYMBOLS = /^[°•π÷×¶∆£¢€¥®™+✓_=|~!?@#$%^&.©^/\\;:,<>@!*\-]{1,3}$/;
+    if (!global.db?.data?.settings?.[botNumber]) global.db.data.settings[botNumber] = {};
 
-let eagleplug = async (m, { conn, reply, command, args, q, prefix, senderNumber, isOwner }) => {
-
-    if (command === 'setprefix') {
-        if (!q) {
-            const current = getPrefix(senderNumber) || global.xprefix;
-            return reply(S('⚙️ Set My Prefix', [
-                `*Your Prefix:* ${current}`,
-                `*Global Default:* ${global.xprefix}`,
-                `*Usage:* ${prefix}setprefix <symbol>`,
-                `*Reset:* ${prefix}setprefix reset`,
-                '*Note:* Your prefix only affects your own commands'
-            ]));
-        }
-
-        if (q.toLowerCase() === 'reset') {
-            resetPrefix(senderNumber);
-            return reply(S('✅ Prefix Reset', [
-                `*Status:* Back to global default`,
-                `*Prefix:* ${global.xprefix}`,
-                `*Example:* ${global.xprefix}menu`
-            ]));
-        }
-
-        if (!VALID_SYMBOLS.test(q)) {
-            return reply(S('❌ Invalid Prefix', [
-                '*Reason:* Must be 1-3 special characters',
-                '*Allowed:* . ! # $ % & / \\ ; : , ? @ * - + = ~ | ^ etc.',
-                `*Example:* ${prefix}setprefix !`
-            ]));
-        }
-
-        setPrefix(senderNumber, q);
-        return reply(S('✅ Prefix Set', [
-            `*Your New Prefix:* ${q}`,
-            `*Example:* ${q}menu`,
-            '*Note:* Only your commands use this prefix',
-            '*Reset:* Send: ' + q + 'setprefix reset'
-        ]));
+    if (text.toLowerCase() === 'noprefix') {
+        global.db.data.settings[botNumber].prefix = [''];
+        await global.db.write();
+        return reply(`✅ Prefix removed. Commands can now be used without any symbol.`);
     }
 
-    if (command === 'myprefix') {
-        const current = getPrefix(senderNumber) || global.xprefix;
-        const isCustom = !!getPrefix(senderNumber);
-        return reply(S('⚙️ My Prefix', [
-            `*Your Prefix:* ${current}`,
-            `*Type:* ${isCustom ? 'Custom (personal)' : 'Default (global)'}`,
-            `*Global Default:* ${global.xprefix}`,
-            isCustom ? `*Reset:* ${current}setprefix reset` : `*Change:* ${current}setprefix <symbol>`
-        ]));
+    if (text.toLowerCase() === 'reset') {
+        delete global.db.data.settings[botNumber].prefix;
+        await global.db.write();
+        const defaultPfx = global.xprefix instanceof Array ? global.xprefix.join(', ') : global.xprefix;
+        return reply(`✅ Prefix reset to global default: [ *${defaultPfx}* ]`);
     }
 
-    if (command === 'prefixlist') {
-        if (!isOwner) return reply(global.mess?.owner || '❌ Owner only.');
-        const { listAll } = require('../library/lib/userprefix');
-        const all = listAll();
-        const entries = Object.entries(all);
-        if (!entries.length) return reply(S('📋 User Prefixes', ['No users have set a custom prefix yet.']));
-        const list = entries.map(([num, px]) => `┃❍ *${num}* → ${px}`).join('\n');
-        return reply(`╭══〘 *📋 USER PREFIXES* 〙═⊷\n┃❍ *Total:* ${entries.length}\n${list}\n╰══════════════════`);
-    }
+    const newPrefixes = text.split(',').map(v => v.trim()).filter(v => v.length > 0);
+    global.db.data.settings[botNumber].prefix = newPrefixes;
+    await global.db.write();
+
+    reply(`✅ Prefix changed to: [ *${newPrefixes.join(', ')}* ]\n\n_This only affects this bot session._`);
 };
 
-eagleplug.help = ['setprefix'];
-eagleplug.tags = ['settings'];
-eagleplug.command = ['setprefix', 'myprefix', 'prefixlist'];
+eagleplug.command = ['setprefix', 'changeprefix'];
+eagleplug.tags = ['owner'];
+eagleplug.help = ['setprefix <prefix>'];
+eagleplug.description = 'Set a custom prefix for this bot session';
+eagleplug.emoji = '🔧';
+eagleplug.category = 'owner';
+
 module.exports = eagleplug;

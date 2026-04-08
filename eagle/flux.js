@@ -1,24 +1,38 @@
 const axios = require('axios');
-const { S } = require('../library/lib/style');
 
-let eagleplug = async (m, { conn, reply, text, command, prefix }) => {
-    if (!text) return reply(S('🎨 AI Image Generator', [
-        `*Usage:* ${prefix}${command} <describe your image>`,
-        `*Example:* ${prefix}${command} a lion in space wearing a crown`,
-    ]));
-    await reply(S('⏳ Generating...', ['*Status:* Creating your image, please wait...']));
+let eagleplug = async (m, { conn, text, reply, prefix, command }) => {
+    if (!text) return reply(`🎨 *AI Image Generator (Flux)*\n\nGenerate images from text using AI.\n\n📝 Usage: ${prefix + command} <description>\nExample: ${prefix + command} a futuristic city at sunset\nExample: ${prefix + command} anime girl with blue hair`);
+
     try {
-        const res = await axios.get('https://apiskeith.top/ai/flux', { params: { q: text }, responseType: 'arraybuffer', timeout: 60000 });
-        await conn.sendMessage(m.chat, {
-            image: Buffer.from(res.data),
-            caption: S('🎨 AI Generated Image', [`*Prompt:* ${text}`]),
-        }, { quoted: m });
-    } catch (e) {
-        return reply(S('⚠️ Generation Failed', [`*Reason:* ${e.message}`]));
+        await conn.sendMessage(m.chat, { react: { text: '🎨', key: m.key } });
+        reply('⏳ Generating image... This may take a moment.');
+
+        const response = await axios.get(`https://apiskeith.top/ai/flux?prompt=${encodeURIComponent(text)}`, {
+            timeout: 120000,
+            responseType: 'arraybuffer'
+        });
+
+        const buffer = Buffer.from(response.data);
+
+        if (buffer.length < 500) {
+            try {
+                const json = JSON.parse(buffer.toString());
+                if (json.error) return reply('❌ ' + json.error);
+                if (json.result) {
+                    return await conn.sendMessage(m.chat, { image: { url: json.result }, caption: `🎨 *Prompt:* ${text}` }, { quoted: m });
+                }
+            } catch {}
+        }
+
+        await conn.sendMessage(m.chat, { image: buffer, caption: `🎨 *Prompt:* ${text}` }, { quoted: m });
+
+    } catch (err) {
+        reply('❌ Failed to generate image: ' + err.message);
     }
 };
 
-eagleplug.help = ['flux'];
+eagleplug.command = ['flux', 'imagine', 'genimage', 'aiimage'];
 eagleplug.tags = ['ai'];
-eagleplug.command = ['flux', 'aiimage', 'genimage', 'imagine'];
+eagleplug.help = ['flux <prompt>', 'imagine <prompt>'];
+
 module.exports = eagleplug;

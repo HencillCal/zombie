@@ -1,13 +1,34 @@
-const os = require('os');
+const axios = require("axios");
+const os = require('os')
+let eagleplug = async (m, { reply, conn }) => {
+  await m.reply(`zynex max powered 𝒔𝒑𝒆𝒆𝒅.........`)
+  const memoryUsage = process.memoryUsage();
+  const cpuInfo = os.cpus().map(cpu => ({
+    total: Object.values(cpu.times).reduce((a, b) => a + b, 0),
+    times: cpu.times,
+  }));
+  const totalCpuInfo = cpuInfo.reduce((acc, cpu) => ({
+    total: acc.total + cpu.total,
+    times: {
+      user: (acc.times.user || 0) + (cpu.times.user || 0),
+      nice: (acc.times.nice || 0) + (cpu.times.nice || 0),
+      sys: (acc.times.sys || 0) + (cpu.times.sys || 0),
+      idle: (acc.times.idle || 0) + (cpu.times.idle || 0),
+      irq: (acc.times.irq || 0) + (cpu.times.irq || 0),
+    },
+  }), {
+    total: 0,
+    times: {},
+  });
 
-let eagleplug = async (m, { reply, prefix }) => {
-    const start = performance.now();
-    const latency = (performance.now() - start).toFixed(4);
-    const botName = global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗';
-    return reply(`╭══〘 *⚡ Speed Test* 〙═⊷\n┃❍ *Latency:* ${latency} ms\n┃❍ *Platform:* ${os.platform()}\n┃❍ *Node:* ${process.version}\n┃❍ *Bot:* ${botName}\n╰══════════════════⊷`);
+  const startTime = performance.now();
+  const latency = performance.now() - startTime;
+  const finalStatus = `zynex 𝒔𝒚𝒔𝒕𝒆𝒎: ${latency.toFixed(4)} ms`;
+  m.reply(finalStatus);
 };
+eagleplug.help = ['ping']
+eagleplug.tags = ['status']
+eagleplug.command = ['ping', 'ping2']
 
-eagleplug.help = ['ping'];
-eagleplug.tags = ['status'];
-eagleplug.command = ['ping', 'ping2'];
+
 module.exports = eagleplug;

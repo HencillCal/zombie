@@ -1,25 +1,52 @@
-const yts = require('yt-search');
-const { S } = require('../library/lib/style');
+const axios = require('axios');
 
-let eagleplug = async (m, { conn, reply, text, prefix }) => {
-    if (!text) return reply(S('🔎 YouTube Search', [`*Usage:* .ytsearch <query>`]));
+let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
+    if (!text) return reply(`Example: ${prefix + command} <keyword>`);
+    reply(mess.wait);
+
     try {
-        const search = await yts(text);
-        const results = search.all.slice(0, 5);
-        if (!results.length) return reply(S('⚠️ No Results', [`*Query:* ${text}`]));
-        const lines = results.map((r, i) =>
-            `*${i + 1}.* ${r.title}\n   ⏱️ ${r.timestamp || '-'} | 👁️ ${r.views || '-'}\n   🔗 ${r.url}`
-        ).join('\n─────────────\n');
+        const { data } = await axios.get(`https://apiskeith.top/search/yts?q=${encodeURIComponent(text)}`, { timeout: 15000 });
+
+        if (!data || !data.status || !data.result || data.result.length === 0) {
+            return reply('No YouTube results found.');
+        }
+
+        const results = data.result.slice(0, 5);
+
+        let msg = `🔍 *YouTube Search: ${text}*\n━━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+        results.forEach((vid, i) => {
+            msg += `*${i + 1}. ${vid.title}*\n`;
+            msg += `👀 Views: ${Number(vid.views).toLocaleString()}\n`;
+            msg += `⏱️ Duration: ${vid.duration}\n`;
+            msg += `📅 ${vid.published}\n`;
+            msg += `🔗 ${vid.url}\n\n`;
+        });
+
+        msg += `━━━━━━━━━━━━━━━━━━━━━\n💡 _Powered by Zynex-MD_`;
+
         await conn.sendMessage(m.chat, {
-            image: { url: results[0].thumbnail },
-            caption: `╭══〘 *🔎 YouTube Search* 〙═⊷\n┃❍ *Query:* ${text}\n┃\n${lines}\n╰══════════════════⊷`,
+            text: msg,
+            contextInfo: {
+                externalAdReply: {
+                    title: results[0].title,
+                    body: `Views: ${Number(results[0].views).toLocaleString()}`,
+                    thumbnailUrl: results[0].thumbnail || '',
+                    mediaType: 1,
+                    renderLargerThumbnail: true,
+                    sourceUrl: results[0].url
+                }
+            }
         }, { quoted: m });
-    } catch (e) {
-        return reply(S('⚠️ Search Error', [`*Reason:* ${e.message}`]));
+
+    } catch (err) {
+        console.error('YT search error:', err.message);
+        reply('An error occurred while searching YouTube.');
     }
 };
 
-eagleplug.help = ['ytsearch'];
-eagleplug.tags = ['media'];
+eagleplug.help = ['yts <keyword>'];
+eagleplug.tags = ['downloader'];
 eagleplug.command = ['yts', 'ytsearch'];
+
 module.exports = eagleplug;

@@ -1,69 +1,52 @@
-const axios = require('axios');
-const { S } = require('../library/lib/style');
-const { getUserSetting, setUserSetting } = require('../library/lib/userdb');
+const axios = require('axios')
 
-const langCodes = {
-    english: 'en', en: 'en', swahili: 'sw', sw: 'sw', french: 'fr', fr: 'fr',
-    spanish: 'es', es: 'es', arabic: 'ar', ar: 'ar', hindi: 'hi', hi: 'hi',
-    portuguese: 'pt', pt: 'pt', german: 'de', de: 'de', chinese: 'zh', zh: 'zh',
-    japanese: 'ja', ja: 'ja', korean: 'ko', ko: 'ko', russian: 'ru', ru: 'ru',
-    italian: 'it', it: 'it'
-};
+let eagleplug = async (m, { conn, text, reply, prefix, command }) => {
+  if (!text) return reply(`🌐 Translate text to any language.\n\nUsage: ${prefix + command} en|es Hello world\nOr reply to a message: ${prefix + command} es`)
 
-let eagleplug = async (m, { reply, sendBtn, text, command, prefix, sender, quoted }) => {
-    if (command === 'setlang') {
-        if (!text) return reply(S('🌐 Set Language', [
-            `*Usage:* ${prefix}setlang <language>`,
-            `*Supported:* ${Object.keys(langCodes).filter(k => k.length > 2).join(', ')}`,
-        ]));
-        const lang = langCodes[text.toLowerCase()];
-        if (!lang) return reply(S('⚠️ Unknown Language', [`*Input:* ${text}`]));
-        setUserSetting(sender, 'lang', lang);
-        return sendBtn('✅ Language Set', `╭══〘 *🌐 Language Set* 〙═⊷\n┃❍ *Language:* ${text}\n┃❍ *Code:* ${lang}\n╰══════════════════⊷`, [
-            { id: `${prefix}translate Hello how are you`, text: '🌐 Test Translation' },
-        ]);
-    }
+  let langpair, query
 
-    let targetLang, sourceText;
-    const savedLang = getUserSetting(sender, 'lang') || 'en';
-
-    if (text) {
-        const parts = text.split(' ');
-        const possibleLang = langCodes[parts[0].toLowerCase()];
-        if (possibleLang && parts.length > 1) {
-            targetLang = possibleLang;
-            sourceText = parts.slice(1).join(' ');
-        } else {
-            targetLang = savedLang;
-            sourceText = text;
-        }
-    } else if (quoted?.text) {
-        targetLang = savedLang;
-        sourceText = quoted.text;
+  if (m.quoted && m.quoted.text) {
+    let lang = text.trim()
+    if (lang.includes('|')) {
+      langpair = lang
     } else {
-        return reply(S('🌐 Translate', [
-            `*Usage:* ${prefix}${command} [lang] <text>`,
-            `*Example:* ${prefix}${command} sw Hello`,
-            `*Set Default:* ${prefix}setlang sw`,
-        ]));
+      langpair = `auto|${lang}`
     }
-
-    try {
-        const res = await axios.get('https://apiskeith.top/translate', { params: { text: sourceText, lang: targetLang }, timeout: 20000 });
-        const result = res.data?.result;
-        if (!result?.translatedText) return reply(S('⚠️ Translate Error', ['*Reason:* Translation failed, try again.']));
-        const body = `╭══〘 *🌐 Translation* 〙═⊷\n┃❍ *Original:* ${result.originalText}\n┃❍ *Language:* ${result.targetLanguage}\n┃❍ *Translated:* ${result.translatedText}\n╰══════════════════⊷`;
-        return sendBtn('🌐 Translation', body, [
-            { id: `${prefix}setlang`, text: '🌐 Change Language' },
-            { id: `${prefix}google ${sourceText}`, text: '🔍 Search This' },
-            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
-        ]);
-    } catch (e) {
-        return reply(S('⚠️ Translate Error', [`*Reason:* ${e.message}`]));
+    query = m.quoted.text
+  } else {
+    let parts = text.split(' ')
+    let firstPart = parts[0]
+    if (firstPart.includes('|')) {
+      langpair = firstPart
+      query = parts.slice(1).join(' ')
+    } else if (parts.length > 1) {
+      langpair = `auto|${firstPart}`
+      query = parts.slice(1).join(' ')
+    } else {
+      return reply(`❌ Please provide a language and text.\n\nUsage: ${prefix + command} en|es Hello world\nOr: ${prefix + command} es Hello world`)
     }
-};
+  }
 
-eagleplug.help = ['translate'];
-eagleplug.tags = ['tool'];
-eagleplug.command = ['translate', 'tr', 'setlang'];
-module.exports = eagleplug;
+  if (!query) return reply('❌ No text to translate.')
+
+  try {
+    let url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(query)}&langpair=${encodeURIComponent(langpair)}`
+    let res = await axios.get(url)
+
+    if (res.data && res.data.responseData) {
+      let translated = res.data.responseData.translatedText
+      let match = res.data.responseData.match || 0
+      reply(`🌐 *Translation*\n\n📝 *Original:* ${query}\n🔄 *Translated:* ${translated}\n🎯 *Match:* ${(match * 100).toFixed(1)}%`)
+    } else {
+      reply('❌ Translation failed. Please try again.')
+    }
+  } catch (err) {
+    reply(`❌ Error: ${err.message}`)
+  }
+}
+
+eagleplug.help = ['translate <lang> <text>', 'tr <lang> <text>']
+eagleplug.tags = ['tools']
+eagleplug.command = ['translate', 'tr', 'trt']
+
+module.exports = eagleplug

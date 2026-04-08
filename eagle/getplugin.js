@@ -1,15 +1,14 @@
-const fs = require('fs');
-const { S } = require('../library/lib/style');
+const fs = require("fs")
 
-let eagleplug = async (m, { conn, isOwner, reply, text }) => {
-    if (!isOwner) return reply(S('⛔ Access Denied', ['*Reason:* Owner only command.']));
-    if (!text) return reply(S('📂 Get Plugin', ['*Usage:* .getplugin <filename>.js']));
-    if (!text.endsWith('.js')) return reply(S('⚠️ Invalid File', ['*Reason:* File name must end with .js']));
-    const filePath = './eagle/' + text.toLowerCase();
-    if (!fs.existsSync(filePath)) return reply(S('⚠️ Not Found', [`*File:* ${text}`, `*Reason:* Plugin does not exist.`]));
-    const content = fs.readFileSync(filePath).toString();
-    return reply(`${content}`);
-};
+let eagleplug = async (m, { conn, isOwner, reply, text, example }) => {
+    if (!isOwner) return reply(mess.owner)
+    if (!text) return reply("provide a plugin name")
+    if (!text.endsWith(".js")) return m.reply("file name must end with  .js")
+    if (!fs.existsSync("./eagleplugs/" + text.toLowerCase())) return reply("sucess!")
+    let res = await fs.readFileSync("./eagleplugs/" + text.toLowerCase())
+    return reply(`${res.toString()}`)
+}
 
-eagleplug.command = ['getp', 'gp', 'getplugins', 'getplugin'];
-module.exports = eagleplug;
+eagleplug.command = ["getp", "gp", "getplugins", "getplugin"]
+
+module.exports = eagleplug

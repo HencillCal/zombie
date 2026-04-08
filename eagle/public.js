@@ -1,15 +1,25 @@
-const { S } = require('../library/lib/style');
-
 let eagleplug = async (m, { isOwner, reply, conn }) => {
-    if (!isOwner) return reply(S('⛔ Access Denied', ['*Reason:* Owner only command.']));
-    conn.public = true;
-    return reply(S('📢 Bot Mode Changed', [
-        `*Mode:* 🌍 Public`,
-        `*Status:* Bot now responds to everyone`,
-    ]));
-};
+    if (!isOwner) return reply(global.mess.owner);
 
-eagleplug.help = ['public'];
-eagleplug.tags = ['public'];
-eagleplug.command = ['public'];
+    const botNumber = conn.decodeJid(conn.user.id);
+    const setting = global.db.data.settings[botNumber];
+    if (!setting) return reply('❌ Settings not loaded yet.');
+
+    setting.isPublic = true;
+    conn.public = true;
+    await global.db.write();
+
+    reply(
+        `╭══〘 *BOT MODE* 〙═⊷\n` +
+        `┃❍ *Mode:* ✅ Public\n` +
+        `┃❍ Everyone can use commands.\n` +
+        `┃❍ *Saved* — persists after restart.\n` +
+        `╰══════════════════⊷`
+    );
+};
+            
+eagleplug.help = ['public']
+eagleplug.tags = ['public']
+eagleplug.command = ["public", "publicmode"];
+ 
 module.exports = eagleplug;

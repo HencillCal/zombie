@@ -1,44 +1,57 @@
-const axios = require('axios');
-const { S } = require('../library/lib/style');
+const fetch = require('node-fetch');
+const FormData = require('form-data');
 
-let eagleplug = async (m, { conn, reply, command, prefix, quoted, mime }) => {
-    if (!quoted) return reply(S('🖼️ Remove Background', [
-        `*Usage:* Reply to an image with ${prefix}${command}`,
-        `*Supports:* JPG, PNG, WEBP`,
-    ]));
-    if (!/image/.test(mime)) return reply(S('⚠️ Not an Image', ['*Reason:* Please reply to an image.']));
+let eagleplug = async (m, { conn, reply, quoted, mime }) => {
+    const API_KEY = process.env.REMOVE_BG_API_KEY || global.REMOVE_BG_API_KEY;
 
-    await reply(S('⏳ Processing...', ['*Status:* Removing background...']));
+    if (!API_KEY) {
+        return reply(
+            `❌ *RemoveBG API key not set.*\n\n` +
+            `Please ask the bot owner to set the *REMOVE_BG_API_KEY* environment variable.\n` +
+            `Get a free key at: https://www.remove.bg/api`
+        );
+    }
+
+    const isImage = mime && (mime.includes('image/jpeg') || mime.includes('image/png') || mime.includes('image/webp'));
+    if (!quoted || !isImage) {
+        return reply(`🖼️ *Usage:* Reply to an image with *.removebg*\n\nThis removes the background from photos.`);
+    }
+
     try {
-        const media = await quoted.download();
-        const base64 = media.toString('base64');
-        const res = await axios.post('https://apiskeith.top/tools/removebg', { image: base64 }, { timeout: 60000 });
-        const url = res.data?.result || res.data?.url || res.data?.image;
-        if (!url) throw new Error('No result from API');
+        reply('⏳ Removing background, please wait...');
+
+        const { downloadMediaMessage } = require('@ostyado/baileys');
+        const buffer = await downloadMediaMessage(quoted, 'buffer', {});
+
+        const form = new FormData();
+        form.append('image_file', buffer, { filename: 'image.jpg', contentType: mime });
+        form.append('size', 'auto');
+
+        const res = await fetch('https://api.remove.bg/v1.0/removebg', {
+            method: 'POST',
+            headers: { 'X-Api-Key': API_KEY, ...form.getHeaders() },
+            body: form,
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err?.errors?.[0]?.title || `API error ${res.status}`);
+        }
+
+        const resultBuffer = await res.buffer();
+
         await conn.sendMessage(m.chat, {
-            image: { url },
-            caption: S('✅ Background Removed', ['*Status:* Done!', '*Tip:* Save the image for use']),
+            image: resultBuffer,
+            caption: `✅ *Background Removed Successfully!*\n\n_Powered by Remove.bg_`,
+            mimetype: 'image/png',
         }, { quoted: m });
     } catch (e) {
-        try {
-            const quoted2 = m.quoted || m;
-            const media2 = await quoted2.download();
-            const formData = new FormData();
-            const blob = new Blob([media2], { type: 'image/png' });
-            formData.append('image_file', blob, 'image.png');
-            const r2 = await axios.post('https://api.remove.bg/v1.0/removebg', formData, {
-                headers: { 'X-Api-Key': 'DEMO' },
-                responseType: 'arraybuffer',
-                timeout: 30000,
-            });
-            await conn.sendMessage(m.chat, { image: Buffer.from(r2.data), caption: '✅ Background removed!' }, { quoted: m });
-        } catch (e2) {
-            return reply(S('⚠️ Failed', [`*Reason:* ${e.message}`, '*Tip:* Make sure the image has a clear subject']));
-        }
+        reply(`❌ Failed to remove background: ${e.message}`);
     }
 };
 
-eagleplug.help = ['removebg'];
+eagleplug.command = ['removebg', 'rmbg', 'nobg'];
 eagleplug.tags = ['tool'];
-eagleplug.command = ['removebg', 'rmbg'];
+eagleplug.help = ['removebg (reply to image)'];
+
 module.exports = eagleplug;

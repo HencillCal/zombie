@@ -1,24 +1,19 @@
-const { S } = require('../library/lib/style');
+const axios = require('axios');
 
-let eagleplug = async (m, { args, reply, sendBtn, command, prefix }) => {
-    if (!args[0]) return reply(S('🤖 Copilot AI', [`*Usage:* ${prefix}${command} <your question>`]));
+let eagleplug = async (m, { args, reply }) => {
     try {
-        const query = args.join(' ');
-        const res = await fetch(`https://api.nekolabs.my.id/ai/copilot?text=${encodeURIComponent(query)}`);
-        const data = await res.json();
-        const answer = data?.result?.text || data?.result || 'No response received.';
-        const body = `╭══〘 *🤖 Copilot AI* 〙═⊷\n┃❍ *Query:* ${query}\n┃❍ *Answer:* ${answer}\n╰══════════════════⊷`;
-        return sendBtn('🤖 Copilot AI', body, [
-            { id: `${prefix}ai ${query}`, text: '🤖 Try ZYNEX AI' },
-            { id: `${prefix}gemini ${query}`, text: '✨ Try Gemini' },
-            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📢 Channel', url: 'https://t.me/Eagle1591' }) },
-        ]);
-    } catch (e) {
-        return reply(S('⚠️ Copilot Error', [`*Reason:* ${e.message}`]));
-    }
-};
+        if (!args[0]) return reply('provide a query')
+        const { data } = await axios.get(`https://apiskeith.top/ai/gpt?q=${encodeURIComponent(args.join(' '))}`, { timeout: 30000 });
+        if (data && data.status && data.result) {
+            m.reply(data.result)
+        } else {
+            reply('❌ AI server is currently unavailable. Try again later.')
+        }
+    } catch (e) { m.reply(e.message) }
+}
 
-eagleplug.help = ['copilot'];
-eagleplug.command = ['copilot'];
-eagleplug.tags = ['ai'];
+eagleplug.help = ['copilot']
+eagleplug.command = ['copilot']
+eagleplug.tags = ['ai']
+
 module.exports = eagleplug;
