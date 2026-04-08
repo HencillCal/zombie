@@ -1,4 +1,4 @@
-const { generateWAMessageFromContent } = require('@ostyado/baileys');
+const { generateWAMessageFromContent } = require('toxic-baileys');
 
 const PER_PAGE = 2;
 
