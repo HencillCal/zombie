@@ -104,41 +104,31 @@ function countPlugins() {
     try { return fs.readdirSync(path.resolve('./eagle')).filter(f => f.endsWith('.js')).length; } catch (_) { return 0; }
 }
 
-let eagleplug = async (m, { conn, replymenu, sendBtn, prefix, command, botNumber, trashpic }) => {
+let eagleplug = async (m, { conn, prefix, command, botNumber, trashpic }) => {
     const sectionKey = sections_data[command] ? command : shortAliasMap[command] || null;
     const botName    = global.botname   || '𝘇𝘆𝗻𝗲𝘅-𝗺𝗱';
     const ownerName  = global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
     const ownerNumber = (botNumber || '').split('@')[0].split(':')[0];
     const botVersion  = global.botversion || '2.0.0';
 
-    const LINK_BTNS = [
-        { id: `${prefix}menu`, text: '🏠 Main Menu' },
-        { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '🌐 Website', url: 'https://website.lordeagle.tech' }) },
-        { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '📡 Telegram Channel', url: 'https://t.me/Eagle1591' }) },
-    ];
-
     // Fetch bot PP URL for thumbnail; fall back to buffer on failure
     const ppUrl = await conn.profilePictureUrl(ownerNumber + '@s.whatsapp.net', 'image').catch(() => null);
 
-    const sendMenu = async (text) => {
-        await conn.sendMessage(m.chat, {
-            text,
-            footer: `${botName} — ${ownerName}`,
-            headerType: 1,
-            contextInfo: {
-                externalAdReply: {
-                    title: botName,
-                    body: ownerName,
-                    ...(ppUrl ? { thumbnailUrl: ppUrl } : { thumbnail: trashpic }),
-                    sourceUrl: 'https://t.me/Eagle1591',
-                    mediaType: 1,
-                    renderLargerThumbnail: true,
-                    showAdAttribution: false,
-                }
+    const sendMenu = (text) => conn.sendMessage(m.chat, {
+        text,
+        footer: `${botName} — ${ownerName}`,
+        headerType: 1,
+        contextInfo: {
+            externalAdReply: {
+                title: botName,
+                body: ownerName,
+                ...(ppUrl ? { thumbnailUrl: ppUrl } : { thumbnail: trashpic }),
+                mediaType: 1,
+                renderLargerThumbnail: true,
+                showAdAttribution: false,
             }
-        }, { quoted: m });
-        return sendBtn('🔗 Official Links', botName, LINK_BTNS, ownerName);
-    };
+        }
+    }, { quoted: m });
 
     if (sectionKey) {
         const sec  = sections_data[sectionKey];
