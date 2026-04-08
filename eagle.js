@@ -320,15 +320,15 @@ participant: m.isGroup ? m.key.participant : undefined
 }
 await conn.readMessages([readkey]);
 }
-conn.sendPresenceUpdate('available', m.chat)
+try { conn.sendPresenceUpdate('available', m.chat) } catch (_) {}
 if (db.data.settings[botNumber].autoTyping) {
 if (m.message) {
-conn.sendPresenceUpdate('composing', m.chat)
+try { conn.sendPresenceUpdate('composing', m.chat) } catch (_) {}
 }
 }
 if (db.data.settings[botNumber].autoRecord) {
 if (m.message) {
-conn.sendPresenceUpdate('recording', m.chat)
+try { conn.sendPresenceUpdate('recording', m.chat) } catch (_) {}
 }
 }
 // autobio is handled by a permanent setInterval in index.js (every 30s per connection)
@@ -388,7 +388,7 @@ conn.sendPresenceUpdate('recording', m.chat)
         if (db.data.settings[botNumber].online) {
                 if (command) {
         
-conn.sendPresenceUpdate('unavailable', from)
+try { conn.sendPresenceUpdate('unavailable', from) } catch (_) {}
         }
         }
     
