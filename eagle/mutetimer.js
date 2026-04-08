@@ -1,7 +1,6 @@
 let eagleplug = async (m, { conn, reply, text, prefix, command, isOwner, isAdmins, isBotAdmins }) => {
     if (!m.isGroup) return reply(global.mess.OnlyGrup);
     if (!isOwner && !isAdmins) return reply(global.mess.admin);
-    if (!isBotAdmins) return reply('❌ Bot must be an admin to use this command.');
 
     if (command === 'unmute') {
         try {
@@ -9,7 +8,7 @@ let eagleplug = async (m, { conn, reply, text, prefix, command, isOwner, isAdmin
             reply('🔓 Group has been *unmuted*. All members can send messages.');
         } catch (err) {
             console.error(err);
-            reply(global.mess.error);
+            const isPermErr = (err||e)?.message?.includes("not-authorized")||(err||e)?.message?.includes("forbidden")||(err||e)?.message?.includes("403"); reply(isPermErr ? global.mess.botAdmin : global.mess.error);
         }
         return;
     }
@@ -47,7 +46,7 @@ let eagleplug = async (m, { conn, reply, text, prefix, command, isOwner, isAdmin
         }, ms);
     } catch (err) {
         console.error(err);
-        reply(global.mess.error);
+        const isPermErr = (err||e)?.message?.includes("not-authorized")||(err||e)?.message?.includes("forbidden")||(err||e)?.message?.includes("403"); reply(isPermErr ? global.mess.botAdmin : global.mess.error);
     }
 };
 

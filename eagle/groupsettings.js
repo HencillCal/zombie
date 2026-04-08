@@ -1,7 +1,6 @@
 let eagleplug = async (m, { conn, command, text, reply, isOwner, isAdmins, isBotAdmins, prefix }) => {
     if (!m.isGroup) return reply(global.mess.OnlyGrup);
     if (!isAdmins && !isOwner) return reply(global.mess.admin);
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
 
     if (command === 'close') {
         try {

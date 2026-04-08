@@ -4,7 +4,6 @@
 let eagleplug = async (m, { conn, args, text, reply, isAdmins, isOwner, isBotAdmins }) => {
     if (!m.isGroup) return reply(global.mess.OnlyGrup);
     if (!isAdmins && !isOwner) return reply(global.mess.admin);
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
     if (!text) return reply(`Please provide a new name for the group.\nExample: .setgcname ZYNEX HQ`);
 
     try {

@@ -8,7 +8,6 @@ const updateDesc = (conn, chat, text) => {
 let eagleplug = async (m, { conn, text, reply, isOwner, isAdmins, isBotAdmins, prefix, command }) => {
     if (!m.isGroup) return reply(global.mess.OnlyGrup);
     if (!isAdmins && !isOwner) return reply(global.mess.admin);
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
     if (!text) return reply(`Usage: ${prefix + command} <new description>`);
 
     try {

@@ -19,7 +19,7 @@ let eagleplug = async (m, { isOwner, text, conn, reply, isBotAdmins, isAdmins, p
 		reply(global.mess.success);
 	} catch (err) {
 		console.error(err);
-		reply(global.mess.error);
+		const isPermErr = (err||e)?.message?.includes("not-authorized")||(err||e)?.message?.includes("forbidden")||(err||e)?.message?.includes("403"); reply(isPermErr ? global.mess.botAdmin : global.mess.error);
 	}
 };
 eagleplug.help = ['kik']

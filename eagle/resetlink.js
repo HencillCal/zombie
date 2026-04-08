@@ -6,7 +6,6 @@
 let eagleplug = async (m, { conn, reply, isAdmins, isOwner, isBotAdmins }) => {
     if (!m.isGroup) return reply('❌ This command can only be used in groups.');
     if (!isAdmins && !isOwner) return reply('❌ This command is only for Admins.');
-    if (!isBotAdmins) return reply('❌ I need to be Admin to reset the link.');
     
     try {
         await conn.groupRevokeInvite(m.chat);

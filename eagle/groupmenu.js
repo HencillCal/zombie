@@ -99,7 +99,6 @@ let eagleplug = async (m, { conn, command, text, reply, isOwner, isAdmins, isBot
   }
 
   if (command === 'kickpick') {
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
     const page = text?.startsWith('page') ? parseInt(text.replace('page', '')) || 0 : 0;
     try {
       const done = await memberPage(conn, m.chat, m, 'kick', prefix, false, page, 'kick');
@@ -108,7 +107,6 @@ let eagleplug = async (m, { conn, command, text, reply, isOwner, isAdmins, isBot
   }
 
   if (command === 'promotepick') {
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
     const page = text?.startsWith('page') ? parseInt(text.replace('page', '')) || 0 : 0;
     try {
       const done = await memberPage(conn, m.chat, m, 'promote', prefix, false, page, 'promote');
@@ -117,7 +115,6 @@ let eagleplug = async (m, { conn, command, text, reply, isOwner, isAdmins, isBot
   }
 
   if (command === 'demotepick') {
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
     const page = text?.startsWith('page') ? parseInt(text.replace('page', '')) || 0 : 0;
     try {
       const done = await memberPage(conn, m.chat, m, 'demote', prefix, true, page, 'demote');

@@ -1,7 +1,6 @@
 let eagleplug = async (m, { conn, reply, args, isOwner, isBotAdmins, participants, groupAdmins, prefix }) => {
     if (!m.isGroup) return reply(global.mess.OnlyGrup);
     if (!isOwner) return reply(global.mess.owner);
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
 
     const stats = global.chatStats?.[m.chat] || {};
     const botId = conn.decodeJid(conn.user.id);

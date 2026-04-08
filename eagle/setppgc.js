@@ -4,7 +4,6 @@ const { generateProfilePicture } = require('../library/lib/function');
 let eagleplug = async (m, { conn, isOwner, reply, isAdmins, isBotAdmins, mime, quoted }) => {
     if (!m.isGroup) return reply(global.mess.OnlyGrup);
     if (!isAdmins && !isOwner) return reply(global.mess.admin);
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
 
     if (/image/.test(mime)) {
         reply(global.mess.wait);
@@ -16,7 +15,7 @@ let eagleplug = async (m, { conn, isOwner, reply, isAdmins, isBotAdmins, mime, q
             reply(global.mess.success);
         } catch (e) {
             console.error('[SETPPGC ERROR]', e);
-            reply(global.mess.error);
+            const isPermErr = (err||e)?.message?.includes("not-authorized")||(err||e)?.message?.includes("forbidden")||(err||e)?.message?.includes("403"); reply(isPermErr ? global.mess.botAdmin : global.mess.error);
         }
     } else {
         reply(`📷 *Set Group Profile Picture Usage:*\n\n• Send an image with caption *.setppgc*\n• Reply to an image with command *.setppgc*`);

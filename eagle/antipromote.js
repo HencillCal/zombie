@@ -1,7 +1,6 @@
 let eagleplug = async (m, { conn, command, text, reply, isOwner, isAdmins, isBotAdmins, chatFrom, prefix }) => {
     if (!m.isGroup) return reply(global.mess?.OnlyGrup || '❌ Groups only.');
     if (!isAdmins && !isOwner) return reply(global.mess?.admin || '❌ Admins only.');
-    if (!isBotAdmins) return reply(global.mess?.botAdmin || '❌ Make me admin first.');
 
     if (typeof global.db.data.chats[chatFrom] !== 'object') global.db.data.chats[chatFrom] = {};
     const chat = global.db.data.chats[chatFrom];

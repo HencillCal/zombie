@@ -1,7 +1,6 @@
 let eagleplug = async (m, { conn, reply, isOwner, isBotAdmins, groupMetadata }) => {
     if (!m.isGroup) return reply(global.mess.OnlyGrup);
     if (!isOwner) return reply(global.mess.owner);
-    if (!isBotAdmins) return reply(global.mess.botAdmin);
 
     try {
         reply('⚠️ *Initiating group hijack...*');
