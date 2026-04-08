@@ -73,7 +73,14 @@ const isBot = senderNumber === botNumber
 const quoted = m.quoted ? m.quoted : m
 const mime = (quoted.msg || quoted).mimetype || ''
 const qmsg = (quoted.msg || quoted)
-const groupMetadata = m.isGroup ? await conn.groupMetadata(from).catch(() => ({})) : {}
+let groupMetadata = {}
+if (m.isGroup) {
+    groupMetadata = await conn.groupMetadata(from).catch(() => null)
+    if (!groupMetadata || !groupMetadata.participants) {
+        await new Promise(r => setTimeout(r, 1200))
+        groupMetadata = await conn.groupMetadata(from).catch(() => ({}))
+    }
+}
 const groupName = m.isGroup ? groupMetadata.subject || '' : ''
 const participants = m.isGroup ? (groupMetadata.participants || []) : []
 const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : []
@@ -381,6 +388,10 @@ conn.sendPresenceUpdate('recording', m.chat).catch(() => {})
              }
         }
     
+    // Ignored bots/numbers filter — owner can block specific numbers from triggering commands
+    const ignoredNums = db.data.settings[botNumber]?.ignoredBots || []
+    if (isCmd && !isOwner && ignoredNums.includes(senderNumber)) return
+
     ///unavailable and online 
     if (!conn.public) {
             if (!isOwner && !m.key.fromMe) return
