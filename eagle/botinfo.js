@@ -1,85 +1,92 @@
 const fs = require('fs');
 const os = require('os');
 
-function getPluginCount() {
+function countCommands() {
     try {
-        return fs.readdirSync('./eagleplugs').filter(f => f.endsWith('.js')).length;
-    } catch (e) {
-        return 0;
-    }
-}
-
-function getTotalCommands() {
-    try {
-        let total = 0;
-        const handlerText = fs.readFileSync('./eaglehandler.js', 'utf8');
-        total += (handlerText.match(/case '/g) || []).length;
-        const files = fs.readdirSync('./eagleplugs').filter(f => f.endsWith('.js'));
+        const pluginDir = './eagle';
+        const files = fs.readdirSync(pluginDir).filter(f => f.endsWith('.js'));
+        const seen = new Set();
         for (const file of files) {
             try {
-                const plugin = require(`./${file}`);
-                if (plugin && plugin.command) {
-                    total += Array.isArray(plugin.command) ? plugin.command.length : 1;
+                delete require.cache[require.resolve(`${pluginDir}/${file}`)];
+                const p = require(`${pluginDir}/${file}`);
+                if (p && p.command) {
+                    const cmds = Array.isArray(p.command) ? p.command : [p.command];
+                    cmds.forEach(c => seen.add(c));
                 }
-            } catch (err) {}
+            } catch {}
         }
-        return total;
-    } catch (e) {
-        return 'Unknown';
+        return { plugins: files.length, commands: seen.size };
+    } catch {
+        return { plugins: '?', commands: '?' };
     }
 }
 
-function runtime(seconds) {
-    seconds = Number(seconds);
-    var d = Math.floor(seconds / (3600 * 24));
-    var h = Math.floor(seconds % (3600 * 24) / 3600);
-    var m = Math.floor(seconds % 3600 / 60);
-    var s = Math.floor(seconds % 60);
-    var dDisplay = d > 0 ? d + (d == 1 ? ' day, ' : ' days, ') : '';
-    var hDisplay = h > 0 ? h + (h == 1 ? ' hour, ' : ' hours, ') : '';
-    var mDisplay = m > 0 ? m + (m == 1 ? ' minute, ' : ' minutes, ') : '';
-    var sDisplay = s > 0 ? s + (s == 1 ? ' second' : ' seconds') : '';
-    return dDisplay + hDisplay + mDisplay + sDisplay || '0 seconds';
+function fmtUptime(s) {
+    s = Math.floor(s);
+    const d = Math.floor(s / 86400); s %= 86400;
+    const h = Math.floor(s / 3600);  s %= 3600;
+    const m = Math.floor(s / 60);    s %= 60;
+    if (d) return `${d}d ${h}h ${m}m ${s}s`;
+    if (h) return `${h}h ${m}m ${s}s`;
+    return `${m}m ${s}s`;
 }
 
-let eagleplug = async (m, { conn, reply, prefix }) => {
-    const botName = global.botname || 'ZYNEX';
-    const ownerName = global.ownername || 'LORD EAGLE';
-    const ownerNumber = global.owner?.[0] || '254717459770';
-    const botVersion = global.botversion || '1.0.0';
-    const totalCmds = getTotalCommands();
-    const totalPlugs = getPluginCount();
-    const mode = global.public ? 'Public' : 'Private';
-    const prefixChar = prefix || global.prefix || '.';
-    const uptime = runtime(process.uptime());
-    const now = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Nairobi', dateStyle: 'full', timeStyle: 'medium' });
+let eagleplug = async (m, { conn, prefix, sendBtn, trashpic }) => {
+    const botName    = global.botname    || '𝘇𝘆𝗻𝗲𝘅-𝗺𝗱';
+    const ownerName  = global.ownername  || 'Lord Eagle';
+    const ownerNum   = (global.owner?.[0] || '254717459770');
+    const version    = global.botversion || '2.0.0';
+    const mode       = global.public ? '🌍 Public' : '🔒 Private';
+    const pfx        = prefix || global.xprefix || '.';
+    const uptime     = fmtUptime(process.uptime());
+    const { plugins, commands } = countCommands();
+    const mem        = process.memoryUsage();
+    const ramMB      = (mem.rss / 1048576).toFixed(1);
+    const nodeV      = process.version;
+    const now        = new Date().toLocaleString('en-GB', {
+        timeZone: 'Africa/Nairobi',
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
 
-    let msg = `╔══════════════════════════════╗\n`;
-    msg += `║   🤖 *${botName} — PROFILE*\n`;
-    msg += `╠══════════════════════════════╣\n\n`;
+    const caption =
+`╭══〘 *🤖 BOT PROFILE* 〙═⊷
+┃
+┃❍ *Name:* ${botName}
+┃❍ *Version:* v${version}
+┃❍ *Mode:* ${mode}
+┃❍ *Prefix:* [ ${pfx} ]
+┃
+╰══〘 *👑 OWNER* 〙═⊷
+┃
+┃❍ *Name:* ${ownerName}
+┃❍ *Number:* +${ownerNum}
+┃
+╰══〘 *📊 STATS* 〙═⊷
+┃
+┃❍ *Plugins:* ${plugins}
+┃❍ *Commands:* ${commands}+
+┃❍ *Uptime:* ${uptime}
+┃❍ *RAM:* ${ramMB} MB
+┃❍ *Node.js:* ${nodeV}
+┃❍ *Time:* ${now}
+┃
+╰══════════════════⊷`;
 
-    msg += `👤 *IDENTITY*\n`;
-    msg += `│ Name: ${botName}\n`;
-    msg += `│ Version: ${botVersion}\n`;
-    msg += `│ Prefix: ${prefixChar}\n`;
-    msg += `│ Mode: ${mode}\n\n`;
-
-    msg += `👑 *OWNER*\n`;
-    msg += `│ Name: ${ownerName}\n`;
-    msg += `│ Number: +${ownerNumber}\n\n`;
-
-    msg += `📊 *COMMANDS*\n`;
-    msg += `│ Plugins: ${totalPlugs}\n`;
-    msg += `│ Total Commands: ${totalCmds}\n\n`;
-
-    msg += `⏱️ *RUNTIME*\n`;
-    msg += `│ Uptime: ${uptime}\n`;
-    msg += `│ Current Time: ${now}\n\n`;
-
-    msg += `╚══════════════════════════════╝\n`;
-    msg += `_Use ${prefixChar}menu to see all commands_`;
-
-    return reply(msg);
+    return await conn.sendMessage(m.chat, {
+        image: trashpic,
+        caption,
+        contextInfo: {
+            externalAdReply: {
+                title: botName,
+                body: `Developed by ${ownerName}`,
+                sourceUrl: 'https://t.me/Eagle1591',
+                mediaType: 1,
+                renderLargerThumbnail: false,
+            }
+        }
+    }, { quoted: m });
 };
 
 eagleplug.command = ['botinfo', 'info'];
