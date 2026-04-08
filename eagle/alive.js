@@ -42,7 +42,7 @@ let eagleplug = async (m, { conn, prefix }) => {
             `┃❍ *Uptime:* ${uptime}\n` +
             `┃❍ *Owner:* ${ownerName}\n` +
             `┃❍ *Plugins:* ${Object.keys(global.plugins || {}).length || '170'}+\n` +
-            `┃❍ *Prefix:* [ ${(global.xprefix || ['p']).join(' | ')} ]\n` +
+            `┃❍ *Prefix:* [ ${prefix || global.xprefix || '.'} ]\n` +
             `╰══════════════════⊷\n` +
             `> 𝗕𝘆 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘`,
         contextInfo: {

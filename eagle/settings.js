@@ -6,8 +6,8 @@
 let eagleplug = async (m, { conn, reply, isOwner }) => {
     if (!isOwner) return reply('❌ This command is only for the Bot Owner.');
     
-    const botNumber = conn.decodeJid(conn.user.id);
-    const s = global.db.data.settings[botNumber];
+    const botNumber = conn.decodeJid ? conn.decodeJid(conn.user.id) : conn.user.id;
+    const s = (global.db?.data?.settings || {})[botNumber] || {};
     
     let msg = `⚙️ *BOT SETTINGS*\n`;
     msg += `━━━━━━━━━━━━━━━━━━━━━\n\n`;
