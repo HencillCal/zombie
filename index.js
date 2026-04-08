@@ -69,6 +69,13 @@ console.log("Token Loaded:", BOT_TOKEN ? "✅ Yes" : "❌ No");
 const adminFilePath = './adminID.json';
 let OWNER_ID = settings.OWNER_ID
 const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+bot.on('polling_error', (err) => {
+    if (err.message && err.message.includes('409 Conflict')) {
+        console.warn('[Telegram] 409 Conflict: Another instance is running (VPS). Telegram polling paused here.');
+    } else {
+        console.error('[Telegram] Polling error:', err.message);
+    }
+});
 const pairingCodes = new NodeCache({ stdTTL: 3600, checkperiod: 600 });
 const requestLimits = new NodeCache({ stdTTL: 120, checkperiod: 60 }); // Store request counts for 2 minutes
 let connectedUsers = {}; // Maps chat IDs to phone numbers

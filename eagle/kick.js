@@ -23,7 +23,7 @@ let eagleplug = async (m, { isOwner, text, conn, reply, isAdmins, prefix, comman
     }
 };
 
-eagleplug.help = ['kik'];
+eagleplug.help = ['kick'];
 eagleplug.tags = ['kick'];
-eagleplug.command = ['remove'];
+eagleplug.command = ['kick', 'remove'];
 module.exports = eagleplug;

@@ -11,7 +11,7 @@ let eagleplug = async (m, { isOwner, conn, reply, isAdmins }) => {
         .catch(() => reply(S('⚠️ Revoke Failed', ['*Reason:* Could not reset the invite link.'])));
 };
 
-eagleplug.help = ['restrict'];
-eagleplug.tags = ['reset'];
+eagleplug.help = ['revoke'];
+eagleplug.tags = ['group'];
 eagleplug.command = ['revoke'];
 module.exports = eagleplug;
