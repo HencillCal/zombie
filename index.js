@@ -263,7 +263,21 @@ conn.public = true
                     });
                 }, delay);
             } else {
-                console.log(`[${phoneNumber}] Session logged out. Not reconnecting.`);
+                console.log(`[${phoneNumber}] Session logged out. Cleaning up session folder...`);
+                try {
+                    const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+                    if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true });
+                    // Remove from connectedUsers tracking
+                    for (const [chatId, sessions] of Object.entries(connectedUsers)) {
+                        connectedUsers[chatId] = sessions.filter(s => s.phoneNumber !== phoneNumber);
+                        if (connectedUsers[chatId].length === 0) delete connectedUsers[chatId];
+                    }
+                    saveConnectedUsers();
+                    activeWASessions.delete(phoneNumber);
+                    console.log(`[${phoneNumber}] Session folder deleted successfully.`);
+                } catch (e) {
+                    console.error(`[${phoneNumber}] Failed to delete session folder:`, e.message);
+                }
             }
         }
     });
