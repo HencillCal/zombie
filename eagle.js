@@ -116,6 +116,15 @@ let chats = global.db.data.chats[from]
         if (!('antitagadmin' in chats)) chats.antitagadmin = false
         if (!('antipromote' in chats)) chats.antipromote = false
         if (!('antidemote' in chats)) chats.antidemote = false
+        if (!('antibadword' in chats)) chats.antibadword = false
+        if (!('badwords' in chats)) chats.badwords = []
+        if (!('antiflood' in chats)) chats.antiflood = false
+        if (!('antifloodMax' in chats)) chats.antifloodMax = 5
+        if (!('antifloodTime' in chats)) chats.antifloodTime = 5
+        if (!('antifloodAction' in chats)) chats.antifloodAction = 'warn'
+        if (!('antifake' in chats)) chats.antifake = false
+        if (!('antifakeCode' in chats)) chats.antifakeCode = ''
+        if (!('antiviewonce' in chats)) chats.antiviewonce = false
                } else global.db.data.chats[from] = {
                   antilinkgc: false,
                   antilink: false,
@@ -126,6 +135,15 @@ let chats = global.db.data.chats[from]
                   antitagadmin: false,
                   antipromote: false,
                   antidemote: false,
+                  antibadword: false,
+                  badwords: [],
+                  antiflood: false,
+                  antifloodMax: 5,
+                  antifloodTime: 5,
+                  antifloodAction: 'warn',
+                  antifake: false,
+                  antifakeCode: '',
+                  antiviewonce: false,
                }
     if (db.data.chats[m.chat].antilinkgc) {
             if (budy.match(`chat.whatsapp.com`)) {
@@ -200,6 +218,64 @@ if (isOwner) return m.reply(bvl)
                 await conn.sendMessage(m.chat, { delete: { remoteJid: m.chat, fromMe: false, id: m.key.id, participant: m.key.participant } }).catch(() => {});
                 conn.sendMessage(from, { text: `⚠️ @${m.sender.split('@')[0]} You are not allowed to tag admins here.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
             }
+        }
+    }
+
+    // Antibadword enforcement — delete messages containing banned words
+    if (m.isGroup && !isAdmins && !isOwner && !m.key.fromMe && db.data.chats[m.chat]?.antibadword) {
+        const badwords = db.data.chats[m.chat].badwords || [];
+        if (badwords.length > 0 && budy) {
+            const bodyLower = budy.toLowerCase();
+            const found = badwords.find(w => bodyLower.includes(w.toLowerCase()));
+            if (found) {
+                await conn.sendMessage(m.chat, { delete: { remoteJid: m.chat, fromMe: false, id: m.key.id, participant: m.key.participant } }).catch(() => {});
+                conn.sendMessage(from, { text: `🚫 @${m.sender.split('@')[0]} Bad word detected. Message deleted.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
+            }
+        }
+    }
+
+    // Antiflood enforcement — limit message rate per sender
+    if (m.isGroup && !isAdmins && !isOwner && !m.key.fromMe && db.data.chats[m.chat]?.antiflood) {
+        const chat = db.data.chats[m.chat];
+        const floodMax    = chat.antifloodMax    || 5;
+        const floodTime   = (chat.antifloodTime  || 5) * 1000;
+        const floodAction = chat.antifloodAction || 'warn';
+        if (!global._floodMap) global._floodMap = new Map();
+        const fkey = `${m.chat}:${m.sender}`;
+        const now  = Date.now();
+        const times = (global._floodMap.get(fkey) || []).filter(t => now - t < floodTime);
+        times.push(now);
+        global._floodMap.set(fkey, times);
+        if (times.length >= floodMax) {
+            global._floodMap.delete(fkey);
+            if (floodAction === 'kick' && isBotAdmins) {
+                await conn.groupParticipantsUpdate(m.chat, [m.sender], 'remove').catch(() => {});
+                conn.sendMessage(from, { text: `🚫 @${m.sender.split('@')[0]} was kicked for flooding.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
+            } else {
+                conn.sendMessage(from, { text: `⚠️ @${m.sender.split('@')[0]} Slow down! You are sending messages too fast.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
+            }
+        }
+    }
+
+    // Antiviewonce enforcement — auto-reveal view-once media in groups
+    if (m.isGroup && !m.key.fromMe && db.data.chats[m.chat]?.antiviewonce) {
+        const voImage = m.message?.viewOnceMessage?.message?.imageMessage ||
+                        (m.message?.imageMessage?.viewOnce ? m.message.imageMessage : null);
+        const voVideo = m.message?.viewOnceMessage?.message?.videoMessage ||
+                        (m.message?.videoMessage?.viewOnce ? m.message.videoMessage : null);
+        const voMedia = voImage || voVideo;
+        if (voMedia) {
+            try {
+                const mediaType = voImage ? 'image' : 'video';
+                const stream = await downloadContentFromMessage(voMedia, mediaType);
+                let buf = Buffer.from([]);
+                for await (const chunk of stream) buf = Buffer.concat([buf, chunk]);
+                await conn.sendMessage(from, {
+                    [mediaType]: buf,
+                    caption: `👁️ *View-Once Revealed*\nFrom: @${m.sender.split('@')[0]}`,
+                    contextInfo: { mentionedJid: [m.sender] }
+                }, { quoted: m });
+            } catch (_) {}
         }
     }
 

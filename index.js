@@ -331,6 +331,20 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
                     }).catch(() => {});
                 }
             }
+
+            // Antifake enforcement — remove members with foreign country codes on join
+            if (action === 'add' && chat.antifake && chat.antifakeCode) {
+                for (const jid of participants) {
+                    const num = jid.split('@')[0];
+                    if (!num.startsWith(chat.antifakeCode)) {
+                        await conn.groupParticipantsUpdate(id, [jid], 'remove').catch(() => {});
+                        await conn.sendMessage(id, {
+                            text: `🌍 *Anti-Fake* active!\n\n@${num} was removed. Only numbers with country code *+${chat.antifakeCode}* are allowed.`,
+                            contextInfo: { mentionedJid: [jid] }
+                        }).catch(() => {});
+                    }
+                }
+            }
         } catch (e) {
             console.error('[group-participants.update]', e.message);
         }
