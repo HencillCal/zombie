@@ -75,10 +75,19 @@ let eagleplug = async (m, { conn, reply, sendBtn, command, args, q, prefix, isOw
     // ── autoread ─────────────────────────────────────────────────────
     if (command === 'autoread') {
         if (!isOwner) return reply(global.mess?.owner || '❌ Owner only.');
-        if (!args[0]) return reply(S('👁️ Auto Read', [`*Usage:* ${prefix}autoread on/off`]));
+        if (!args[0]) return reply(S('👁️ Auto Read', [`*Usage:* ${prefix}autoread on/off`, `*Status:* ${setting.autoread ? 'ON' : 'OFF'}`]));
         if (args[0] !== 'on' && args[0] !== 'off') return reply('Use on or off');
-        setting.autoRead = args[0] === 'on';
+        setting.autoread = args[0] === 'on';
         return reply(S('✅ Auto Read', [`*Status:* ${args[0].toUpperCase()}`, '*Info:* Bot will auto-read all messages when ON']));
+    }
+
+    // ── autorecording ────────────────────────────────────────────────
+    if (command === 'autorecording' || command === 'autorecord') {
+        if (!isOwner) return reply(global.mess?.owner || '❌ Owner only.');
+        if (!args[0]) return reply(S('🎙️ Auto Recording', [`*Usage:* ${prefix}autorecording on/off`, `*Status:* ${setting.autoRecord ? 'ON' : 'OFF'}`]));
+        if (args[0] !== 'on' && args[0] !== 'off') return reply('Use on or off');
+        setting.autoRecord = args[0] === 'on';
+        return reply(S('✅ Auto Recording', [`*Status:* ${args[0].toUpperCase()}`, '*Info:* Bot will appear as recording audio when ON']));
     }
 
     // ── listgc ────────────────────────────────────────────────────────
