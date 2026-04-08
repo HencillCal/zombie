@@ -20,12 +20,15 @@ let eagleplug = async (m, { conn, reply, command, q, args, isOwner, isGroupOwner
     }
     if (command === 'tagall') {
         if (!isGroup) return groupOnly();
-        if (!isGroupOwner) return adminOnly();
-        const teks = `*👥 Tag All*\n\n@${m.chat}\n\nMessage: ${q || 'no message'}`;
+        const mentions = participants.map(a => a.id);
+        const text = q || 'no message';
+        const numbered = mentions.map((j, i) => `┃ ${i + 1}. @${j.split('@')[0]}`).join('\n');
+        const teks = `╭══〘 *👥 TAG ALL* 〙═⊷\n┃❍ ${text}\n┃❍ *Members:* ${mentions.length}\n╰══════════════════\n${numbered}`;
         return conn.sendMessage(m.chat, {
             text: teks,
+            mentions,
             contextInfo: {
-                mentionedJid: participants.map(a => a.id),
+                mentionedJid: mentions,
                 groupMentions: [{ groupJid: m.chat, groupSubject: 'everyone' }],
             },
         }, { quoted: m });

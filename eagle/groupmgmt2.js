@@ -21,29 +21,28 @@ let eagleplug = async (m, { conn, reply, sendBtn, command, args, q, prefix, isOw
     // ── tag / mentionall / totag / pingtag ────────────────────────────
     if (['tag', 'mentionall', 'totag', 'pingtag'].includes(command)) {
         if (!m.isGroup) return reply(global.mess?.OnlyGrup || '❌ Group only.');
-        if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
         const members = participants || groupMetadata?.participants || [];
         const mentions = members.map(p => p.id || p.jid);
         const text = q || setting?.tagMessage || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} — Tagging Everyone`;
-        const body = `╭══〘 *📢 TAG ALL* 〙═⊷\n┃❍ ${text}\n┃❍ *Members:* ${mentions.length}\n╰══════════════════\n${mentions.map(j => `@${j.split('@')[0]}`).join(' ')}`;
+        const numbered = mentions.map((j, i) => `┃ ${i + 1}. @${j.split('@')[0]}`).join('\n');
+        const body = `╭══〘 *📢 TAG ALL* 〙═⊷\n┃❍ ${text}\n┃❍ *Members:* ${mentions.length}\n╰══════════════════\n${numbered}`;
         return conn.sendMessage(from, { text: body, mentions }, { quoted: m });
     }
 
     // ── tagadmins / tagadmin / mentionadmins ─────────────────────────
     if (['tagadmins', 'tagadmin', 'mentionadmins'].includes(command)) {
         if (!m.isGroup) return reply(global.mess?.OnlyGrup || '❌ Group only.');
-        if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
         const admins = (groupMetadata?.participants || []).filter(p => p.admin).map(p => p.id || p.jid);
         if (!admins.length) return reply(S('⚠️ No Admins', ['*Reason:* No admins found in this group.']));
         const text = q || 'Attention Admins!';
-        const body = `╭══〘 *👑 TAG ADMINS* 〙═⊷\n┃❍ ${text}\n┃❍ *Admins:* ${admins.length}\n╰══════════════════\n${admins.map(j => `@${j.split('@')[0]}`).join(' ')}`;
+        const numbered = admins.map((j, i) => `┃ ${i + 1}. @${j.split('@')[0]}`).join('\n');
+        const body = `╭══〘 *👑 TAG ADMINS* 〙═⊷\n┃❍ ${text}\n┃❍ *Admins:* ${admins.length}\n╰══════════════════\n${numbered}`;
         return conn.sendMessage(from, { text: body, mentions: admins }, { quoted: m });
     }
 
     // ── htag / silent / hidetag ───────────────────────────────────────
     if (['htag', 'silent'].includes(command)) {
         if (!m.isGroup) return reply(global.mess?.OnlyGrup || '❌ Group only.');
-        if (!isGroupOwner) return reply(global.mess?.admin || '❌ Admin only.');
         const members = (groupMetadata?.participants || []).map(p => p.id || p.jid);
         const text = q || ' ';
         return conn.sendMessage(from, { text, mentions: members }, { quoted: m });
