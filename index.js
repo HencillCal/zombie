@@ -192,14 +192,19 @@ conn.decodeJid = (jid) => {
         await saveCreds();
         console.log(`Session credentials reloaded successfully for ${phoneNumber}!`);
     } else {
-        // If not registered, generate a pairing code
-        if (telegramChatId) {
+        // Only generate a pairing code on the very first connection attempt — never on reconnects
+        if (telegramChatId && reconnectCount === 0) {
             setTimeout(async () => {
-                let code = await conn.requestPairingCode(phoneNumber);
-                code = code?.match(/.{1,4}/g)?.join("-") || code;
-                pairingCodes.set(code, { count: 0, phoneNumber });
-                bot.sendMessage(telegramChatId, `Your Pairing Code for ${phoneNumber}: ${code}`);
-                console.log(`Your Pairing Code for ${phoneNumber}: ${code}`);
+                try {
+                    let code = await conn.requestPairingCode(phoneNumber);
+                    code = code?.match(/.{1,4}/g)?.join("-") || code;
+                    pairingCodes.set(code, { count: 0, phoneNumber });
+                    bot.sendMessage(telegramChatId, `Your Pairing Code for ${phoneNumber}: ${code}`);
+                    console.log(`Your Pairing Code for ${phoneNumber}: ${code}`);
+                } catch (e) {
+                    console.error(`[${phoneNumber}] Failed to generate pairing code:`, e.message);
+                    bot.sendMessage(telegramChatId, `⚠️ Failed to generate pairing code for ${phoneNumber}. Please try /connect again.`);
+                }
             }, 3000);
         }
     }
