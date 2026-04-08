@@ -23,7 +23,7 @@ const sections_data = {
     },
     'menu_tool': {
         short: 'tool', emoji: '⚡', title: '𝐆𝐄𝐓/𝐓𝐎𝐎𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['translate', 'tr', 'trt', 'setlang', 'swntoen', 'swtoen', 'stoeng', 'entosw', 'engtos', 'kiswahili', 'english', 'google', 'gsearch', 'gethtml', 'getpp', 'getplugin', 'getp', 'gp', 'getplugins', 'save', 'gitclone', 'weather', 'shorturl', 'short', 'enc', 'encrypt', 'idch', 'cekidch', 'dev', 'removebg', 'rmbg', 'canvas', 'qrcode', 'readqr', 'qr', 'carbon', 'countrycode', 'country', 'callingcode', 'dialcode', 'countryinfo', 'tourl', 'mediaurl', 'upload', 'calc', 'calculate', 'math', 'iplookup', 'geoip', 'mylocation', 'myip', 'serverip', 'dns', 'dnslookup', 'nslookup', 'portscan', 'portcheck', 'netping', 'netmenu', 'networkmenu', 'httpping', 'tts', 'speak', 'texttospeech', 'python', 'py', 'js', 'javascript', 'c++', 'cpp', 'compile-c']
+        commands: ['translate', 'tr', 'trt', 'setlang', 'swntoen', 'swtoen', 'stoeng', 'entosw', 'engtos', 'kiswahili', 'english', 'google', 'gsearch', 'gethtml', 'getpp', 'getplugin', 'getp', 'gp', 'getplugins', 'save', 'gitclone', 'weather', 'shorturl', 'short', 'enc', 'encrypt', 'idch', 'cekidch', 'dev', 'removebg', 'rmbg', 'canvas', 'qrcode', 'readqr', 'qr', 'carbon', 'countrycode', 'country', 'callingcode', 'dialcode', 'countryinfo', 'tourl', 'mediaurl', 'upload', 'calc', 'calculate', 'math', 'iplookup', 'geoip', 'mylocation', 'myip', 'serverip', 'dns', 'dnslookup', 'nslookup', 'portscan', 'portcheck', 'netping', 'netmenu', 'networkmenu', 'httpping', 'tts', 'speak', 'texttospeech', 'python', 'py', 'js', 'javascript', 'c++', 'cpp', 'compile-c', 'currency', 'exchange', 'setdaily', 'dailyschedule', 'schedulepost', 'grammarcheck']
     },
     'menu_ephoto': {
         short: 'photo', emoji: '🩸', title: '𝐏𝐇𝐎𝐓𝐎/𝐈𝐌𝐀𝐆𝐄 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
@@ -31,7 +31,7 @@ const sections_data = {
     },
     'menu_fun': {
         short: 'fun', emoji: '🤠', title: '𝐅𝐔𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['truth', 'dare', 'joke', 'jokes', 'meme', 'memes', 'quote', 'quotes', 'fact', 'randomfact', '8ball', 'wyr', 'wouldyourather', 'compliment', 'advice', 'catfact', 'pickupline', 'ship', 'match', 'cry', 'kill', 'happy', 'hug', 'lick', 'pat', 'bite', 'kiss', 'bully', 'bonk', 'poke', 'slap', 'wink', 'dance', 'cuddle', 'cringe', 'blush', 'smile', 'shinobu', 'handhold', 'highfive', 'wave', 'nom', 'feed', 'meow', 'woof', 'lizard', 'spank', 'tickle', 'fox_girl', 'avatar', 'goose', 'gecg', 'fancy', 'fancytext', 'fancymenu', 'loveletters', 'loveletter', 'lovemsg', 'lovemenu', 'thanks', 'thanksgiving', 'thanxgiving', 'thankyou', 'thanksmenu']
+        commands: ['truth', 'dare', 'joke', 'jokes', 'meme', 'memes', 'quote', 'quotes', 'fact', 'randomfact', '8ball', 'wyr', 'wouldyourather', 'compliment', 'advice', 'catfact', 'pickupline', 'ship', 'match', 'cry', 'kill', 'happy', 'hug', 'lick', 'pat', 'bite', 'kiss', 'bully', 'bonk', 'poke', 'slap', 'wink', 'dance', 'cuddle', 'cringe', 'blush', 'smile', 'shinobu', 'handhold', 'highfive', 'wave', 'nom', 'feed', 'meow', 'woof', 'lizard', 'spank', 'tickle', 'fox_girl', 'avatar', 'goose', 'gecg', 'fancy', 'fancytext', 'fancymenu', 'bold', 'italic', 'bolditalic', 'double', 'script', 'fraktur', 'mono', 'smallcaps', 'circle', 'loveletters', 'loveletter', 'lovemsg', 'lovemenu', 'thanks', 'thanksgiving', 'thanxgiving', 'thankyou', 'thanksmenu']
     },
     'menu_football': {
         short: 'foot', emoji: '⚽', title: '𝐅𝐎𝐎𝐓𝐁𝐀𝐋𝐋 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
@@ -52,6 +52,30 @@ const sections_data = {
     'menu_religion': {
         short: 'religion', emoji: '📖', title: '𝐑𝐄𝐋𝐈𝐆𝐈𝐎𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
         commands: ['bible', 'verse', 'findverse', 'bsearch', 'searchbible', 'biblesearch', 'bverse', 'hymnal', 'sdahymn', 'hymnbook', 'hymn', 'adventisthymn', 'quran', 'muslim', 'surah', 'alquran', 'quranread', 'ayah', 'mp3quran', 'audiosurah']
+    },
+    'menu_anime': {
+        short: 'anime', emoji: '🎌', title: '𝐀𝐍𝐈𝐌𝐄 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['animenews', 'animesearch', 'animefind', 'animefinder']
+    },
+    'menu_education': {
+        short: 'edu', emoji: '📚', title: '𝐄𝐃𝐔𝐂𝐀𝐓𝐈𝐎𝐍 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['fruit', 'randompoem', 'grammarcheck', 'chemistry', 'booksearch', 'kcse']
+    },
+    'menu_movies': {
+        short: 'movies', emoji: '🎬', title: '𝐌𝐎𝐕𝐈𝐄𝐒 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
+        commands: ['moviesearch', 'movieinfo', 'moviemax', 'movie', 'movietrend', 'movietrending', 'actorsearch', 'movietrailer', 'dramabox', 'dramaboxsearch']
+    },
+    'menu_newske': {
+        short: 'newske', emoji: '🗞️', title: '𝐊𝐄𝐍𝐘𝐀 𝐍𝐄𝐖𝐒',
+        commands: ['citizennews', 'ntvnews', 'kbcnews', 'technews', 'kenyans', 'kenyansearch', 'sportnews']
+    },
+    'menu_random': {
+        short: 'random', emoji: '🎲', title: '𝐑𝐀𝐍𝐃𝐎𝐌 𝐂𝐎𝐍𝐓𝐄𝐍𝐓',
+        commands: ['randomvideo', 'ncsmusic', 'inspirobot', 'randomfact', 'randompoem']
+    },
+    'menu_search2': {
+        short: 'search', emoji: '🔍', title: '𝐒𝐄𝐀𝐑𝐂𝐇 𝐓𝐎𝐎𝐋𝐒',
+        commands: ['imgsearch', 'bingsearch', 'bravesearch', 'tgsearch', 'wagroupsearch', 'apksearch', 'ttstory', 'ttuserpost', 'instauser', 'tweetssearch', 'tweetposts', 'stickerpack', 'tgstickerpack']
     }
 };
 
