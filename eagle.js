@@ -51,8 +51,9 @@ const { smsg, fetchJson, getBuffer, fetchBuffer, getGroupAdmins, TelegraPh, isUr
 const budy = (typeof m.text === 'string') ? m.text : '';
 // Resolve sender first so we can look up their personal prefix
 const sender = m.key.fromMe ? (conn.user.id.split(':')[0]+'@s.whatsapp.net' || conn.user.id) : (m.key.participant || m.key.remoteJid)
-const botNumber = conn.user.id.split(':')[0];
-const senderNumber = sender.split('@')[0]
+// Always strip domain AND device suffix to get bare number
+const botNumber = conn.user.id.split('@')[0].split(':')[0];
+const senderNumber = sender.split('@')[0].split(':')[0]
 // Per-user prefix: each user can have their own prefix that doesn't affect others
 const prefix = getUserPrefix(senderNumber) || global.xprefix;
 const isCmd = body.startsWith(prefix);
@@ -65,7 +66,7 @@ const isNumber = x => typeof x === 'number' && !isNaN(x)
 const formatJid = num => num.replace(/[^0-9]/g, '') + "@s.whatsapp.net";
 const isPremium = isOwner|| premuser.map(u => formatJid(u.id)).includes(m.sender);
 const pushname = m.pushName || `${senderNumber}`
-const isBot = botNumber.includes(senderNumber)
+const isBot = senderNumber === botNumber
 const quoted = m.quoted ? m.quoted : m
 const mime = (quoted.msg || quoted).mimetype || ''
 const qmsg = (quoted.msg || quoted)
@@ -73,9 +74,11 @@ const groupMetadata = m.isGroup ? await conn.groupMetadata(from).catch(() => ({}
 const groupName = m.isGroup ? groupMetadata.subject || '' : ''
 const participants = m.isGroup ? (groupMetadata.participants || []) : []
 const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : []
+// Normalize both sides: strip domain + device suffix for reliable comparison
 const isBotAdmins = m.isGroup ? groupAdmins.some(jid => jid.split('@')[0].split(':')[0] === botNumber) : false
-const senderNum = m.sender ? m.sender.split('@')[0].split(':')[0] : ''
+const senderNum = (m.sender || sender || '').split('@')[0].split(':')[0]
 const isAdmins = m.isGroup ? groupAdmins.some(jid => jid.split('@')[0].split(':')[0] === senderNum) : false
+if (m.isGroup && isCmd) console.log('[ADMIN-DEBUG]', { botNumber, senderNum, groupAdmins: groupAdmins.map(j => j.split('@')[0].split(':')[0]), isBotAdmins, isAdmins })
 // isGroupOwner: global owner OR bot number OR group admin in this group
 const isGroupOwner = isOwner || (m.isGroup && isAdmins)
 // isMainOwner: ONLY the configured owner number (254717459770) — never the bot number
