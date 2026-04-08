@@ -78,5 +78,37 @@
         "lastKnownPresence": "recording"
       }
     }
+  },
+  "120363405437457423@g.us": {
+    "id": "120363405437457423@g.us",
+    "presences": {
+      "75884119765232@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "103023967785096@lid": {
+    "id": "103023967785096@lid",
+    "presences": {
+      "103023967785096@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "120363362839073981@g.us": {
+    "id": "120363362839073981@g.us",
+    "presences": {
+      "43113670250666@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
+  },
+  "120363422125094549@g.us": {
+    "id": "120363422125094549@g.us",
+    "presences": {
+      "150805663477809@lid": {
+        "lastKnownPresence": "composing"
+      }
+    }
   }
 }
