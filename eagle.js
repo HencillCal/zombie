@@ -185,7 +185,7 @@ if (isOwner) return m.reply(bvl)
         if (db.data.chats[m.chat].warn && db.data.chats[m.chat].warn[m.sender]) {
       const warnings = db.data.chats[m.chat].warn[m.sender]
 
-      if (warnings >= setting.warnCount) {
+      if (warnings >= (db.data.settings[botNumber]?.warnCount || 3)) {
         if (!isBotAdmins || isAdmins || isOwner) return
 
         await conn.sendMessage(m.chat, {
