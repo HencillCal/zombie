@@ -87,6 +87,7 @@ const requestLimits = new NodeCache({ stdTTL: 120, checkperiod: 60 }); // Store 
 let connectedUsers = {}; // Maps chat IDs to phone numbers
 const activeWASessions = new Set(); // Tracks currently live WA connections
 const activeConns = new Map(); // Maps phoneNumber → live conn object
+const pairingCallbacks = new Map(); // Maps phoneNumber → { onPairingCode, onConnected, onPairingFailed, onLoggedOut }
 const pendingBroadcasts = new Map(); // Stores pending broadcast confirmations
 const pendingConnections = new Map(); // Tracks /connect timeouts per chatId
 const trashdev = '254788460895@s.whatsapp.net';
@@ -200,11 +201,21 @@ conn.decodeJid = (jid) => {
                     let code = await conn.requestPairingCode(phoneNumber);
                     code = code?.match(/.{1,4}/g)?.join("-") || code;
                     pairingCodes.set(code, { count: 0, phoneNumber });
-                    bot.sendMessage(telegramChatId, `Your Pairing Code for ${phoneNumber}: ${code}`);
                     console.log(`Your Pairing Code for ${phoneNumber}: ${code}`);
+                    const _pcb = pairingCallbacks.get(phoneNumber);
+                    if (_pcb?.onPairingCode) {
+                        _pcb.onPairingCode(code);
+                    } else if (telegramChatId) {
+                        bot.sendMessage(telegramChatId, `Your Pairing Code for ${phoneNumber}: ${code}`);
+                    }
                 } catch (e) {
                     console.error(`[${phoneNumber}] Failed to generate pairing code:`, e.message);
-                    bot.sendMessage(telegramChatId, `⚠️ Failed to generate pairing code for ${phoneNumber}. Please try /connect again.`);
+                    const _pcb = pairingCallbacks.get(phoneNumber);
+                    if (_pcb?.onPairingFailed) {
+                        _pcb.onPairingFailed(e);
+                    } else if (telegramChatId) {
+                        bot.sendMessage(telegramChatId, `⚠️ Failed to generate pairing code for ${phoneNumber}. Please try /connect again.`);
+                    }
                 }
             }, 3000);
         }
@@ -217,6 +228,8 @@ conn.public = true
             await saveCreds();
             activeWASessions.add(phoneNumber);
             activeConns.set(phoneNumber, conn);
+            const _ocb = pairingCallbacks.get(phoneNumber);
+            if (_ocb?.onConnected) _ocb.onConnected(conn);
             // Clear any pending connect timeout for this number
             if (pendingConnections.has(phoneNumber)) {
                 clearTimeout(pendingConnections.get(phoneNumber));
@@ -283,6 +296,9 @@ conn.public = true
                     saveConnectedUsers();
                     activeWASessions.delete(phoneNumber);
                     console.log(`[${phoneNumber}] Session folder deleted successfully.`);
+                    const _lcb = pairingCallbacks.get(phoneNumber);
+                    if (_lcb?.onLoggedOut) _lcb.onLoggedOut();
+                    pairingCallbacks.delete(phoneNumber);
                 } catch (e) {
                     console.error(`[${phoneNumber}] Failed to delete session folder:`, e.message);
                 }
@@ -853,384 +869,586 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
     return conn;
 
 }
-bot.onText(/\/broadcast (.+)/, async (msg, match) => {
-  const chatId = msg.chat.id;
-  const senderId = msg.from.id.toString();
-  const message = match[1];
+// ═══════════════════════════════════════════════════════════════════════════
+// TELEGRAM UI — ZYNEX-MD Bot Linker
+// ═══════════════════════════════════════════════════════════════════════════
 
-  if (senderId !== String(OWNER_ID)) {
-    return bot.sendMessage(chatId, '⛔ This command is restricted to the bot owner only.');
-  }
+const userState = {};
+const BANNER_IMG = path.join(__dirname, 'library/media/connect.jpg');
 
-  // Count recipients
-  const recipientIds = Object.keys(connectedUsers);
-  const bcId = `${senderId}_${Date.now()}`;
-  pendingBroadcasts.set(bcId, { message, senderId });
+function isOwnerTG(tgId) { return String(tgId) === String(OWNER_ID); }
 
-  return bot.sendMessage(chatId,
-    `╭══〘 *📢 BROADCAST CONFIRM* 〙═⊷\n┃❍ *Recipients:* ${recipientIds.length} Telegram user(s)\n┃❍ *Message Preview:*\n┃❍ ${message.slice(0, 200)}${message.length > 200 ? '...' : ''}\n╰══════════════════\n\nConfirm broadcast?`,
-    {
-      parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [[
-          { text: '✅ Send Now', callback_data: `bc_confirm~${bcId}` },
-          { text: '❌ Cancel',   callback_data: `bc_cancel~${bcId}` },
-        ]]
-      }
+function mainMenuKb(tgId) {
+    const rows = [
+        [{ text: '⚡ Link My WhatsApp', callback_data: 'link' }],
+        [{ text: '📖 How It Works', callback_data: 'help' }, { text: '💬 Contact Owner', callback_data: 'contact' }],
+        [{ text: '📱 My Sessions', callback_data: 'my_sessions' }],
+        [{ text: '🌐 Website', url: 'https://website.lordeagle.tech' }, { text: '👨‍💻 GitHub', url: 'https://github.com/lordeagle-tech/zynexv2' }]
+    ];
+    if (isOwnerTG(tgId)) {
+        rows.splice(3, 0,
+            [{ text: '📊 All Sessions', callback_data: 'owner_all_sessions' }, { text: '⏱️ All Runtimes', callback_data: 'owner_all_runtimes' }],
+            [{ text: '🗑️ Clear All Sessions', callback_data: 'owner_clear_all_ask' }]
+        );
     }
-  );
-});
-
-// Handle /connect command
-bot.onText(/\/connect(?: (\d+))?/, async (msg, match) => {
-  const chatId = msg.chat.id;
-  const phoneNumber = match[1];
-
-  if (!phoneNumber) {
-    return bot.sendMessage(chatId, '⚠️ Please provide a phone number.\nExample: /connect 254712345678');
-  }
-
-  // Block if number is already owned by a DIFFERENT Telegram user
-  const existingOwner = getSessionOwner(phoneNumber);
-  if (existingOwner && existingOwner !== String(chatId)) {
-    return bot.sendMessage(chatId, `⛔ *${phoneNumber}* is already linked by another user. You cannot connect it.`, { parse_mode: 'Markdown' });
-  }
-
-  // Block if already connected by this same user
-  const isAlreadyMine = connectedUsers[chatId] && connectedUsers[chatId].some(u => u.phoneNumber === phoneNumber);
-  if (isAlreadyMine) {
-    return bot.sendMessage(chatId, `ℹ️ *${phoneNumber}* is already connected under your account. Use /delsession to remove it first.`, { parse_mode: 'Markdown' });
-  }
-
-  const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
-
-  // Cancel any previous pending connect for the same number
-  if (pendingConnections.has(phoneNumber)) {
-    clearTimeout(pendingConnections.get(phoneNumber));
-  }
-
-  // Set a 2-minute timeout — if WA doesn't connect, clean up
-  const connectTimeout = setTimeout(() => {
-    if (!activeWASessions.has(phoneNumber)) {
-      bot.sendMessage(chatId,
-        `⏰ *Connection timed out* for \`${phoneNumber}\`.\nThe pairing code was not used within 2 minutes.\nPlease run /connect again if you still want to connect.`,
-        { parse_mode: 'Markdown' }
-      );
-      // Clean up the session folder so it doesn't persist as a ghost session
-      const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
-      try { if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true }); } catch (_) {}
-    }
-    pendingConnections.delete(phoneNumber);
-  }, 2 * 60 * 1000);
-  pendingConnections.set(phoneNumber, connectTimeout);
-
-  if (!fs.existsSync(sessionPath)) {
-    fs.mkdirSync(sessionPath, { recursive: true });
-    console.log(`Session directory created for ${phoneNumber}.`);
-    bot.sendMessage(chatId, `✅ Session created for *${phoneNumber}*. Generating pairing code...\n⏰ You have *2 minutes* to scan/enter the code.`, { parse_mode: 'Markdown' });
-    startWhatsAppBot(phoneNumber, chatId).catch(err => {
-      console.log('Error:', err);
-      bot.sendMessage(chatId, '❌ An error occurred while connecting. Please try again.');
-    });
-  } else {
-    bot.sendMessage(chatId, `ℹ️ A session for *${phoneNumber}* already exists. Reconnecting...`, { parse_mode: 'Markdown' });
-    startWhatsAppBot(phoneNumber, chatId).catch(err => {
-      console.log('Error:', err);
-      bot.sendMessage(chatId, '❌ An error occurred while reconnecting. Please try again.');
-    });
-  }
-});
-function formatRuntime(seconds) {
-  const pad = (s) => (s < 10 ? '0' + s : s);
-  const hrs = Math.floor(seconds / 3600);
-  const mins = Math.floor((seconds % 3600) / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`;
+    return { inline_keyboard: rows };
 }
- //Handle /runtime command      
-bot.onText(/\/runtime/, async (msg) => {
-  const chatId = msg.chat.id;
-  if (String(msg.from.id) !== String(OWNER_ID)) {
-    return bot.sendMessage(chatId, '⛔ This command is restricted to the bot owner only.');
-  }
-  const uptime = Math.floor((Date.now() - startTime) / 1000);
-  bot.sendMessage(chatId, `⚡ Bot has been running for: *${formatRuntime(uptime)}*`, { parse_mode: 'Markdown' });
-});
-// Handle /delsession command
-bot.onText(/\/delsession (\d+)/, async (msg, match) => {
-  const chatId = msg.chat.id;
-  const phoneNumber = match[1];
-  const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
 
-  try {
-    const sessionExists = fs.existsSync(sessionPath);
-    const connExists = activeConns.has(phoneNumber);
+const BACK_KB = { inline_keyboard: [[{ text: '🏠 Back to Home', callback_data: 'menu' }]] };
 
-    if (!sessionExists && !connExists) {
-      return bot.sendMessage(chatId, `❌ No session found for *${phoneNumber}*.`, { parse_mode: 'Markdown' });
+function codeKeyboard(code) {
+    return { inline_keyboard: [
+        [{ text: '📋 Copy Code', copy_text: { text: code } }],
+        [{ text: '« Back to Menu', callback_data: 'menu' }]
+    ]};
+}
+
+function sessionsListKeyboard(phones) {
+    const rows = phones.map(p => [{ text: `📱 +${p}`, callback_data: `session_info_${p}` }]);
+    rows.push([{ text: '« Back to Menu', callback_data: 'menu' }]);
+    return { inline_keyboard: rows };
+}
+
+function sessionKeyboard(phone) {
+    return { inline_keyboard: [
+        [{ text: '🗑️ Remove This Session', callback_data: `delete_ask_${phone}` }],
+        [{ text: '◀️ Back to My Sessions', callback_data: 'my_sessions' }]
+    ]};
+}
+
+function confirmDeleteKeyboard(phone) {
+    return { inline_keyboard: [[
+        { text: '✅ Yes, Remove', callback_data: `delete_confirm_${phone}` },
+        { text: '❌ Cancel', callback_data: `session_info_${phone}` }
+    ]]};
+}
+
+function welcomeCaption(name) {
+    return (
+        `╔══〘 🦅 <b>ZYNEX-MD BOT LINKER</b> 🦅 〙══╗\n\n` +
+        `╭─────────────────────────\n` +
+        `│ Yo <b>${name}</b>! 👊 Ready to get your own bot?\n│\n` +
+        `│ No stress. No waiting.\n│ Just tap, link, and go!\n│\n` +
+        `│ 🚀 Your bot. Your number. Your rules.\n` +
+        `╰─────────────────────────\n\n` +
+        `╭─ ⚡ <b>What you get:</b>\n` +
+        `│ ✅ Instant setup — under 2 minutes\n` +
+        `│ ✅ Full bot features on YOUR number\n` +
+        `│ ✅ Encrypted &amp; secure sessions\n` +
+        `│ ✅ Trusted by hundreds of users\n` +
+        `╰─────────────────────────\n\n` +
+        `🔽 <b>Choose what you want to do below</b> 👇\n\n` +
+        `> <i>𝐙𝐘𝐍𝐄𝐗-𝐌𝐃 © 𝐋𝐎𝐑𝐃 𝐄𝐀𝐆𝐋𝐄</i>`
+    );
+}
+
+const HELP_TEXT =
+    `📖 <b>HOW IT WORKS</b>\n\n<i>Get your bot live in under 2 minutes!</i>\n\n` +
+    `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+    `👉 <b>Step 1</b> — Tap <b>Link My WhatsApp</b>\n` +
+    `👉 <b>Step 2</b> — Send your number with country code\n       Example: <code>254712345678</code>\n` +
+    `👉 <b>Step 3</b> — Copy the pairing code we send you\n` +
+    `👉 <b>Step 4</b> — Open WhatsApp → ⋮ → Linked Devices → <b>Link with Phone Number</b>\n` +
+    `👉 <b>Step 5</b> — Enter the code — <b>Bot is LIVE!</b> 🎉\n\n` +
+    `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+    `✅ You can link <b>multiple numbers</b>\n` +
+    `✅ Sessions are <b>end-to-end encrypted</b>\n\n` +
+    `⚠️ <i>Codes expire in 60 seconds — enter quickly!</i>`;
+
+const CONTACT_TEXT =
+    `💬 <b>CONTACT OWNER</b>\n\n<i>We're here to help — reach out anytime!</i>\n\n` +
+    `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+    `📩 <b>For pricing, support &amp; enquiries:</b>\n\n` +
+    `🟢 WhatsApp: <b>+254717459770</b>\n       👉 wa.me/254717459770\n\n` +
+    `🤖 Already linked? Open WhatsApp and type <b>.menu</b>\n\n` +
+    `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+    `💬 <i>"Your group deserves a bot. Make it ZYNEX."</i>`;
+
+function getUserSessions(chatId) {
+    return (connectedUsers[String(chatId)] || []).map(s => s.phoneNumber);
+}
+
+function getAllSessionFolders() {
+    const sessionsDir = path.join(__dirname, 'sessions');
+    const results = [];
+    if (!fs.existsSync(sessionsDir)) return results;
+    try {
+        for (const f of fs.readdirSync(sessionsDir).filter(f => f.startsWith('session_') && fs.statSync(path.join(sessionsDir, f)).isDirectory())) {
+            const phone = f.replace('session_', '');
+            let registered = false;
+            try { registered = JSON.parse(fs.readFileSync(path.join(sessionsDir, f, 'creds.json'), 'utf8')).registered === true; } catch {}
+            results.push({ phone, registered });
+        }
+    } catch {}
+    return results;
+}
+
+function allSessionsText() {
+    const sessions = getAllSessionFolders();
+    if (!sessions.length) return `📊 <b>ALL SESSIONS</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n😶 No sessions found on this bot.`;
+    let text = `📊 <b>ALL SESSIONS (${sessions.length})</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n`;
+    for (const s of sessions) {
+        const live = activeWASessions.has(s.phone);
+        text += `  • <code>+${s.phone}</code> — ${live ? '🟢 Online' : (s.registered ? '🟡 Offline' : '🔴 Not paired')}\n`;
     }
+    const online = sessions.filter(s => activeWASessions.has(s.phone)).length;
+    text += `\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n📈 <b>Total:</b> ${sessions.length}  |  🟢 <b>Online:</b> ${online}`;
+    return text;
+}
 
-    // Ownership check: block if the number belongs to a different Telegram user
-    const owner = getSessionOwner(phoneNumber);
-    if (owner && owner !== String(chatId)) {
-      return bot.sendMessage(chatId, `⛔ You cannot delete *${phoneNumber}* — it belongs to another user.`, { parse_mode: 'Markdown' });
+function allRuntimesText() {
+    const sessions = getAllSessionFolders();
+    if (!sessions.length) return `⏱️ <b>ALL RUNTIMES</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n😶 No sessions found.`;
+    const now = Date.now();
+    let text = `⏱️ <b>ALL RUNTIMES</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n`;
+    for (const s of sessions) {
+        let connAt = null;
+        for (const sess of Object.values(connectedUsers)) {
+            const found = Array.isArray(sess) && sess.find(u => u.phoneNumber === s.phone);
+            if (found) { connAt = found.connectedAt; break; }
+        }
+        const rt = connAt ? formatRuntimeMs(now - connAt) : 'Not connected';
+        text += `  ${activeWASessions.has(s.phone) ? '🟢' : '⭕'} <code>+${s.phone}</code>\n       ⏱ <b>${rt}</b>\n`;
     }
+    return text + `\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n<i>Updated: just now</i>`;
+}
 
-    // Close the live WhatsApp connection first
-    if (connExists) {
-      try {
-        const liveConn = activeConns.get(phoneNumber);
-        activeConns.delete(phoneNumber);
-        activeWASessions.delete(phoneNumber);
-        liveConn.ev.removeAllListeners();
-        liveConn.end();
-      } catch (_) {}
+function sessionInfoText(phone) {
+    const active = activeWASessions.has(phone);
+    return (
+        `📱 <b>SESSION INFO</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+        `📞 <b>Number:</b> <code>+${phone}</code>\n` +
+        `${active ? '🟢' : '⏳'} <b>Status:</b> ${active ? '<b>Connected ✅</b>' : '<b>Connecting / Offline</b>'}\n\n` +
+        `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n<i>Use the button below to remove this session permanently.</i>`
+    );
+}
+
+function mySessionsText(phones) {
+    if (!phones.length) {
+        return (
+            `📱 <b>MY SESSIONS</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+            `😶 You have <b>no linked sessions</b> yet.\n\n` +
+            `Tap ⚡ <b>Link My WhatsApp</b> from the home screen to get started!\n\n` +
+            `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n💬 <i>"Your group deserves a bot. Make it ZYNEX."</i>`
+        );
     }
+    const lines = phones.map((p, i) => {
+        const active = activeWASessions.has(p);
+        return `${active ? '🟢' : '⏳'} <b>${i + 1}.</b> <code>+${p}</code> — ${active ? 'Connected' : 'Offline'}`;
+    }).join('\n');
+    return (
+        `📱 <b>MY SESSIONS (${phones.length})</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+        `${lines}\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n<i>Tap a number below to manage it.</i>`
+    );
+}
 
-    // Delete the session folder
-    if (sessionExists) {
-      fs.rmSync(sessionPath, { recursive: true, force: true });
+function formatRuntimeMs(ms) {
+    if (!ms || ms <= 0) return 'Unknown';
+    const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (d > 0) return `${d}d ${h % 24}h ${m % 60}m`;
+    if (h > 0) return `${h}h ${m % 60}m`;
+    if (m > 0) return `${m}m ${s % 60}s`;
+    return `${s}s`;
+}
+
+function formatRuntime(seconds) {
+    const pad = s => (s < 10 ? '0' + s : s);
+    return `${pad(Math.floor(seconds / 3600))}h ${pad(Math.floor((seconds % 3600) / 60))}m ${pad(Math.floor(seconds % 60))}s`;
+}
+
+async function sendFreshMenu(chatId, name, tgId) {
+    const caption = welcomeCaption(name);
+    const kb = mainMenuKb(tgId);
+    if (fs.existsSync(BANNER_IMG)) {
+        await bot.sendPhoto(chatId, BANNER_IMG, { caption, parse_mode: 'HTML', reply_markup: kb });
+    } else {
+        await bot.sendMessage(chatId, caption, { parse_mode: 'HTML', reply_markup: kb });
     }
+}
 
-    // Remove from connectedUsers tracking
-    const ownerKey = owner || String(chatId);
-    if (connectedUsers[ownerKey]) {
-      connectedUsers[ownerKey] = connectedUsers[ownerKey].filter(u => u.phoneNumber !== phoneNumber);
-      if (connectedUsers[ownerKey].length === 0) delete connectedUsers[ownerKey];
+async function sendMainMenu(chatId, name, tgId, editMsgId = null) {
+    if (editMsgId) {
+        try {
+            await bot.editMessageCaption(welcomeCaption(name), {
+                chat_id: chatId, message_id: editMsgId,
+                parse_mode: 'HTML', reply_markup: mainMenuKb(tgId)
+            });
+            return;
+        } catch {}
+    }
+    await sendFreshMenu(chatId, name, tgId);
+}
+
+function deleteSessionFull(phoneNumber) {
+    if (activeConns.has(phoneNumber)) {
+        try {
+            const liveConn = activeConns.get(phoneNumber);
+            activeConns.delete(phoneNumber);
+            activeWASessions.delete(phoneNumber);
+            liveConn.ev.removeAllListeners();
+            liveConn.end();
+        } catch {}
+    }
+    const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+    try { if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true }); } catch {}
+    for (const [chatId, sessions] of Object.entries(connectedUsers)) {
+        connectedUsers[chatId] = sessions.filter(s => s.phoneNumber !== phoneNumber);
+        if (connectedUsers[chatId].length === 0) delete connectedUsers[chatId];
     }
     saveConnectedUsers();
+    pairingCallbacks.delete(phoneNumber);
+}
 
-    bot.sendMessage(chatId, `✅ Session for *${phoneNumber}* has been disconnected and deleted.`, { parse_mode: 'Markdown' });
-  } catch (error) {
-    console.error('Error deleting session:', error);
-    bot.sendMessage(chatId, '❌ Failed to delete session. Please try again.');
-  }
-});
-    
-            
-     
-// Handle /help command
-bot.onText(/\/help/, (msg) => {
-  const chatId = msg.chat.id;
-  const isOwner = String(msg.from.id) === String(OWNER_ID);
-  const publicCmds = `╭══〘 *📖 ZYNEX-MD HELP* 〙═⊷
-┃❍ /start — Show main menu & buttons
-┃❍ /connect <number> — Connect a WhatsApp number
-┃❍ /delsession <number> — Delete a session
-┃❍ /help — Show this help message
-╰══════════════════`;
-  const ownerCmds = `\n╭══〘 *🔐 OWNER COMMANDS* 〙═⊷
-┃❍ /status — View all connected sessions
-┃❍ /runtime — View bot uptime
-┃❍ /broadcast <msg> — Broadcast to all users
-╰══════════════════`;
-  bot.sendMessage(chatId, isOwner ? publicCmds + ownerCmds : publicCmds, { parse_mode: 'Markdown' });
+// ── /start & /menu ────────────────────────────────────────────────────────────
+const _startDebounce = {};
+bot.onText(/^\/(start|menu)/, async (msg) => {
+    const chatId = msg.chat.id;
+    const now = Date.now();
+    if (_startDebounce[chatId] && now - _startDebounce[chatId] < 3000) return;
+    _startDebounce[chatId] = now;
+    const tgId = String(msg.from.id);
+    const name = msg.from?.first_name || 'there';
+    if (!userState[chatId]) userState[chatId] = {};
+    userState[chatId].state = 'idle';
+    await sendFreshMenu(chatId, name, tgId).catch(() => {});
 });
 
-// Handle /menu command
-
-bot.onText(/\/start/, (msg) => {
-  const chatId = msg.chat.id;
-  const imageUrl = 'https://files.catbox.moe/xwugjv.jpg';
-
-  const menuText = `╭══〘 *𝗭𝗬𝗡𝗘𝗫-𝗠𝗗* 〙═⊷
-┃❍ *Owner:* 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘
-┃❍ *Version:* 2.0.0
-┃❍ *Platform:* WhatsApp + Telegram
-┃❍ *Status:* 🟢 Online
-╰══════════════════`;
-
-  const options = {
-    caption: menuText,
-    parse_mode: 'Markdown',
-    reply_markup: {
-      inline_keyboard: [
-        [
-          { text: '🔗 Connect', callback_data: 'cmd_connect' },
-          { text: '🗑️ Del Session', callback_data: 'cmd_delsession' }
-        ],
-        [
-          { text: '📊 Status', callback_data: 'cmd_status' },
-          { text: '⏱️ Runtime', callback_data: 'cmd_runtime' }
-        ],
-        [
-          { text: '📋 My Sessions', callback_data: 'my_sessions' }
-        ],
-        [
-          { text: '🌐 Website', url: 'https://website.lordeagle.tech' },
-          { text: '👨‍💻 GitHub', url: 'https://github.com/lordeagle-tech/zynexv2' }
-        ],
-        [
-          { text: '📞 Contact Owner', url: 'https://wa.me/254717459770' },
-          { text: '📡 Telegram', url: 'https://t.me/Eagle1591' }
-        ]
-      ]
-    }
-  };
-
-  bot.sendPhoto(chatId, imageUrl, options);
-});
-
-const CMD_INFO = {
-  cmd_connect: `╭══〘 *🔗 CONNECT* 〙═⊷\n┃❍ *Usage:* /connect <wa\\_number>\n┃❍ *Example:* /connect 254712345678\n┃❍ *Note:* Use full number with country code\n╰══════════════════`,
-  cmd_delsession: `╭══〘 *🗑️ DEL SESSION* 〙═⊷\n┃❍ *Usage:* /delsession <wa\\_number>\n┃❍ *Example:* /delsession 254712345678\n┃❍ *Note:* Disconnects and removes the session\n╰══════════════════`,
-  cmd_status: `╭══〘 *📊 STATUS* 〙═⊷\n┃❍ *Usage:* /status\n┃❍ *Shows:* All connected WhatsApp numbers\n┃❍ *Info:* Uptime per connection\n╰══════════════════`,
-  cmd_runtime: `╭══〘 *⏱️ RUNTIME* 〙═⊷\n┃❍ *Usage:* /runtime\n┃❍ *Shows:* How long the bot has been running\n╰══════════════════`,
-};
-
-bot.on('callback_query', async (query) => {
-  const chatId = query.message.chat.id;
-  const userId = String(query.from.id);
-  const data = query.data;
-  bot.answerCallbackQuery(query.id);
-
-  // ── Command info buttons ──────────────────────────────────────────
-  if (CMD_INFO[data]) {
-    const ownerOnlyButtons = ['cmd_status', 'cmd_runtime'];
-    if (ownerOnlyButtons.includes(data) && userId !== String(OWNER_ID)) {
-      return bot.sendMessage(chatId, '⛔ This feature is restricted to the bot owner only.');
-    }
-    return bot.sendMessage(chatId, CMD_INFO[data], { parse_mode: 'Markdown' });
-  }
-
-  // ── My Sessions list ─────────────────────────────────────────────
-  if (data === 'my_sessions') {
-    const isOwner = userId === String(OWNER_ID);
-    let allSessions = [];
-
-    if (isOwner) {
-      // Owner sees ALL sessions from every Telegram user
-      for (const [tid, sessions] of Object.entries(connectedUsers)) {
-        if (Array.isArray(sessions)) {
-          sessions.forEach(s => allSessions.push({ telegramId: tid, phoneNumber: s.phoneNumber }));
-        }
-      }
-    } else {
-      // Regular user sees only their own sessions
-      const mine = connectedUsers[chatId] || [];
-      mine.forEach(s => allSessions.push({ telegramId: String(chatId), phoneNumber: s.phoneNumber }));
-    }
-
-    if (!allSessions.length) {
-      return bot.sendMessage(chatId,
-        `╭══〘 *📋 MY SESSIONS* 〙═⊷\n┃❍ No WhatsApp sessions connected.\n┃❍ Use /connect to add one.\n╰══════════════════`,
-        { parse_mode: 'Markdown' }
-      );
-    }
-    const title = isOwner ? `📋 ALL SESSIONS` : `📋 MY SESSIONS`;
-    const keyboard = allSessions.map(s => {
-      const status = activeWASessions.has(s.phoneNumber) ? '🟢' : '🔴';
-      const label = isOwner
-        ? `${status} ${s.phoneNumber} (${s.telegramId})`
-        : `${status} ${s.phoneNumber}`;
-      return [
-        { text: label, callback_data: `noop` },
-        { text: `🗑️ Delete`, callback_data: `del_req~${s.telegramId}~${s.phoneNumber}` }
-      ];
-    });
-    return bot.sendMessage(chatId,
-      `╭══〘 *${title}* 〙═⊷\n┃❍ *Total:* ${allSessions.length} session(s)\n┃❍ Tap 🗑️ Delete to remove a session\n╰══════════════════`,
-      { parse_mode: 'Markdown', reply_markup: { inline_keyboard: keyboard } }
+// ── /broadcast ────────────────────────────────────────────────────────────────
+bot.onText(/\/broadcast (.+)/, async (msg, match) => {
+    const chatId = msg.chat.id;
+    const senderId = String(msg.from.id);
+    if (!isOwnerTG(senderId)) return bot.sendMessage(chatId, '⛔ Owner only.');
+    const message = match[1];
+    const bcId = `${senderId}_${Date.now()}`;
+    pendingBroadcasts.set(bcId, { message, senderId });
+    bot.sendMessage(chatId,
+        `📢 <b>BROADCAST CONFIRM</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+        `👥 <b>Recipients:</b> ${Object.keys(connectedUsers).length} user(s)\n` +
+        `📝 <b>Preview:</b>\n${message.slice(0, 200)}${message.length > 200 ? '...' : ''}\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️`,
+        { parse_mode: 'HTML', reply_markup: { inline_keyboard: [[
+            { text: '✅ Send Now', callback_data: `bc_confirm~${bcId}` },
+            { text: '❌ Cancel', callback_data: `bc_cancel~${bcId}` }
+        ]] } }
     );
-  }
-
-  // ── Broadcast confirm ─────────────────────────────────────────────
-  if (data.startsWith('bc_confirm~')) {
-    if (userId !== String(OWNER_ID)) return;
-    const bcId = data.slice(11);
-    const pending = pendingBroadcasts.get(bcId);
-    if (!pending) return bot.sendMessage(chatId, '⚠️ Broadcast expired or already sent.');
-    pendingBroadcasts.delete(bcId);
-
-    bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: query.message.message_id }).catch(() => {});
-    const recipients = Object.keys(connectedUsers);
-    let success = 0, failed = 0;
-    for (const uid of recipients) {
-      try {
-        await bot.sendMessage(uid, `📢 *Broadcast from ZYNEX-MD:*\n\n${pending.message}`, { parse_mode: 'Markdown' });
-        success++;
-      } catch { failed++; }
-    }
-    return bot.sendMessage(chatId,
-      `╭══〘 *📢 BROADCAST DONE* 〙═⊷\n┃❍ *Sent:* ✅ ${success}\n┃❍ *Failed:* ❌ ${failed}\n╰══════════════════`,
-      { parse_mode: 'Markdown' }
-    );
-  }
-
-  if (data.startsWith('bc_cancel~')) {
-    if (userId !== String(OWNER_ID)) return;
-    const bcId = data.slice(10);
-    pendingBroadcasts.delete(bcId);
-    return bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: query.message.message_id })
-      .then(() => bot.sendMessage(chatId, '❌ Broadcast cancelled.'))
-      .catch(() => bot.sendMessage(chatId, '❌ Broadcast cancelled.'));
-  }
-
-  // ── Delete session ────────────────────────────────────────────────
-  if (data.startsWith('del_req~')) {
-    const parts = data.split('~');
-    const ownerChatId = parts[1];
-    const phoneNumber = parts[2];
-    // Owner can delete any session; regular users can only delete their own
-    if (userId !== String(OWNER_ID) && ownerChatId !== String(chatId)) {
-      return bot.sendMessage(chatId, '⛔ You can only delete your own sessions.');
-    }
-    return performDelete(chatId, phoneNumber, ownerChatId);
-  }
 });
 
+// ── /connect (text command — backward compat) ────────────────────────────────
+bot.onText(/\/connect(?: (\d+))?/, async (msg, match) => {
+    const chatId = msg.chat.id;
+    const phoneNumber = match[1];
+    if (!phoneNumber) return bot.sendMessage(chatId, `⚠️ Usage: <code>/connect 254712345678</code>`, { parse_mode: 'HTML' });
+    await startNewSession(chatId, String(msg.from.id), phoneNumber, msg.from?.first_name || 'there');
+});
 
+// ── /delsession (text command — backward compat) ─────────────────────────────
+bot.onText(/\/delsession (\d+)/, async (msg, match) => {
+    const chatId = msg.chat.id;
+    const phoneNumber = match[1];
+    const sessionExists = fs.existsSync(path.join(__dirname, 'sessions', `session_${phoneNumber}`));
+    const connExists = activeConns.has(phoneNumber);
+    if (!sessionExists && !connExists) return bot.sendMessage(chatId, `❌ No session found for <code>+${phoneNumber}</code>.`, { parse_mode: 'HTML' });
+    const owner = getSessionOwner(phoneNumber);
+    if (owner && owner !== String(chatId)) return bot.sendMessage(chatId, `⛔ That session belongs to another user.`, { parse_mode: 'HTML' });
+    deleteSessionFull(phoneNumber);
+    bot.sendMessage(chatId, `✅ Session for <code>+${phoneNumber}</code> has been disconnected and deleted.`, { parse_mode: 'HTML' });
+});
+
+// ── /runtime ──────────────────────────────────────────────────────────────────
+bot.onText(/\/runtime/, (msg) => {
+    const chatId = msg.chat.id;
+    if (!isOwnerTG(msg.from.id)) return bot.sendMessage(chatId, '⛔ Owner only.');
+    const uptime = Math.floor((Date.now() - startTime) / 1000);
+    bot.sendMessage(chatId, `⚡ Bot has been running for: <b>${formatRuntime(uptime)}</b>`, { parse_mode: 'HTML' });
+});
+
+// ── /status ───────────────────────────────────────────────────────────────────
 bot.onText(/\/status/, (msg) => {
     const chatId = msg.chat.id;
-    if (String(msg.from.id) !== String(OWNER_ID)) {
-        return bot.sendMessage(chatId, '⛔ This command is restricted to the bot owner only.');
-    }
-    // Owner sees ALL connected numbers across every Telegram user
-    let allNumbers = [];
-    for (const [tid, sessions] of Object.entries(connectedUsers)) {
-        if (Array.isArray(sessions)) {
-            sessions.forEach(u => allNumbers.push({ telegramId: tid, phoneNumber: u.phoneNumber, connectedAt: u.connectedAt }));
+    if (!isOwnerTG(msg.from.id)) return bot.sendMessage(chatId, '⛔ Owner only.');
+    bot.sendMessage(chatId, allSessionsText(), { parse_mode: 'HTML', reply_markup: BACK_KB });
+});
+
+// ── /help ─────────────────────────────────────────────────────────────────────
+bot.onText(/\/help/, (msg) => {
+    bot.sendMessage(msg.chat.id, HELP_TEXT, { parse_mode: 'HTML', reply_markup: BACK_KB });
+});
+
+// ── Inline callback handler ───────────────────────────────────────────────────
+bot.on('callback_query', async (query) => {
+    const chatId = query.message.chat.id;
+    const msgId  = query.message.message_id;
+    const tgId   = String(query.from.id);
+    const name   = query.from?.first_name || 'there';
+    const data   = query.data;
+    try { await bot.answerCallbackQuery(query.id); } catch {}
+
+    async function editOrSend(text, kb) {
+        try {
+            await bot.editMessageCaption(text, { chat_id: chatId, message_id: msgId, parse_mode: 'HTML', reply_markup: kb });
+        } catch {
+            try {
+                await bot.editMessageText(text, { chat_id: chatId, message_id: msgId, parse_mode: 'HTML', reply_markup: kb });
+            } catch {
+                await bot.sendMessage(chatId, text, { parse_mode: 'HTML', reply_markup: kb });
+            }
         }
     }
-    if (allNumbers.length > 0) {
-        let statusText = `╭══〘 *📊 BOT STATUS* 〙═⊷\n┃❍ *Total Sessions:* ${allNumbers.length}\n`;
-        allNumbers.forEach(u => {
-            const uptime = Math.floor((Date.now() - u.connectedAt) / 1000);
-            statusText += `┃❍ 📱 \`${u.phoneNumber}\` (${u.telegramId}) — ${formatRuntime(uptime)}\n`;
-        });
-        statusText += `╰══════════════════`;
-        bot.sendMessage(chatId, statusText, { parse_mode: 'Markdown' });
-    } else {
-        bot.sendMessage(chatId, `╭══〘 *📊 BOT STATUS* 〙═⊷\n┃❍ No WhatsApp sessions connected.\n╰══════════════════`, { parse_mode: 'Markdown' });
+
+    if (data === 'menu') {
+        if (!userState[chatId]) userState[chatId] = {};
+        userState[chatId].state = 'idle';
+        await sendMainMenu(chatId, name, tgId, msgId);
+
+    } else if (data === 'help') {
+        await editOrSend(HELP_TEXT, BACK_KB);
+
+    } else if (data === 'contact') {
+        await editOrSend(CONTACT_TEXT, BACK_KB);
+
+    } else if (data === 'link') {
+        if (!userState[chatId]) userState[chatId] = {};
+        userState[chatId].state = 'awaiting_number';
+        await editOrSend(
+            `⚡ <b>LINK YOUR WHATSAPP</b>\n\n<i>Almost there — just one step!</i>\n\n` +
+            `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+            `📲 Send your phone number with country code:\n\n<code>254712345678</code>\n\n` +
+            `〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+            `✅ No + sign or spaces\n✅ Include your country code\n✅ Link as many numbers as you want`,
+            BACK_KB
+        );
+
+    } else if (data === 'my_sessions') {
+        const phones = getUserSessions(chatId);
+        await editOrSend(mySessionsText(phones), phones.length ? sessionsListKeyboard(phones) : BACK_KB);
+
+    } else if (data.startsWith('session_info_')) {
+        const phone = data.replace('session_info_', '');
+        await editOrSend(sessionInfoText(phone), sessionKeyboard(phone));
+
+    } else if (data.startsWith('delete_ask_')) {
+        const phone = data.replace('delete_ask_', '');
+        await editOrSend(
+            `⚠️ <b>CONFIRM REMOVAL</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+            `Are you sure you want to remove:\n\n📱 <code>+${phone}</code>\n\n` +
+            `This will <b>disconnect</b> the bot and <b>delete all session files</b>.\n\n` +
+            `🔴 <b>This action cannot be undone!</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️`,
+            confirmDeleteKeyboard(phone)
+        );
+
+    } else if (data.startsWith('delete_confirm_')) {
+        const phone = data.replace('delete_confirm_', '');
+        const owner = getSessionOwner(phone);
+        if (owner && owner !== tgId && !isOwnerTG(tgId)) {
+            return editOrSend(`⛔ You cannot remove that session — it belongs to another user.`, BACK_KB);
+        }
+        deleteSessionFull(phone);
+        if (userState[chatId]) userState[chatId].state = 'idle';
+        const remaining = getUserSessions(chatId);
+        await editOrSend(
+            `✅ <b>SESSION REMOVED</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+            `The session for <code>+${phone}</code> has been removed.\n\n` +
+            `${remaining.length
+                ? `📱 You still have <b>${remaining.length}</b> active session(s).`
+                : `😶 You have <b>no more active sessions</b>.\n\nTap ⚡ <b>Link My WhatsApp</b> to add a new one!`
+            }\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️`,
+            remaining.length ? sessionsListKeyboard(remaining) : BACK_KB
+        );
+
+    } else if (data === 'owner_all_sessions') {
+        if (!isOwnerTG(tgId)) return bot.answerCallbackQuery(query.id, { text: '❌ Owner only.', show_alert: true });
+        await editOrSend(allSessionsText(), { inline_keyboard: [
+            [{ text: '🔄 Refresh', callback_data: 'owner_all_sessions' }, { text: '⏱️ All Runtimes', callback_data: 'owner_all_runtimes' }],
+            [{ text: '🏠 Back to Home', callback_data: 'menu' }]
+        ]});
+
+    } else if (data === 'owner_all_runtimes') {
+        if (!isOwnerTG(tgId)) return bot.answerCallbackQuery(query.id, { text: '❌ Owner only.', show_alert: true });
+        await editOrSend(allRuntimesText(), { inline_keyboard: [
+            [{ text: '🔄 Refresh', callback_data: 'owner_all_runtimes' }, { text: '📊 All Sessions', callback_data: 'owner_all_sessions' }],
+            [{ text: '🏠 Back to Home', callback_data: 'menu' }]
+        ]});
+
+    } else if (data === 'owner_clear_all_ask') {
+        if (!isOwnerTG(tgId)) return bot.answerCallbackQuery(query.id, { text: '❌ Owner only.', show_alert: true });
+        const count = getAllSessionFolders().length;
+        await editOrSend(
+            `⚠️ <b>CLEAR ALL SESSIONS</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+            `You are about to <b>disconnect and delete ALL ${count} session(s)</b>.\n\n` +
+            `🔴 <b>This action cannot be undone!</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️`,
+            { inline_keyboard: [[
+                { text: '✅ Yes, Clear All', callback_data: 'owner_clear_all_confirm' },
+                { text: '❌ Cancel', callback_data: 'menu' }
+            ]]}
+        );
+
+    } else if (data === 'owner_clear_all_confirm') {
+        if (!isOwnerTG(tgId)) return bot.answerCallbackQuery(query.id, { text: '❌ Owner only.', show_alert: true });
+        const sessions = getAllSessionFolders();
+        let cleared = 0;
+        for (const s of sessions) { deleteSessionFull(s.phone); cleared++; }
+        await editOrSend(
+            `✅ <b>ALL SESSIONS CLEARED</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+            `🗑️ <b>${cleared}</b> session(s) disconnected and removed.\n\n` +
+            `Tap ⚡ <b>Link My WhatsApp</b> to start fresh!\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️`,
+            BACK_KB
+        );
+
+    } else if (data.startsWith('bc_confirm~')) {
+        if (!isOwnerTG(tgId)) return;
+        const bcId = data.slice(11);
+        const pending = pendingBroadcasts.get(bcId);
+        if (!pending) return bot.sendMessage(chatId, '⚠️ Broadcast expired or already sent.');
+        pendingBroadcasts.delete(bcId);
+        bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: msgId }).catch(() => {});
+        const recipients = Object.keys(connectedUsers);
+        let success = 0, failed = 0;
+        for (const uid of recipients) {
+            try { await bot.sendMessage(uid, `📢 <b>Broadcast from ZYNEX-MD:</b>\n\n${pending.message}`, { parse_mode: 'HTML' }); success++; }
+            catch { failed++; }
+        }
+        bot.sendMessage(chatId,
+            `📢 <b>BROADCAST DONE</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n✅ <b>Sent:</b> ${success}\n❌ <b>Failed:</b> ${failed}\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️`,
+            { parse_mode: 'HTML' }
+        );
+
+    } else if (data.startsWith('bc_cancel~')) {
+        if (!isOwnerTG(tgId)) return;
+        pendingBroadcasts.delete(data.slice(10));
+        bot.editMessageReplyMarkup({ inline_keyboard: [] }, { chat_id: chatId, message_id: msgId }).catch(() => {});
+        bot.sendMessage(chatId, '❌ Broadcast cancelled.');
     }
 });
 
-// Function to load all session files
+// ── Phone number input ────────────────────────────────────────────────────────
+bot.on('message', async (msg) => {
+    const chatId = msg.chat.id;
+    const tgId   = String(msg.from.id);
+    const text   = (msg.text || '').trim();
+    const name   = msg.from?.first_name || 'there';
+    if (text.startsWith('/')) return;
+    const state = userState[chatId]?.state;
+    if (state !== 'awaiting_number') {
+        return bot.sendMessage(chatId, `💡 Use /start to open the menu.`, { parse_mode: 'HTML' });
+    }
+    const phoneNumber = text.replace(/[^0-9]/g, '');
+    if (phoneNumber.length < 10) {
+        return bot.sendMessage(chatId,
+            `❌ <b>Invalid number.</b>\n\nSend your full number with country code:\n<code>254712345678</code>`,
+            { parse_mode: 'HTML' }
+        );
+    }
+    await startNewSession(chatId, tgId, phoneNumber, name);
+});
+
+// ── startNewSession: core pairing flow ───────────────────────────────────────
+async function startNewSession(chatId, tgId, phoneNumber, name) {
+    if (activeWASessions.has(phoneNumber)) {
+        return bot.sendMessage(chatId,
+            `⚠️ <b>Already Active</b>\n\nA session for <code>+${phoneNumber}</code> is already running.\nUse 📱 <b>My Sessions</b> to manage it.`,
+            { parse_mode: 'HTML', reply_markup: BACK_KB }
+        );
+    }
+    const existingOwner = getSessionOwner(phoneNumber);
+    if (existingOwner && existingOwner !== String(chatId)) {
+        return bot.sendMessage(chatId,
+            `❌ <b>Number Already Registered</b>\n\n<code>+${phoneNumber}</code> is already linked to another account.`,
+            { parse_mode: 'HTML', reply_markup: BACK_KB }
+        );
+    }
+    if (userState[chatId]) userState[chatId].state = 'processing';
+
+    await bot.sendMessage(chatId,
+        `⏳ <b>GENERATING YOUR CODE...</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+        `📞 Number: <code>+${phoneNumber}</code>\n\n` +
+        `🔄 <i>Connecting to WhatsApp servers...</i>\n⚡ <i>This takes just a few seconds!</i>`,
+        { parse_mode: 'HTML' }
+    );
+
+    const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+    if (!fs.existsSync(sessionPath)) fs.mkdirSync(sessionPath, { recursive: true });
+
+    pairingCallbacks.set(phoneNumber, {
+        onPairingCode(code) {
+            bot.sendMessage(chatId,
+                `🔑 <b>YOUR PAIRING CODE IS READY!</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+                `🔐 <b>Code:</b>\n<code>${code}</code>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+                `🚀 <b>Enter it in WhatsApp NOW:</b>\n\n` +
+                `👉 <b>1.</b> Open WhatsApp on your phone\n` +
+                `👉 <b>2.</b> Go to ⋮ → <b>Linked Devices</b>\n` +
+                `👉 <b>3.</b> Tap <b>Link with Phone Number</b>\n` +
+                `👉 <b>4.</b> Type the code above — <b>Done! 🎉</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+                `⚠️ <i>Code expires in 60 seconds — act fast!</i>`,
+                { parse_mode: 'HTML', reply_markup: codeKeyboard(code) }
+            ).catch(() => {});
+        },
+        onConnected() {
+            if (userState[chatId]) userState[chatId].state = 'idle';
+            bot.sendMessage(chatId,
+                `🎉 <b>BOT IS LIVE!</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+                `✅ <code>+${phoneNumber}</code> is now connected!\n\n` +
+                `⚡ <b>What's next:</b>\n` +
+                `• Your bot is loading — ready in seconds\n` +
+                `• Open WhatsApp and type <b>.menu</b>\n` +
+                `• Manage this bot under 📱 <b>My Sessions</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
+                `💬 <i>"Your group deserves a bot. Make it ZYNEX."</i>`,
+                { parse_mode: 'HTML', reply_markup: sessionKeyboard(phoneNumber) }
+            ).catch(() => {});
+        },
+        onPairingFailed(err) {
+            if (userState[chatId]) userState[chatId].state = 'awaiting_number';
+            bot.sendMessage(chatId,
+                `❌ <b>Pairing Failed</b>\n\nCould not generate a code for <code>+${phoneNumber}</code>.\nTap /start to try again.`,
+                { parse_mode: 'HTML' }
+            ).catch(() => {});
+        },
+        onLoggedOut() {
+            bot.sendMessage(chatId,
+                `⚠️ <b>Session Ended</b>\n\n<b>+${phoneNumber}</b> was logged out.\n\nUse /start to re-link.`,
+                { parse_mode: 'HTML' }
+            ).catch(() => {});
+            if (userState[chatId]) userState[chatId].state = 'idle';
+        }
+    });
+
+    if (pendingConnections.has(phoneNumber)) clearTimeout(pendingConnections.get(phoneNumber));
+    const connectTimeout = setTimeout(() => {
+        if (!activeWASessions.has(phoneNumber)) {
+            bot.sendMessage(chatId,
+                `⏰ <b>Code Expired</b>\n\nThe code was not entered in time.\nTap /start to try again.`,
+                { parse_mode: 'HTML' }
+            );
+            const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+            try { if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true }); } catch {}
+            pairingCallbacks.delete(phoneNumber);
+            if (userState[chatId]) userState[chatId].state = 'idle';
+        }
+        pendingConnections.delete(phoneNumber);
+    }, 2 * 60 * 1000);
+    pendingConnections.set(phoneNumber, connectTimeout);
+
+    startWhatsAppBot(phoneNumber, chatId).catch(err => {
+        bot.sendMessage(chatId,
+            `❌ <b>Connection Error</b>\n\n${err.message}\n\nTap /start to try again.`,
+            { parse_mode: 'HTML' }
+        );
+        if (userState[chatId]) userState[chatId].state = 'idle';
+    });
+}
+
+// ── Load sessions & startup ───────────────────────────────────────────────────
 async function loadAllSessions() {
     const sessionsDir = path.join(__dirname, 'sessions');
-    if (!fs.existsSync(sessionsDir)) {
-        fs.mkdirSync(sessionsDir);
-    }
-
-    const sessionFiles = fs.readdirSync(sessionsDir);
-    for (const file of sessionFiles) {
-        const phoneNumber = file.replace('session_', '');
-        await startWhatsAppBot(phoneNumber);
+    if (!fs.existsSync(sessionsDir)) fs.mkdirSync(sessionsDir);
+    for (const file of fs.readdirSync(sessionsDir)) {
+        await startWhatsAppBot(file.replace('session_', ''));
     }
 }
 
-// Ensure all sessions are loaded on startup
-loadConnectedUsers(); // Load Connected users from the JSON file
-loadAllSessions().catch(err => {
-    console.log('Error loading sessions:', err);
-});
+loadConnectedUsers();
+loadAllSessions().catch(err => console.log('Error loading sessions:', err));
 
-// Keepalive — prevents Node from exiting when Telegram polling is disabled (Replit dev mode)
 const _keepAlive = setInterval(() => {}, 1000 * 60 * 5);
-
-// Start the bot
 console.log('Telegram bot is running...');
-
 
 let file = require.resolve(__filename)
 fs.watchFile(file, () => {
