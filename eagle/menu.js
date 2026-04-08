@@ -104,28 +104,30 @@ function countPlugins() {
     try { return fs.readdirSync(path.resolve('./eagle')).filter(f => f.endsWith('.js')).length; } catch (_) { return 0; }
 }
 
-let eagleplug = async (m, { conn, prefix, command, botNumber, trashpic }) => {
+let eagleplug = async (m, { conn, replymenu, prefix, command, botNumber, trashpic }) => {
     const sectionKey = sections_data[command] ? command : shortAliasMap[command] || null;
     const botName    = global.botname   || '𝘇𝘆𝗻𝗲𝘅-𝗺𝗱';
     const ownerName  = global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
     const ownerNumber = (botNumber || '').split('@')[0].split(':')[0];
     const botVersion  = global.botversion || '2.0.0';
 
-    // Fetch bot PP URL for thumbnail; fall back to buffer on failure
-    const ppUrl = await conn.profilePictureUrl(ownerNumber + '@s.whatsapp.net', 'image').catch(() => null);
-
     const sendMenu = (text) => conn.sendMessage(m.chat, {
-        text,
-        footer: `${botName} — ${ownerName}`,
-        headerType: 1,
+        image: trashpic,
+        caption: text,
         contextInfo: {
             externalAdReply: {
                 title: botName,
                 body: ownerName,
-                ...(ppUrl ? { thumbnailUrl: ppUrl } : { thumbnail: trashpic }),
+                sourceUrl: 'https://t.me/Eagle1591',
                 mediaType: 1,
-                renderLargerThumbnail: true,
+                renderLargerThumbnail: false,
                 showAdAttribution: false,
+            },
+            forwardingScore: 9,
+            isForwarded: true,
+            forwardedNewsletterMessageInfo: {
+                newsletterJid: '120363418618707597@newsletter',
+                newsletterName: '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗',
             }
         }
     }, { quoted: m });
