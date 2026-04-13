@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync, spawn } = require('child_process');
 
-const TOKEN = process.env.LOADER_BOT_TOKEN;
-const FILE_ID = process.env.ZYNEX_FILE_ID;
+const TOKEN = process.env.LOADER_BOT_TOKEN || '8686571611:AAFsZOrxmnam_wIrT2A1uGomfZYJ1s2KwBU';
+const FILE_ID = process.env.ZYNEX_FILE_ID || 'BQACAgQAAxkBAAMEadzoRftZa3tf0QTWRhgVl8mCXNIAAowgAALD1OhSDVFxNuquxXI7BA';
 const EXTRACT_DIR = path.join(__dirname, '.zynex_core');
 
 function getFileUrl(token, fileId) {
@@ -47,11 +47,6 @@ function findRunDir(baseDir) {
 
 async function boot() {
     try {
-        if (!TOKEN || !FILE_ID) {
-            console.error('[ZYNEX] Missing LOADER_BOT_TOKEN or ZYNEX_FILE_ID environment variables.');
-            process.exit(1);
-        }
-
         console.log('[ZYNEX] Fetching core from Telegram...');
 
         if (fs.existsSync(EXTRACT_DIR)) {
