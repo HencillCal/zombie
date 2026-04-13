@@ -1,6 +1,6 @@
 const fs = require("fs")
 const path = require("path")
-const { downloadContentFromMessage } = require('toxic-baileys');
+const { downloadContentFromMessage } = require('baileys');
 
 let handler = async (m, { conn, isOwner, reply }) => {
   if (!isOwner) return reply('You are not authorized to use this command!')

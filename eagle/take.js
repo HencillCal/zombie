@@ -1,4 +1,4 @@
-const { downloadContentFromMessage } = require('toxic-baileys');
+const { downloadContentFromMessage } = require('baileys');
 let eagleplug = async (m, { reply, conn, text, mime, quoted, prefix, command }) => {
   const { Sticker, StickerTypes } = require('wa-sticker-formatter');
   if (!m.quoted && !/image|video|webp/.test(mime)) return reply('📌 Reply to an image, video or sticker!\n\nUsage: ' + prefix + command + ' packname|author');

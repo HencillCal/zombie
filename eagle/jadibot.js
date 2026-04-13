@@ -4,7 +4,7 @@ const {
     fetchLatestBaileysVersion, 
     makeCacheableSignalKeyStore, 
     DisconnectReason 
-} = require("toxic-baileys");
+} = require('baileys');
 const fs = require('fs');
 const path = require('path');
 const pino = require('pino');

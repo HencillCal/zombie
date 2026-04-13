@@ -20,7 +20,7 @@ let eagleplug = async (m, { conn, reply, quoted, mime }) => {
     try {
         reply('⏳ Removing background, please wait...');
 
-        const { downloadMediaMessage } = require('toxic-baileys');
+        const { downloadMediaMessage } = require('baileys');
         const buffer = await downloadMediaMessage(quoted, 'buffer', {});
 
         const form = new FormData();

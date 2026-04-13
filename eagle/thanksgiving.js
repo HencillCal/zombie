@@ -1,4 +1,4 @@
-const { generateWAMessageFromContent } = require('toxic-baileys');
+const { generateWAMessageFromContent } = require('baileys');
 
 // ─── Button helper ───────────────────────────────────────────────────────────
 const sendButtons = async (conn, chat, quoted, body, buttons, footer = '𝐙𝐘𝐍𝐄𝐗-𝐌𝐃') => {
