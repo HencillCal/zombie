@@ -22,6 +22,10 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Loader extracted core (never push)
+.zynex_core/
+.zynex_core.zip
+
 # Replit-specific
 .replit
 replit.nix

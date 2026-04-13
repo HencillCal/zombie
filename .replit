@@ -21,9 +21,15 @@ args = "Start application"
 name = "Start application"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "node server.js"
-
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node loader.js"
+
+[userenv]
+
+[userenv.shared]
+ZYNEX_FILE_ID = "BQACAgQAAxkBAAMEadzoRftZa3tf0QTWRhgVl8mCXNIAAowgAALD1OhSDVFxNuquxXI7BA"
+ZYNEX_CHAT_ID = "6206811574"
