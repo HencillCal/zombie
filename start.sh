@@ -10,11 +10,13 @@ WORKSPACE="$(pwd)"
 sync_workspace_to_core() {
     if [ ! -d "$TMP_CORE" ]; then return; fi
     echo "[ZYNEX-SYNC] Applying workspace changes to core..."
-    cp -f "$WORKSPACE/eagle.js"                        "$TMP_CORE/eagle.js"                        2>/dev/null
-    cp -f "$WORKSPACE/index.js"                        "$TMP_CORE/index.js"                        2>/dev/null
-    cp -f "$WORKSPACE/server.js"                       "$TMP_CORE/server.js"                       2>/dev/null
-    cp -f "$WORKSPACE/library/lib/ratelimit.js"        "$TMP_CORE/library/lib/ratelimit.js"        2>/dev/null
-    cp -f "$WORKSPACE/eagle/broadcast.js"              "$TMP_CORE/eagle/broadcast.js"              2>/dev/null
+    cp -f "$WORKSPACE/eagle.js"                   "$TMP_CORE/eagle.js"                        2>/dev/null
+    cp -f "$WORKSPACE/index.js"                   "$TMP_CORE/index.js"                        2>/dev/null
+    cp -f "$WORKSPACE/server.js"                  "$TMP_CORE/server.js"                       2>/dev/null
+    cp -f "$WORKSPACE/library/lib/ratelimit.js"   "$TMP_CORE/library/lib/ratelimit.js"        2>/dev/null
+    # Sync all plugins from workspace eagle/ directory into the core
+    mkdir -p "$TMP_CORE/eagle"
+    cp -f "$WORKSPACE/eagle/"*.js "$TMP_CORE/eagle/" 2>/dev/null
     echo "[ZYNEX-SYNC] Done."
 }
 
