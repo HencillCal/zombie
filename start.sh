@@ -17,6 +17,7 @@ sync_workspace_to_core() {
     # Sync all plugins from workspace eagle/ directory into the core
     mkdir -p "$TMP_CORE/eagle"
     cp -f "$WORKSPACE/eagle/"*.js "$TMP_CORE/eagle/" 2>/dev/null
+    cp -f "$WORKSPACE/config.json"             "$TMP_CORE/config.json"                 2>/dev/null
     echo "[ZYNEX-SYNC] Done."
 }
 
