@@ -16,27 +16,46 @@ const roasts = [
     "You have the right to remain silent because whatever you say will probably be stupid.",
     "If you were any more basic, you'd be pH 14.",
     "I would insult you, but you wouldn't get it anyway.",
-    "You are like a software update — whenever I see you, I think 'Not now'."
-];
+    "You are like a software update — whenever I see you, I think 'Not now'.",
+    "I'd roast you harder, but I don't want to burn something that's already a mess.",
+    "You're not the worst person I've met, but you're definitely in the running.",
+    "Your birth certificate is an apology letter from the hospital.",
+    "I've met parking tickets with more appeal than you.",
+    "If ignorance is bliss, you must be the happiest person alive.",
+    "You have the energy of a damp sponge and the charisma of a broken umbrella.",
+    "The trash gets picked up tomorrow. Be ready.",
+    "I'd roast you, but you probably can't even handle medium heat.",
+    "Some cause happiness wherever they go. You cause it whenever you go.",
+    "You're like Monday — nobody wants you around.",
+    "I thought of a great roast... then realized it would go over your head.",
+    "Your Wi-Fi signal has more bars than your personality.",
+]
 
-let eagleplug = async (m, { conn, text, reply, isOwner, isAdmins }) => {
-    let target = m.mentionedJid[0] || (m.quoted ? m.quoted.sender : null);
-    let roast = roasts[Math.floor(Math.random() * roasts.length)];
+let eagleplug = async (m, { conn, text, reply, sendBtn, prefix, isOwner, isAdmins }) => {
+    const target = m.mentionedJid?.[0] || (m.quoted ? (m.quoted.sender || m.quoted.key?.participant) : null)
+    const roast = roasts[Math.floor(Math.random() * roasts.length)]
 
     if (target) {
         await conn.sendMessage(m.chat, {
             text: `🔥 *Roasting @${target.split('@')[0]}*\n\n_${roast}_`,
             mentions: [target]
-        }, { quoted: m });
+        }, { quoted: m })
     } else {
-        await conn.sendMessage(m.chat, {
-            text: `🔥 *Roast of the day:*\n\n_${roast}_`
-        }, { quoted: m });
+        return sendBtn(
+            '🔥 Roast of the Day',
+            `╭──〘 *🔥 Roast of the Day* 〙──╮\n┃ _${roast}_\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}roast`, text: '🔥 Another Roast' },
+                { id: `${prefix}dadjoke`, text: '😂 Dad Joke Instead' },
+                { id: `${prefix}221`, text: '🃏 Two Truths & a Lie' },
+            ],
+            `${prefix}roast @user to target someone`
+        )
     }
-};
+}
 
-eagleplug.command = ['roast'];
-eagleplug.tags = ['fun'];
-eagleplug.help = ['roast @user'];
+eagleplug.command = ['roast']
+eagleplug.tags = ['fun']
+eagleplug.help = ['roast', 'roast @user']
 
-module.exports = eagleplug;
+module.exports = eagleplug

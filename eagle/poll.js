@@ -1,31 +1,46 @@
-let eagleplug = async (m, { conn, reply, text, prefix, command, isAdmins, isOwner }) => {
-    if (!m.isGroup) return reply(global.mess.OnlyGrup);
-    if (!text) return reply(`*Usage:* ${prefix + command} Question|Option1|Option2|Option3\n\n*Example:* ${prefix + command} Best language?|JavaScript|Python|Rust`);
+let eagleplug = async (m, { conn, reply, sendBtn, text, prefix, command, isAdmins, isOwner }) => {
+    if (!m.isGroup) return reply(global.mess?.OnlyGrup || '❌ This command is for groups only.')
 
-    let parts = text.split('|').map(p => p.trim()).filter(p => p);
-    if (parts.length < 3) return reply('❌ Please provide a question and at least 2 options separated by |');
+    if (command === 'poll') {
+        if (!text) return sendBtn(
+            '📊 Create a Poll',
+            `╭──〘 *📊 Poll Creator* 〙──╮\n┃ Create a native WhatsApp poll!\n┃\n┃ *Usage:*\n┃ _${prefix}poll Question | Opt1 | Opt2 | Opt3_\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}poll Best pet? | Cat | Dog | Fish`, text: '📊 Example Poll' },
+                { id: `${prefix}poll Best language? | JavaScript | Python | Rust`, text: '💻 Dev Poll' },
+            ],
+            `${prefix}poll <question> | <option1> | <option2>`
+        )
 
-    let question = parts[0];
-    let options = parts.slice(1);
+        const parts = text.split('|').map(p => p.trim()).filter(Boolean)
+        if (parts.length < 3) return reply(`❌ Need a question and at least 2 options separated by |\n\nExample: _${prefix}poll Best pet? | Cat | Dog | Fish_`)
+        if (parts.length > 13) return reply('❌ Maximum 12 options allowed.')
 
-    if (options.length > 12) return reply('❌ Maximum 12 options allowed.');
+        const [question, ...options] = parts
 
-    try {
-        await conn.sendMessage(m.chat, {
-            poll: {
-                name: question,
-                values: options,
-                selectableCount: 1
-            }
-        }, { quoted: m });
-    } catch (err) {
-        console.error(err);
-        reply(global.mess.error);
+        try {
+            await conn.sendMessage(m.chat, {
+                poll: { name: question, values: options, selectableCount: 1 }
+            }, { quoted: m })
+        } catch (err) {
+            console.error('[poll.js]', err)
+            return reply(global.mess?.error || '❌ Failed to create poll. Try again.')
+        }
+        return
     }
-};
 
-eagleplug.help = ['poll'];
-eagleplug.tags = ['group'];
-eagleplug.command = ['poll', 'vote'];
+    if (command === 'pollresults') {
+        return reply('📊 *Poll Results*\n\nWhatsApp native polls show live results directly in the poll message — tap the poll above to see votes!')
+    }
 
-module.exports = eagleplug;
+    if (command === 'endpoll') {
+        if (!isAdmins && !isOwner) return reply('❌ Only admins can end polls.')
+        return reply('⚠️ To end a native WhatsApp poll, long-press the poll message and select *Close Poll*.')
+    }
+}
+
+eagleplug.help = ['poll Question | Opt1 | Opt2', 'pollresults', 'endpoll']
+eagleplug.tags = ['group']
+eagleplug.command = ['poll', 'pollresults', 'endpoll']
+
+module.exports = eagleplug
