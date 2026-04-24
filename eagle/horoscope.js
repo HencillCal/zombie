@@ -3,11 +3,17 @@ const axios = require('axios')
 const SIGNS = ['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces']
 const EMOJIS = { aries:'♈', taurus:'♉', gemini:'♊', cancer:'♋', leo:'♌', virgo:'♍', libra:'♎', scorpio:'♏', sagittarius:'♐', capricorn:'♑', aquarius:'♒', pisces:'♓' }
 
-let eagleplug = async (m, { reply, text, prefix, command }) => {
-    if (!text) return reply(
-        `🔮 *Horoscope*\n\n` +
-        `Usage: _${prefix}${command} <sign>_\n\n` +
-        `Signs: ${SIGNS.map(s => EMOJIS[s] + ' ' + s).join(', ')}`
+let eagleplug = async (m, { reply, sendBtn, text, prefix, command }) => {
+    if (!text) return sendBtn(
+        '🔮 Daily Horoscope',
+        `╭──〘 *🔮 Daily Horoscope* 〙──╮\n┃ Send your zodiac sign to get today's reading.\n╰──────────────────────────────╯\n\n` +
+        `*Signs:* ${SIGNS.map(s => EMOJIS[s] + ' ' + s).join(', ')}`,
+        [
+            { id: `${prefix}horoscope aries`, text: '♈ Aries' },
+            { id: `${prefix}horoscope leo`, text: '♌ Leo' },
+            { id: `${prefix}horoscope scorpio`, text: '♏ Scorpio' },
+        ],
+        `Usage: ${prefix}horoscope <sign>`
     )
 
     const sign = text.trim().toLowerCase()
@@ -25,17 +31,28 @@ let eagleplug = async (m, { reply, text, prefix, command }) => {
         const d = res.data?.data
         if (!d) throw new Error('No data returned')
 
-        const msg =
-            `${EMOJIS[sign]} *${sign.charAt(0).toUpperCase() + sign.slice(1)} Daily Horoscope*\n` +
-            `📅 *Date:* ${d.date || 'Today'}\n\n` +
-            `🔮 *Reading:*\n${d.horoscope_data}\n\n` +
-            (d.compatibility ? `💞 *Compatibility:* ${d.compatibility}\n` : '') +
-            (d.mood ? `😊 *Mood:* ${d.mood}\n` : '') +
-            (d.color ? `🎨 *Lucky Color:* ${d.color}\n` : '') +
-            (d.lucky_number ? `🍀 *Lucky Number:* ${d.lucky_number}\n` : '') +
-            (d.lucky_time ? `⏰ *Lucky Time:* ${d.lucky_time}` : '')
+        const body =
+            `╭──〘 *${EMOJIS[sign]} ${sign.charAt(0).toUpperCase() + sign.slice(1)} Horoscope* 〙──╮\n` +
+            `┃ 📅 *Date:* ${d.date || 'Today'}\n` +
+            `┃\n` +
+            `┃ 🔮 ${d.horoscope_data}\n` +
+            (d.compatibility ? `┃ 💞 *Compatibility:* ${d.compatibility}\n` : '') +
+            (d.mood ? `┃ 😊 *Mood:* ${d.mood}\n` : '') +
+            (d.color ? `┃ 🎨 *Lucky Color:* ${d.color}\n` : '') +
+            (d.lucky_number ? `┃ 🍀 *Lucky Number:* ${d.lucky_number}\n` : '') +
+            (d.lucky_time ? `┃ ⏰ *Lucky Time:* ${d.lucky_time}\n` : '') +
+            `╰──────────────────────────────╯`
 
-        reply(msg)
+        return sendBtn(
+            `${EMOJIS[sign]} ${sign.charAt(0).toUpperCase() + sign.slice(1)} Horoscope`,
+            body,
+            [
+                { id: `${prefix}horoscope ${sign}`, text: '🔄 Refresh' },
+                { id: `${prefix}today`, text: '📅 This Day in History' },
+                { id: `${prefix}horoscope`, text: '🔮 Other Signs' },
+            ],
+            `${prefix}horoscope <sign> | Daily readings`
+        )
     } catch (e) {
         reply(`❌ Could not fetch horoscope: ${e.message}`)
     }

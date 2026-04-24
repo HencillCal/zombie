@@ -16,29 +16,52 @@ const decode = morse =>
         word.split(' ').map(code => MORSE_REV[code] || '?').join('')
     ).join(' ')
 
-let eagleplug = async (m, { reply, text, command, prefix }) => {
-    if (!text) return reply(
-        `📡 *Morse Code*\n\n` +
-        `Encode: _${prefix}morse <text>_\n` +
-        `Decode: _${prefix}unmorse <morse>_\n\n` +
-        `Example:\n` +
-        `_${prefix}morse hello world_\n` +
-        `_${prefix}unmorse .... . .-.. .-.. --- / .-- --- .-. .-.. -.._`
+let eagleplug = async (m, { reply, sendBtn, text, command, prefix }) => {
+    if (!text) return sendBtn(
+        '📡 Morse Code',
+        `╭──〘 *📡 Morse Code* 〙──╮\n┃ Encode or decode morse code.\n╰──────────────────────────────╯`,
+        [
+            { id: `${prefix}morse hello world`, text: '📡 Encode Example' },
+            { id: `${prefix}unmorse .... . .-.. .-.. ---`, text: '🔊 Decode Example' },
+        ],
+        `${prefix}morse <text> | ${prefix}unmorse <morse>`
     )
 
     if (command === 'morse' || command === 'morseencode') {
         const result = encode(text)
-        reply(
-            `📡 *Morse Encode*\n\n` +
-            `📝 *Input:* ${text}\n\n` +
-            `📻 *Morse:*\n\`${result}\``
+        const body =
+            `╭──〘 *📡 Morse Encode* 〙──╮\n` +
+            `┃ 📝 *Input:* ${text}\n` +
+            `┃\n` +
+            `┃ 📻 *Morse:*\n` +
+            `┃ \`${result}\`\n` +
+            `╰──────────────────────────────╯`
+        return sendBtn(
+            '📡 Morse Encode',
+            body,
+            [
+                { id: `${prefix}unmorse ${result}`, text: '🔄 Decode It Back' },
+                { id: `${prefix}morse`, text: '📡 Morse Help' },
+                { id: `${prefix}binary ${text}`, text: '💻 Binary Instead' },
+            ],
+            `${prefix}morse <text>`
         )
     } else {
         const result = decode(text)
-        reply(
-            `📡 *Morse Decode*\n\n` +
-            `📻 *Morse:* ${text}\n\n` +
-            `📝 *Decoded:* ${result}`
+        const body =
+            `╭──〘 *📡 Morse Decode* 〙──╮\n` +
+            `┃ 📻 *Morse:* ${text}\n` +
+            `┃\n` +
+            `┃ 📝 *Decoded:* ${result}\n` +
+            `╰──────────────────────────────╯`
+        return sendBtn(
+            '📡 Morse Decode',
+            body,
+            [
+                { id: `${prefix}morse ${result}`, text: '🔄 Encode It Back' },
+                { id: `${prefix}morse`, text: '📡 Morse Help' },
+            ],
+            `${prefix}unmorse <morse code>`
         )
     }
 }

@@ -1,6 +1,6 @@
 const axios = require('axios')
 
-let eagleplug = async (m, { reply }) => {
+let eagleplug = async (m, { reply, sendBtn, prefix }) => {
     try {
         await reply('📅 Fetching history...')
 
@@ -46,7 +46,16 @@ let eagleplug = async (m, { reply }) => {
             pickedDeaths.forEach(d => { msg += `• *${d.year}* — ${d.text}\n` })
         }
 
-        reply(msg.trim())
+        return sendBtn(
+            '📅 On This Day',
+            msg.trim(),
+            [
+                { id: `${prefix}today`, text: '🔄 More Events' },
+                { id: `${prefix}horoscope`, text: '🔮 Daily Horoscope' },
+                { id: `${prefix}fact`, text: '🧠 Random Fact' },
+            ],
+            `${prefix}today | ${prefix}onthisday`
+        )
     } catch (e) {
         reply(`❌ Could not fetch history: ${e.message}`)
     }

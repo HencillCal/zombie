@@ -5,13 +5,17 @@ function getBirthdays() {
     return global.db?.data?.users || {}
 }
 
-let eagleplug = async (m, { conn, reply, text, command, sender, pushname, prefix, from, isOwner, participants }) => {
+let eagleplug = async (m, { conn, reply, sendBtn, text, command, sender, pushname, prefix, from, isOwner, participants }) => {
 
     if (command === 'setbirthday') {
-        if (!text) return reply(
-            `🎂 *Set Birthday*\n\n` +
-            `Usage: _${prefix}setbirthday DD MMM_\n` +
-            `Example: _${prefix}setbirthday 15 Jan_`
+        if (!text) return sendBtn(
+            '🎂 Set Birthday',
+            `╭──〘 *🎂 Birthday Tracker* 〙──╮\n┃ Save your birthday so the bot can wish you!\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}setbirthday 25 Dec`, text: '📅 Example: 25 Dec' },
+                { id: `${prefix}upcomingbirthdays`, text: '🎉 Upcoming Birthdays' },
+            ],
+            `${prefix}setbirthday DD MMM`
         )
 
         const parsed = moment(text, ['DD MMM', 'D MMM', 'DD MMMM', 'D MMMM'], true)
@@ -23,11 +27,14 @@ let eagleplug = async (m, { conn, reply, text, command, sender, pushname, prefix
         global.db.data.users[sender].birthdayName = pushname
 
         await global.db.write()
-        reply(
-            `🎂 *Birthday Set!*\n\n` +
-            `👤 *Name:* ${pushname}\n` +
-            `📅 *Date:* ${parsed.format('D MMMM')}\n\n` +
-            `_I'll wish you on your special day!_ 🎉`
+        return sendBtn(
+            '🎂 Birthday Set!',
+            `╭──〘 *🎂 Birthday Set!* 〙──╮\n┃ 👤 *Name:* ${pushname}\n┃ 📅 *Date:* ${parsed.format('D MMMM')}\n┃\n┃ _I'll wish you on your special day!_ 🎉\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}upcomingbirthdays`, text: '🎉 Upcoming Birthdays' },
+                { id: `${prefix}birthday`, text: '🎂 Check My Birthday' },
+            ],
+            `${prefix}setbirthday DD MMM`
         )
 
     } else if (command === 'birthday' || command === 'checkbirthday') {
@@ -71,16 +78,25 @@ let eagleplug = async (m, { conn, reply, text, command, sender, pushname, prefix
             .sort((a, b) => a.daysLeft - b.daysLeft)
             .slice(0, 10)
 
-        if (upcoming.length === 0) return reply('❌ No birthdays recorded yet.')
+        if (upcoming.length === 0) return reply('❌ No birthdays recorded yet.\n\nSet yours: _' + prefix + 'setbirthday DD MMM_')
 
-        let msg = `🎂 *Upcoming Birthdays*\n${'━'.repeat(28)}\n\n`
+        let msg = `╭──〘 *🎂 Upcoming Birthdays* 〙──╮\n`
         upcoming.forEach((u, i) => {
             const [mm, dd] = u.date.split('-')
             const formatted = moment(`${dd} ${mm}`, 'DD MM').format('D MMMM')
-            msg += `${i + 1}. *${u.name}* — ${formatted} (${u.daysLeft === 0 ? '🎉 Today!' : 'in ' + u.daysLeft + ' days'})\n`
+            msg += `┃ ${i + 1}. *${u.name}* — ${formatted} (${u.daysLeft === 0 ? '🎉 Today!' : 'in ' + u.daysLeft + ' days'})\n`
         })
+        msg += `╰──────────────────────────────╯`
 
-        reply(msg)
+        return sendBtn(
+            '🎂 Upcoming Birthdays',
+            msg,
+            [
+                { id: `${prefix}upcomingbirthdays`, text: '🔄 Refresh' },
+                { id: `${prefix}setbirthday`, text: '🎂 Set My Birthday' },
+            ],
+            `${prefix}upcomingbirthdays`
+        )
     }
 }
 

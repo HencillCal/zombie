@@ -1,6 +1,6 @@
 const axios = require('axios')
 
-let eagleplug = async (m, { reply, text }) => {
+let eagleplug = async (m, { reply, sendBtn, text, prefix }) => {
     try {
         await reply('🎭 Generating identity...')
 
@@ -14,22 +14,32 @@ let eagleplug = async (m, { reply, text }) => {
         const name = `${p.name.first} ${p.name.last}`
         const dob = new Date(p.dob.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 
-        const msg =
-            `🎭 *Fake Identity*\n` +
-            `_For fun/testing only — not a real person_\n` +
-            `${'━'.repeat(28)}\n\n` +
-            `👤 *Name:* ${name}\n` +
-            `🎂 *Birthday:* ${dob} (Age: ${p.dob.age})\n` +
-            `📧 *Email:* ${p.email}\n` +
-            `📞 *Phone:* ${p.phone}\n` +
-            `🏠 *Address:* ${p.location.street.number} ${p.location.street.name}\n` +
-            `🏙️ *City:* ${p.location.city}, ${p.location.state}\n` +
-            `🌍 *Country:* ${p.location.country}\n` +
-            `📮 *Postcode:* ${p.location.postcode}\n` +
-            `🔑 *Username:* ${p.login?.username || 'N/A'}\n` +
-            `🔒 *Password:* ${p.login?.password || 'N/A'}`
+        const body =
+            `╭──〘 *🎭 Fake Identity* 〙──╮\n` +
+            `┃ _For fun/testing — not a real person_\n` +
+            `┃\n` +
+            `┃ 👤 *Name:* ${name}\n` +
+            `┃ 🎂 *Birthday:* ${dob} (Age: ${p.dob.age})\n` +
+            `┃ 📧 *Email:* ${p.email}\n` +
+            `┃ 📞 *Phone:* ${p.phone}\n` +
+            `┃ 🏠 *Address:* ${p.location.street.number} ${p.location.street.name}\n` +
+            `┃ 🏙️ *City:* ${p.location.city}, ${p.location.state}\n` +
+            `┃ 🌍 *Country:* ${p.location.country}\n` +
+            `┃ 📮 *Postcode:* ${p.location.postcode}\n` +
+            `┃ 🔑 *Username:* ${p.login?.username || 'N/A'}\n` +
+            `┃ 🔒 *Password:* ${p.login?.password || 'N/A'}\n` +
+            `╰──────────────────────────────╯`
 
-        reply(msg)
+        return sendBtn(
+            '🎭 Fake Identity',
+            body,
+            [
+                { id: `${prefix}fakeinfo`, text: '🔄 Generate Another' },
+                { id: `${prefix}fakeinfo male`, text: '👨 Male' },
+                { id: `${prefix}fakeinfo female`, text: '👩 Female' },
+            ],
+            `${prefix}fakeinfo | fakeinfo male | fakeinfo female`
+        )
     } catch (e) {
         reply(`❌ Could not generate identity: ${e.message}`)
     }

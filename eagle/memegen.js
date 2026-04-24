@@ -14,22 +14,30 @@ const TEMPLATES = [
     { id: 'ds', name: 'Distracted Boyfriend', desc: 'girlfriend / boyfriend / other girl' },
 ]
 
-let eagleplug = async (m, { conn, reply, text, command, prefix }) => {
+let eagleplug = async (m, { conn, reply, sendBtn, text, command, prefix }) => {
     if (command === 'memelist' || command === 'memetemplates') {
         const list = TEMPLATES.map((t, i) => `${i + 1}. *${t.name}* (\`${t.id}\`) — ${t.desc}`).join('\n')
-        return reply(
-            `🎭 *Meme Templates*\n\n${list}\n\n` +
-            `Usage: _${prefix}meme <template> | <line1> | <line2>_\n\n` +
-            `Example:\n_${prefix}meme drake | Using old commands | Using new commands_`
+        return sendBtn(
+            '🎭 Meme Templates',
+            `╭──〘 *🎭 Meme Templates* 〙──╮\n${list}\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}meme drake | Nah | Yeah`, text: '🎭 Drake Meme' },
+                { id: `${prefix}meme doge | much wow | very meme`, text: '🐶 Doge Meme' },
+                { id: `${prefix}meme buzz | X | Everywhere`, text: '🚀 Buzz Meme' },
+            ],
+            `${prefix}meme <template> | <top> | <bottom>`
         )
     }
 
-    if (!text) return reply(
-        `🎭 *Custom Meme Generator*\n\n` +
-        `Usage: _${prefix}meme <template> | <top text> | <bottom text>_\n\n` +
-        `Example:\n_${prefix}meme drake | Doing work | Scrolling memes_\n\n` +
-        `See templates: _${prefix}memelist_\n\n` +
-        `Or reply to an image with: _${prefix}caption | top | bottom_`
+    if (!text) return sendBtn(
+        '🎭 Meme Generator',
+        `╭──〘 *🎭 Custom Meme Generator* 〙──╮\n┃ Create memes with popular templates.\n┃\n┃ Usage: ${prefix}meme <template> | <top> | <bottom>\n╰──────────────────────────────╯`,
+        [
+            { id: `${prefix}memelist`, text: '📋 See Templates' },
+            { id: `${prefix}meme drake | Nah | Yeah`, text: '🎭 Try Drake Meme' },
+            { id: `${prefix}meme doge | such meme | very wow`, text: '🐶 Try Doge Meme' },
+        ],
+        `${prefix}meme drake | top text | bottom text`
     )
 
     if (command === 'caption') {

@@ -20,23 +20,61 @@ const fromHex = hex => {
     }
 }
 
-let eagleplug = async (m, { reply, text, command, prefix }) => {
-    if (!text) return reply(
-        `💻 *Binary & Hex Converter*\n\n` +
-        `_${prefix}binary <text>_ — text to binary\n` +
-        `_${prefix}unbinary <binary>_ — binary to text\n` +
-        `_${prefix}hex <text>_ — text to hex\n` +
-        `_${prefix}unhex <hex>_ — hex to text`
+let eagleplug = async (m, { reply, sendBtn, text, command, prefix }) => {
+    if (!text) return sendBtn(
+        '💻 Binary & Hex Converter',
+        `╭──〘 *💻 Binary & Hex Converter* 〙──╮\n┃ Convert text to/from binary or hex.\n╰──────────────────────────────╯`,
+        [
+            { id: `${prefix}binary hello`, text: '💻 Text → Binary' },
+            { id: `${prefix}hex hello`, text: '🔣 Text → Hex' },
+        ],
+        `${prefix}binary <text> | ${prefix}hex <text>`
     )
 
     if (command === 'binary') {
-        reply(`💻 *Text → Binary*\n\n📝 *Input:* ${text}\n\n🔢 *Binary:*\n\`${toBinary(text)}\``)
+        const result = toBinary(text)
+        return sendBtn(
+            '💻 Text → Binary',
+            `╭──〘 *💻 Text → Binary* 〙──╮\n┃ 📝 *Input:* ${text}\n┃\n┃ 🔢 \`${result}\`\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}unbinary ${result}`, text: '🔄 Decode Back' },
+                { id: `${prefix}hex ${text}`, text: '🔣 Convert to Hex' },
+            ],
+            `${prefix}binary <text>`
+        )
     } else if (command === 'unbinary') {
-        reply(`💻 *Binary → Text*\n\n🔢 *Binary:* ${text}\n\n📝 *Decoded:* ${fromBinary(text)}`)
+        const result = fromBinary(text)
+        return sendBtn(
+            '💻 Binary → Text',
+            `╭──〘 *💻 Binary → Text* 〙──╮\n┃ 🔢 *Binary:* ${text.length > 40 ? text.slice(0,40)+'...' : text}\n┃\n┃ 📝 *Decoded:* ${result}\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}binary ${result}`, text: '🔄 Encode Back' },
+                { id: `${prefix}hex ${result}`, text: '🔣 Convert to Hex' },
+            ],
+            `${prefix}unbinary <binary>`
+        )
     } else if (command === 'hex') {
-        reply(`💻 *Text → Hex*\n\n📝 *Input:* ${text}\n\n🔣 *Hex:*\n\`${toHex(text)}\``)
+        const result = toHex(text)
+        return sendBtn(
+            '🔣 Text → Hex',
+            `╭──〘 *🔣 Text → Hex* 〙──╮\n┃ 📝 *Input:* ${text}\n┃\n┃ 🔣 \`${result}\`\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}unhex ${result}`, text: '🔄 Decode Back' },
+                { id: `${prefix}binary ${text}`, text: '💻 Convert to Binary' },
+            ],
+            `${prefix}hex <text>`
+        )
     } else if (command === 'unhex') {
-        reply(`💻 *Hex → Text*\n\n🔣 *Hex:* ${text}\n\n📝 *Decoded:* ${fromHex(text)}`)
+        const result = fromHex(text)
+        return sendBtn(
+            '🔣 Hex → Text',
+            `╭──〘 *🔣 Hex → Text* 〙──╮\n┃ 🔣 *Hex:* ${text.length > 40 ? text.slice(0,40)+'...' : text}\n┃\n┃ 📝 *Decoded:* ${result}\n╰──────────────────────────────╯`,
+            [
+                { id: `${prefix}hex ${result}`, text: '🔄 Encode Back' },
+                { id: `${prefix}binary ${result}`, text: '💻 Convert to Binary' },
+            ],
+            `${prefix}unhex <hex>`
+        )
     }
 }
 

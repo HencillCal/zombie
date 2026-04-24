@@ -34,7 +34,7 @@ function strength(bits) {
     return '💚 Very Strong'
 }
 
-let eagleplug = async (m, { reply, text, prefix, command }) => {
+let eagleplug = async (m, { reply, sendBtn, text, prefix, command }) => {
     const args = text?.trim().split(/\s+/) || []
     let length = parseInt(args[0]) || 16
     const noSymbols = args.includes('--no-symbols') || args.includes('simple')
@@ -46,17 +46,26 @@ let eagleplug = async (m, { reply, text, prefix, command }) => {
     const poolSize = SETS.upper.length + SETS.lower.length + SETS.digits.length + (!noSymbols ? SETS.symbols.length : 0)
     const bits = entropy(length, poolSize)
 
-    const msg =
-        `🔐 *Password Generator*\n\n` +
-        `🔑 \`${pass}\`\n\n` +
-        `📊 *Length:* ${length} chars\n` +
-        `🧮 *Entropy:* ~${bits} bits\n` +
-        `💪 *Strength:* ${strength(bits)}\n\n` +
-        `_⚠️ Never share this with anyone. Delete this message after saving._\n\n` +
-        `_Tip: ${prefix}${command} 20 — for 20 chars_\n` +
-        `_${prefix}${command} 12 simple — no symbols_`
+    const body =
+        `╭──〘 *🔐 Password Generator* 〙──╮\n` +
+        `┃ 🔑 \`${pass}\`\n` +
+        `┃\n` +
+        `┃ 📊 *Length:* ${length} chars\n` +
+        `┃ 🧮 *Entropy:* ~${bits} bits\n` +
+        `┃ 💪 *Strength:* ${strength(bits)}\n` +
+        `╰──────────────────────────────╯\n` +
+        `_⚠️ Never share this. Delete after saving._`
 
-    reply(msg)
+    return sendBtn(
+        '🔐 Password Generator',
+        body,
+        [
+            { id: `${prefix}password ${length}`, text: '🔄 Generate Again' },
+            { id: `${prefix}password ${length} simple`, text: '🔡 No Symbols' },
+            { id: `${prefix}password 32`, text: '💪 32-char Strong' },
+        ],
+        `${prefix}password <length> | simple`
+    )
 }
 
 eagleplug.command = ['password', 'passgen', 'genpass']
