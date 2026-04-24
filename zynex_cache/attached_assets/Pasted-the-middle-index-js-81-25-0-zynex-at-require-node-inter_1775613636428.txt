@@ -1,0 +1,59 @@
+the-middle/index.js:81:25)
+0|zynex  |     at require (node:internal/modules/helpers:182:18)
+0|zynex  |     at Object.<anonymous> (/root/zynexv2/eagle/jadibot.js:11:29)
+0|zynex  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynex  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynex  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynex  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynex  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynex  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynex  |     at require (node:internal/modules/helpers:182:18)
+0|zynex  |     at /root/zynexv2/eagle.js:517:16
+0|zynex  |     at Array.forEach (<anonymous>)
+0|zynex  |     at pluginsLoader (/root/zynexv2/eagle.js:509:9)
+0|zynex  |     at module.exports (/root/zynexv2/eagle.js:527:23)
+0|zynex  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5) {
+0|zynex  |   code: 'MODULE_NOT_FOUND',
+0|zynex  |   requireStack: [
+0|zynex  |     '/root/zynexv2/eagle/jadibot.js',
+0|zynex  |     '/root/zynexv2/eagle.js',
+0|zynex  |     '/root/zynexv2/index.js'
+0|zynex  |   ]
+0|zynex  | }
+0|zynex  | [ MESSAGE ] Wed Apr 08 2026 01:59:42 GMT+0000 (Coordinated Universal Time) protocolMessage
+0|zynex  | => From 923351795713 923351795713@s.whatsapp.net
+0|zynex  | => In Private Chat 923351795713@s.whatsapp.net
+        0|zynex  | Error loading plugin at /root/zynexv2/eagle/jadibot.js: Error: Cannot find module '../library/lib/connPatch'
+0|zynex  | Require stack:
+0|zynex  | - /root/zynexv2/eagle/jadibot.js
+0|zynex  | - /root/zynexv2/eagle.js
+0|zynex  | - /root/zynexv2/index.js
+0|zynex  |     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+0|zynex  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:81:25)
+0|zynex  |     at require (node:internal/modules/helpers:182:18)
+0|zynex  |     at Object.<anonymous> (/root/zynexv2/eagle/jadibot.js:11:29)
+0|zynex  |     at Module._compile (node:internal/modules/cjs/loader:1521:14)
+0|zynex  |     at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+0|zynex  |     at Module.load (node:internal/modules/cjs/loader:1266:32)
+0|zynex  |     at Module._load (node:internal/modules/cjs/loader:1091:12)
+0|zynex  |     at Module.require (node:internal/modules/cjs/loader:1289:19)
+0|zynex  |     at Hook._require.Module.require (/usr/lib/node_modules/pm2/node_modules/require-in-the-middle/index.js:101:39)
+0|zynex  |     at require (node:internal/modules/helpers:182:18)
+0|zynex  |     at /root/zynexv2/eagle.js:517:16
+0|zynex  |     at Array.forEach (<anonymous>)
+0|zynex  |     at pluginsLoader (/root/zynexv2/eagle.js:509:9)
+0|zynex  |     at module.exports (/root/zynexv2/eagle.js:527:23)
+0|zynex  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5) {
+0|zynex  |   code: 'MODULE_NOT_FOUND',
+0|zynex  |   requireStack: [
+0|zynex  |     '/root/zynexv2/eagle/jadibot.js',
+0|zynex  |     '/root/zynexv2/eagle.js',
+0|zynex  |     '/root/zynexv2/index.js'
+0|zynex  |   ]
+0|zynex  | }
+0|zynex  | [ MESSAGE ] Wed Apr 08 2026 01:59:54 GMT+0000 (Coordinated Universal Time) protocolMessage
+0|zynex  | => From 923351795713 923351795713@s.whatsapp.net
+0|zynex  | => In Private Chat 923351795713@s.whatsapp.net
+0|zynex  | [ COMMAND ] Wed Apr 08 2026 01:59:55 GMT+0000 (Coordinated Universal Time) .conv
+0|zynex  | => From 𝙇𝙄𝙇𝙔 923351795713@s.whatsapp.net
+0|zynex  | =

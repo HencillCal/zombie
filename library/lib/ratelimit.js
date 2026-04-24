@@ -1,4 +1,5 @@
 const cooldowns = new Map();
+const floodTracker = new Map(); // Item 5: tracks rapid message counts per user
 
 const LIMITS = {
     ai:      8000,
@@ -6,6 +7,11 @@ const LIMITS = {
     sticker: 5000,
     default: 3000
 };
+
+// Item 5: Block users who send more than 10 commands in 10 seconds
+const FLOOD_LIMIT = 10;
+const FLOOD_WINDOW = 10000; // 10 seconds
+const FLOOD_BLOCK_DURATION = 30000; // block for 30 seconds
 
 const AI_CMDS = new Set([
     'ai','gpt','chatgpt','zynex','gemini','gemma','copilot','flux','aiimage','imagine',
@@ -47,4 +53,38 @@ function isRateLimited(sender, command, overrideMs = null, isPremium = false) {
     return false;
 }
 
-module.exports = { isRateLimited, getCategoryLimit };
+// Item 5: Global flood guard — returns seconds remaining if user is flooding
+function isFlooding(sender) {
+    const now = Date.now();
+    let record = floodTracker.get(sender);
+
+    if (!record) {
+        record = { count: 1, window_start: now, blocked_until: 0 };
+        floodTracker.set(sender, record);
+        return false;
+    }
+
+    // Still in block period
+    if (record.blocked_until > now) {
+        return Math.ceil((record.blocked_until - now) / 1000);
+    }
+
+    // Reset window if it has expired
+    if (now - record.window_start > FLOOD_WINDOW) {
+        record.count = 1;
+        record.window_start = now;
+        return false;
+    }
+
+    record.count++;
+
+    // Over the limit — start a block
+    if (record.count > FLOOD_LIMIT) {
+        record.blocked_until = now + FLOOD_BLOCK_DURATION;
+        return Math.ceil(FLOOD_BLOCK_DURATION / 1000);
+    }
+
+    return false;
+}
+
+module.exports = { isRateLimited, getCategoryLimit, isFlooding };

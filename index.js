@@ -69,7 +69,24 @@ console.log("Bot Name:", config.BotName);
 console.log("Token Loaded:", BOT_TOKEN ? "✅ Yes" : "❌ No");
 const adminFilePath = './adminID.json';
 let OWNER_ID = settings.OWNER_ID
-const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+
+// Item 4: Clear any existing webhook/session upfront to prevent 409 Conflict on startup
+const bot = new TelegramBot(BOT_TOKEN, { polling: false });
+(async () => {
+    try {
+        await bot.deleteWebhook({ drop_pending_updates: true });
+        console.log('[Telegram] Webhook cleared. Starting polling...');
+    } catch (e) {
+        console.warn('[Telegram] Could not clear webhook (non-fatal):', e.message);
+    }
+    try {
+        await bot.startPolling();
+        console.log('[Telegram] Polling started.');
+    } catch (e) {
+        console.error('[Telegram] Failed to start polling:', e.message);
+    }
+})();
+
 let _tgRecovering = false;
 let _tg409Count = 0;
 let _tg409LastTime = 0;

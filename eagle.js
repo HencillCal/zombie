@@ -37,7 +37,7 @@ settings: {},
 ///////////database access/////////////////
 const { addPremiumUser, delPremiumUser } = require("./library/lib/premiun");
 const { color, bgcolor } = require('./library/lib/color.js');
-const { isRateLimited } = require('./library/lib/ratelimit');
+const { isRateLimited, isFlooding } = require('./library/lib/ratelimit');
 const { getPrefix: getUserPrefix } = require('./library/lib/userprefix');
 /////////exports////////////////////////////////
 module.exports = async (conn, m) => {
@@ -697,7 +697,15 @@ for (let plugin of plugins) {
 if (plugin.command.find(e => e == command.toLowerCase())) {
 pluginsDisable = false
 if (typeof plugin !== "function") return
-// Rate limit: 3 seconds per command per user (skip for owner)
+// Item 5: Global flood guard — blocks users sending too many commands too fast
+if (!isMainOwner) {
+  const floodWait = isFlooding(sender)
+  if (floodWait) {
+    await reply(`🚫 *Spam detected!* You've been temporarily blocked for *${floodWait}s*.\nPlease slow down.`)
+    return
+  }
+}
+// Per-command rate limit (skip for owner)
 if (!isMainOwner) {
   const wait = isRateLimited(sender, command, null, isPremium)
   if (wait) {
@@ -750,14 +758,34 @@ if (stdout) return reply(stdout)
 }
 
 } catch (err) {
-  let error = err.stack || err.message || util.format(err);
-  console.log('====== ERROR REPORT ======');
-  console.log(error);
-  console.log('==========================');
+  // Item 8: Better error logging with full context
+  const errStack = err.stack || err.message || util.format(err);
+  const timestamp = new Date().toISOString();
+  const cmdCtx = command ? `${prefix}${command}` : '(no command)';
+  const chatCtx = m?.isGroup ? `Group: ${m.chat}` : `DM: ${from}`;
 
-  const ownerJid = `${global.owner[0].replace(/[^0-9]/g, '')}@s.whatsapp.net`
+  console.error('╔══════ ERROR REPORT ══════╗');
+  console.error(`║ Time:    ${timestamp}`);
+  console.error(`║ Command: ${cmdCtx}`);
+  console.error(`║ Sender:  ${sender}`);
+  console.error(`║ Chat:    ${chatCtx}`);
+  console.error('║ Stack:');
+  console.error(errStack);
+  console.error('╚══════════════════════════╝');
+
+  // Notify owner via WhatsApp with full context
+  const ownerJid = `${global.owner[0].replace(/[^0-9]/g, '')}@s.whatsapp.net`;
+  const errMsg =
+    `⚠️ *BOT ERROR*\n\n` +
+    `🕐 *Time:* ${timestamp}\n` +
+    `💬 *Command:* ${cmdCtx}\n` +
+    `👤 *Sender:* ${sender?.split('@')[0]}\n` +
+    `📍 *Chat:* ${chatCtx}\n` +
+    `❌ *Error:* ${err.message || 'Unknown error'}\n\n` +
+    `📂 *Stack:*\n\`\`\`${errStack.slice(0, 800)}\`\`\``;
+
   await conn.sendMessage(ownerJid, {
-    text: `⚠️ *ERROR!*\n\n📌 *Message:* ${err.message || '-'}\n📂 *Stack Trace:*\n${error}`,
+    text: errMsg,
     contextInfo: { forwardingScore: 9999999, isForwarded: true }
   }, { quoted: m }).catch(() => {});
 }
