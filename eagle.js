@@ -758,36 +758,39 @@ if (stdout) return reply(stdout)
 }
 
 } catch (err) {
-  // Item 8: Better error logging with full context
-  const errStack = err.stack || err.message || util.format(err);
+  const errStack = err.stack || err.message || String(err);
   const timestamp = new Date().toISOString();
-  const cmdCtx = command ? `${prefix}${command}` : '(no command)';
-  const chatCtx = m?.isGroup ? `Group: ${m.chat}` : `DM: ${from}`;
+  const _cmd    = typeof command !== 'undefined' ? command : '';
+  const _prefix = typeof prefix  !== 'undefined' ? prefix  : '.';
+  const _sender = typeof sender  !== 'undefined' ? sender  : 'unknown';
+  const _from   = typeof from    !== 'undefined' ? from    : 'unknown';
+  const cmdCtx  = _cmd ? `${_prefix}${_cmd}` : '(no command)';
+  const chatCtx = m?.isGroup ? `Group: ${m?.chat || _from}` : `DM: ${_from}`;
 
   console.error('╔══════ ERROR REPORT ══════╗');
   console.error(`║ Time:    ${timestamp}`);
   console.error(`║ Command: ${cmdCtx}`);
-  console.error(`║ Sender:  ${sender}`);
+  console.error(`║ Sender:  ${_sender}`);
   console.error(`║ Chat:    ${chatCtx}`);
   console.error('║ Stack:');
   console.error(errStack);
   console.error('╚══════════════════════════╝');
 
-  // Notify owner via WhatsApp with full context
-  const ownerJid = `${global.owner[0].replace(/[^0-9]/g, '')}@s.whatsapp.net`;
-  const errMsg =
-    `⚠️ *BOT ERROR*\n\n` +
-    `🕐 *Time:* ${timestamp}\n` +
-    `💬 *Command:* ${cmdCtx}\n` +
-    `👤 *Sender:* ${sender?.split('@')[0]}\n` +
-    `📍 *Chat:* ${chatCtx}\n` +
-    `❌ *Error:* ${err.message || 'Unknown error'}\n\n` +
-    `📂 *Stack:*\n\`\`\`${errStack.slice(0, 800)}\`\`\``;
-
-  await conn.sendMessage(ownerJid, {
-    text: errMsg,
-    contextInfo: { forwardingScore: 9999999, isForwarded: true }
-  }, { quoted: m }).catch(() => {});
+  try {
+    const ownerJid = `${global.owner[0].replace(/[^0-9]/g, '')}@s.whatsapp.net`;
+    const errMsg =
+      `⚠️ *BOT ERROR*\n\n` +
+      `🕐 *Time:* ${timestamp}\n` +
+      `💬 *Command:* ${cmdCtx}\n` +
+      `👤 *Sender:* ${_sender.split('@')[0]}\n` +
+      `📍 *Chat:* ${chatCtx}\n` +
+      `❌ *Error:* ${err.message || 'Unknown error'}\n\n` +
+      `📂 *Stack:*\n\`\`\`${errStack.slice(0, 800)}\`\`\``;
+    await conn.sendMessage(ownerJid, {
+      text: errMsg,
+      contextInfo: { forwardingScore: 9999999, isForwarded: true }
+    }, { quoted: m }).catch(() => {});
+  } catch (_) {}
 }
 }
 //━━━━━━━━━━━━━━━━━━━━━━━━//
