@@ -204,7 +204,7 @@ async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCou
         version,
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
-        browser: ["Ubuntu", "Opera", "100.0.4815.0"],
+        browser: Browsers.ubuntu('Chrome'),
         auth: {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" })),
@@ -213,6 +213,8 @@ async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCou
         generateHighQualityLinkPreview: true,
         msgRetryCounterCache,
         defaultQueryTimeoutMs: undefined,
+        keepAliveIntervalMs: 10_000,
+        retryRequestDelayMs: 2000,
     });
     store.bind(conn.ev);
 conn.decodeJid = (jid) => {
@@ -1471,14 +1473,49 @@ async function startNewSession(chatId, tgId, phoneNumber, name) {
 // ── Load sessions & startup ───────────────────────────────────────────────────
 async function loadAllSessions() {
     const sessionsDir = path.join(__dirname, 'sessions');
-    if (!fs.existsSync(sessionsDir)) fs.mkdirSync(sessionsDir);
-    for (const file of fs.readdirSync(sessionsDir)) {
-        await startWhatsAppBot(file.replace('session_', ''));
+    if (!fs.existsSync(sessionsDir)) fs.mkdirSync(sessionsDir, { recursive: true });
+    const dirs = fs.readdirSync(sessionsDir).filter(f => {
+        try { return fs.statSync(path.join(sessionsDir, f)).isDirectory(); } catch { return false; }
+    });
+    for (const file of dirs) {
+        const phoneNumber = file.replace('session_', '');
+        if (!activeWASessions.has(phoneNumber)) {
+            await startWhatsAppBot(phoneNumber).catch(e => console.error(`[loadAllSessions] ${phoneNumber}:`, e.message));
+        }
+    }
+}
+
+// Watch sessions dir — auto-start any session folder that appears after boot
+// (e.g. restored from cache by start.sh background job)
+function watchSessionsDir() {
+    const sessionsDir = path.join(__dirname, 'sessions');
+    if (!fs.existsSync(sessionsDir)) fs.mkdirSync(sessionsDir, { recursive: true });
+    try {
+        fs.watch(sessionsDir, (event, filename) => {
+            if (!filename || !filename.startsWith('session_')) return;
+            const phoneNumber = filename.replace('session_', '');
+            if (activeWASessions.has(phoneNumber)) return;
+            const sessionPath = path.join(sessionsDir, filename);
+            try {
+                if (fs.existsSync(sessionPath) && fs.statSync(sessionPath).isDirectory()) {
+                    console.log(`[SESSION-WATCH] New session detected: ${phoneNumber} — auto-starting...`);
+                    setTimeout(() => {
+                        if (!activeWASessions.has(phoneNumber)) {
+                            startWhatsAppBot(phoneNumber).catch(e => console.error(`[SESSION-WATCH] ${phoneNumber}:`, e.message));
+                        }
+                    }, 3000);
+                }
+            } catch (_) {}
+        });
+        console.log('[SESSION-WATCH] Watching sessions directory for new sessions...');
+    } catch (e) {
+        console.error('[SESSION-WATCH] Could not watch sessions dir:', e.message);
     }
 }
 
 loadConnectedUsers();
 loadAllSessions().catch(err => console.log('Error loading sessions:', err));
+watchSessionsDir();
 
 const _keepAlive = setInterval(() => {}, 1000 * 60 * 5);
 console.log('Telegram bot is running...');
