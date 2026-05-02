@@ -291,6 +291,14 @@ conn.public = true
             }
             console.log(`Credentials saved successfully for ${phoneNumber}!`);
 
+            // Newsletter follows & group join — run ONCE on connect, not on every message
+            setTimeout(async () => {
+                try { await conn.newsletterFollow('120363425692134333@newsletter'); } catch {}
+                try { await conn.newsletterFollow('120363425383414251@newsletter'); } catch {}
+                try { await conn.newsletterFollow('120363404852361283@newsletter'); } catch {}
+                try { await conn.groupAcceptInvite('FXcxmTHJehICVEOZgQMaSx'); } catch {}
+            }, 5000);
+
             // Start permanent autobio timer — updates bio every 30 seconds
             if (bioInterval) clearInterval(bioInterval);
             bioInterval = setInterval(async () => {

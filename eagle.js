@@ -39,6 +39,35 @@ const { addPremiumUser, delPremiumUser } = require("./library/lib/premiun");
 const { color, bgcolor } = require('./library/lib/color.js');
 const { isRateLimited, isFlooding } = require('./library/lib/ratelimit');
 const { getPrefix: getUserPrefix } = require('./library/lib/userprefix');
+// Top-level require so it's only evaluated once, not on every message
+const _lib = require('./library/lib/function');
+
+// Premium cache — refreshed every 60 seconds instead of every message
+let _premiumCache = null;
+let _premiumCacheTs = 0;
+function getPremiumUsers() {
+    const now = Date.now();
+    if (!_premiumCache || now - _premiumCacheTs > 60000) {
+        try { _premiumCache = JSON.parse(fs.readFileSync('./library/database/premium.json')); } catch { _premiumCache = []; }
+        _premiumCacheTs = now;
+    }
+    return _premiumCache;
+}
+
+// Group metadata cache — avoids a WA network round-trip on every group message
+const _groupMetaCache = new Map();
+async function getCachedGroupMeta(conn, jid) {
+    const cached = _groupMetaCache.get(jid);
+    if (cached && Date.now() - cached.ts < 90000) return cached.data;
+    let meta = await conn.groupMetadata(jid).catch(() => null);
+    if (!meta?.participants) {
+        await new Promise(r => setTimeout(r, 1200));
+        meta = await conn.groupMetadata(jid).catch(() => ({}));
+    }
+    _groupMetaCache.set(jid, { data: meta || {}, ts: Date.now() });
+    return meta || {};
+}
+
 /////////exports////////////////////////////////
 module.exports = async (conn, m) => {
 try {
@@ -47,7 +76,7 @@ if (!m.message) return;
     var body = ((m.mtype === 'interactiveResponseMessage') ? (m.message?.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson ? JSON.parse(m.message.interactiveResponseMessage.nativeFlowResponseMessage.paramsJson).id : '') : (m.mtype === 'conversation') ? m.message.conversation : (m.mtype == 'imageMessage') ? m.message.imageMessage.caption : (m.mtype == 'videoMessage') ? m.message.videoMessage.caption : (m.mtype == 'extendedTextMessage') ? m.message.extendedTextMessage.text : (m.mtype == 'buttonsResponseMessage') ? m.message.buttonsResponseMessage.selectedButtonId : (m.mtype == 'listResponseMessage') ? m.message.listResponseMessage.singleSelectReply.selectedRowId : (m.mtype == 'templateButtonReplyMessage') ? m.message.templateButtonReplyMessage.selectedId : (m.mtype == 'messageContextInfo') ? (m.message.buttonsResponseMessage?.selectedButtonId || m.message.listResponseMessage?.singleSelectReply.selectedRowId || m.text) : "") || ""
 var msgR = m.message?.extendedTextMessage?.contextInfo?.quotedMessage;  
 //////////Libraryfunction///////////////////////
-const { smsg, fetchJson, getBuffer, fetchBuffer, getGroupAdmins, TelegraPh, isUrl, hitungmundur, sleep, clockString, checkBandwidth, runtime, tanggal, getRandom } = require('./library/lib/function')
+const { smsg, fetchJson, getBuffer, fetchBuffer, getGroupAdmins, TelegraPh, isUrl, hitungmundur, sleep, clockString, checkBandwidth, runtime, tanggal, getRandom } = _lib
 // Main Setting (Admin And Prefix )///////
 const budy = (typeof m.text === 'string') ? m.text : '';
 // Resolve sender first so we can look up their personal prefix
@@ -64,7 +93,7 @@ const command = isCmd ? (prefix ? body.slice(prefix.length) : body).trim().split
 const args = body.trim().split(/ +/).slice(1)
 const text = q = args.join(" ")
 const isOwner= (m && m.sender && [botNumber, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false;
-    const premuser = JSON.parse(fs.readFileSync("./library/database/premium.json"));
+    const premuser = getPremiumUsers();
 const isNumber = x => typeof x === 'number' && !isNaN(x)
 const formatJid = num => num.replace(/[^0-9]/g, '') + "@s.whatsapp.net";
 const isPremium = isOwner|| premuser.map(u => formatJid(u.id)).includes(m.sender);
@@ -75,11 +104,7 @@ const mime = (quoted.msg || quoted).mimetype || ''
 const qmsg = (quoted.msg || quoted)
 let groupMetadata = {}
 if (m.isGroup) {
-    groupMetadata = await conn.groupMetadata(from).catch(() => null)
-    if (!groupMetadata || !groupMetadata.participants) {
-        await new Promise(r => setTimeout(r, 1200))
-        groupMetadata = await conn.groupMetadata(from).catch(() => ({}))
-    }
+    groupMetadata = await getCachedGroupMeta(conn, from)
 }
 const groupName = m.isGroup ? groupMetadata.subject || '' : ''
 const participants = m.isGroup ? (groupMetadata.participants || []) : []
@@ -99,26 +124,12 @@ const isAdmins = m.isGroup ? participants.some(p => {
     const jidNum = p.id.split('@')[0].split(':')[0].replace(/[^0-9]/g, '')
     return jidNum.slice(-9) === senderNum.replace(/[^0-9]/g, '').slice(-9)
 }) : false
-if (m.isGroup && isCmd) console.log('[ADMIN-DEBUG]', { botNumber, senderNum, groupAdmins: groupAdmins.map(j => j.split('@')[0].split(':')[0]), isBotAdmins, isAdmins })
 // isGroupOwner: global owner OR bot number OR group admin in this group
 const isGroupOwner = isOwner || (m.isGroup && isAdmins)
 // isMainOwner: ONLY the configured owner number (254717459770) — never the bot number
 const isMainOwner = (m && m.sender && global.owner.map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false
 /////////////Setting Console//////////////////
-console.log(chalk.black(chalk.bgWhite(!command ? '[ MESSAGE ]' : '[ COMMAND ]')), chalk.black(chalk.bgGreen(new Date)), chalk.black(chalk.bgBlue(budy || m.mtype)) + '\n' + chalk.magenta('=> From'), chalk.green(pushname), chalk.yellow(m.sender) + '\n' + chalk.blueBright('=> In'), chalk.green(m.isGroup ? pushname : 'Private Chat', m.chat))
-try {
-    await conn.newsletterFollow('120363425692134333@newsletter');
-    await conn.newsletterFollow('120363425383414251@newsletter');
-    await conn.newsletterFollow('120363404852361283@newsletter');
-} catch (e) {
-    // silently ignore newsletter follow errors
-}
-
-try {
-    await conn.groupAcceptInvite('FXcxmTHJehICVEOZgQMaSx');
-} catch (e) {
-    // silently ignore group join errors
-}
+if (isCmd) console.log(chalk.black(chalk.bgWhite('[ CMD ]')), chalk.black(chalk.bgBlue(command)), chalk.magenta('from'), chalk.green(pushname), chalk.yellow(m.sender))
 
         
 /////////quoted functions//////////////////

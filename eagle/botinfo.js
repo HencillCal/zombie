@@ -1,14 +1,18 @@
 const fs = require('fs');
 const os = require('os');
 
+// Cache command count — only recalculate every 5 minutes
+let _cmdCache = null;
+let _cmdCacheTs = 0;
 function countCommands() {
+    const now = Date.now();
+    if (_cmdCache && now - _cmdCacheTs < 300000) return _cmdCache;
     try {
         const pluginDir = './eagle';
         const files = fs.readdirSync(pluginDir).filter(f => f.endsWith('.js'));
         const seen = new Set();
         for (const file of files) {
             try {
-                delete require.cache[require.resolve(`${pluginDir}/${file}`)];
                 const p = require(`${pluginDir}/${file}`);
                 if (p && p.command) {
                     const cmds = Array.isArray(p.command) ? p.command : [p.command];
@@ -16,7 +20,9 @@ function countCommands() {
                 }
             } catch {}
         }
-        return { plugins: files.length, commands: seen.size };
+        _cmdCache = { plugins: files.length, commands: seen.size };
+        _cmdCacheTs = now;
+        return _cmdCache;
     } catch {
         return { plugins: '?', commands: '?' };
     }
