@@ -204,12 +204,33 @@ let chats = global.db.data.chats[from]
         if (!('antifake' in chats)) chats.antifake = false
         if (!('antifakeCode' in chats)) chats.antifakeCode = ''
         if (!('antiviewonce' in chats)) chats.antiviewonce = false
+        // New group feature defaults
+        if (!('slowmode' in chats)) chats.slowmode = false
+        if (!('slowmodeSec' in chats)) chats.slowmodeSec = 10
+        if (!('slowmodeAction' in chats)) chats.slowmodeAction = 'delete'
+        if (!('antiforward' in chats)) chats.antiforward = false
+        if (!('antisticker' in chats)) chats.antisticker = false
+        if (!('antiimg' in chats)) chats.antiimg = false
+        if (!('antivideo' in chats)) chats.antivideo = false
+        if (!('antiaudio' in chats)) chats.antiaudio = false
+        if (!('antidoc' in chats)) chats.antidoc = false
+        if (!('nokick' in chats)) chats.nokick = []
+        if (!('antiraid' in chats)) chats.antiraid = false
+        if (!('antiraidThreshold' in chats)) chats.antiraidThreshold = 10
+        if (!('antiraidWindow' in chats)) chats.antiraidWindow = 60
+        if (!('antiraidAction' in chats)) chats.antiraidAction = 'lock'
+        if (!('memberlimit' in chats)) chats.memberlimit = 0
+        if (!('autoaccept' in chats)) chats.autoaccept = false
+        if (!('grouprules' in chats)) chats.grouprules = []
+        if (!('warnLimit' in chats)) chats.warnLimit = 3
+        if (!('mutedUsers' in chats)) chats.mutedUsers = {}
                } else global.db.data.chats[from] = {
                   antilinkgc: false,
                   antilink: false,
                   welcome: false,
                   goodbye: false,
                   warn: {},
+                  warnLimit: 3,
                   antitag: false,
                   antitagadmin: false,
                   antipromote: false,
@@ -223,6 +244,24 @@ let chats = global.db.data.chats[from]
                   antifake: false,
                   antifakeCode: '',
                   antiviewonce: false,
+                  slowmode: false,
+                  slowmodeSec: 10,
+                  slowmodeAction: 'delete',
+                  antiforward: false,
+                  antisticker: false,
+                  antiimg: false,
+                  antivideo: false,
+                  antiaudio: false,
+                  antidoc: false,
+                  nokick: [],
+                  antiraid: false,
+                  antiraidThreshold: 10,
+                  antiraidWindow: 60,
+                  antiraidAction: 'lock',
+                  memberlimit: 0,
+                  autoaccept: false,
+                  grouprules: [],
+                  mutedUsers: {},
                }
     if (db.data.chats[m.chat].antilinkgc) {
             if (budy.match(`chat.whatsapp.com`)) {
@@ -333,6 +372,63 @@ if (isOwner) return m.reply(bvl)
             } else {
                 conn.sendMessage(from, { text: `⚠️ @${m.sender.split('@')[0]} Slow down! You are sending messages too fast.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
             }
+        }
+    }
+
+    // Slowmode enforcement — per-user cooldown (delete or warn early messages)
+    if (m.isGroup && !isAdmins && !isOwner && !m.key.fromMe && db.data.chats[m.chat]?.slowmode) {
+        const chat = db.data.chats[m.chat];
+        const cooldownMs = (chat.slowmodeSec || 10) * 1000;
+        const action = chat.slowmodeAction || 'delete';
+        if (!global._slowmodeMap) global._slowmodeMap = new Map();
+        const skey = `${m.chat}:${m.sender}`;
+        const lastMsg = global._slowmodeMap.get(skey) || 0;
+        const now = Date.now();
+        if (now - lastMsg < cooldownMs) {
+            if (action === 'delete') {
+                await conn.sendMessage(m.chat, { delete: { remoteJid: m.chat, fromMe: false, id: m.key.id, participant: m.key.participant } }).catch(() => {});
+            } else {
+                const remaining = Math.ceil((cooldownMs - (now - lastMsg)) / 1000);
+                conn.sendMessage(from, { text: `⏳ @${m.sender.split('@')[0].split(':')[0]} Slow down! Wait ${remaining}s before sending again.`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
+            }
+        } else {
+            global._slowmodeMap.set(skey, now);
+        }
+    }
+
+    // Anti-Media enforcement — delete forbidden message types from non-admins
+    if (m.isGroup && !isAdmins && !isOwner && !m.key.fromMe) {
+        const chat = db.data.chats[m.chat] || {};
+        const msgType = getContentType(m.message || {});
+        let blocked = false;
+        let reason = '';
+        // Anti-Forward
+        if (chat.antiforward && m.message?.[msgType]?.contextInfo?.isForwarded) {
+            blocked = true; reason = '📤 Forwarded messages are not allowed here.';
+        }
+        // Anti-Sticker
+        if (!blocked && chat.antisticker && msgType === 'stickerMessage') {
+            blocked = true; reason = '🎭 Stickers are not allowed here.';
+        }
+        // Anti-Image
+        if (!blocked && chat.antiimg && msgType === 'imageMessage') {
+            blocked = true; reason = '🖼️ Images are not allowed here.';
+        }
+        // Anti-Video
+        if (!blocked && chat.antivideo && msgType === 'videoMessage') {
+            blocked = true; reason = '🎬 Videos are not allowed here.';
+        }
+        // Anti-Audio
+        if (!blocked && chat.antiaudio && (msgType === 'audioMessage' || msgType === 'pttMessage')) {
+            blocked = true; reason = '🎵 Audio messages are not allowed here.';
+        }
+        // Anti-Document
+        if (!blocked && chat.antidoc && msgType === 'documentMessage') {
+            blocked = true; reason = '📄 Documents are not allowed here.';
+        }
+        if (blocked) {
+            await conn.sendMessage(m.chat, { delete: { remoteJid: m.chat, fromMe: false, id: m.key.id, participant: m.key.participant } }).catch(() => {});
+            conn.sendMessage(from, { text: `🛡️ @${m.sender.split('@')[0].split(':')[0]} ${reason}`, contextInfo: { mentionedJid: [m.sender] } }, { quoted: m }).catch(() => {});
         }
     }
 

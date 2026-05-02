@@ -1,4 +1,4 @@
-let eagleplug = async (m, { isOwner, isAdmins, reply, text, conn, command, chatFrom }) => {
+let eagleplug = async (m, { isOwner, isAdmins, isBotAdmins, reply, text, conn, command, chatFrom }) => {
   if (!m.isGroup) return reply(global.mess.OnlyGrup);
   if (!isOwner && !isAdmins) return reply(global.mess.admin);
 
@@ -14,18 +14,25 @@ let eagleplug = async (m, { isOwner, isAdmins, reply, text, conn, command, chatF
   if (!db.data.chats[chatFrom]) db.data.chats[chatFrom] = {};
   if (!db.data.chats[chatFrom].warn) db.data.chats[chatFrom].warn = {};
 
+  const limit = db.data.chats[chatFrom].warnLimit || 3;
+
   if (command === 'warn' || command === 'warning') {
     db.data.chats[chatFrom].warn[users] = (db.data.chats[chatFrom].warn[users] || 0) + 1;
     const total = db.data.chats[chatFrom].warn[users];
 
-    await conn.sendMessage(m.chat, { text: `⚠️ *Warning* given to @${users.split('@')[0]}\nTotal Warnings: ${total}/3`, mentions: [users] }, { quoted: m });
+    await conn.sendMessage(m.chat, {
+      text: `⚠️ *Warning* given to @${users.split('@')[0].split(':')[0]}\nTotal Warnings: ${total}/${limit}`,
+      contextInfo: { mentionedJid: [users] }
+    }, { quoted: m });
 
-    if (total >= 3) {
-      await conn.sendMessage(m.chat, {
-        text: `🚫 @${users.split('@')[0]} has reached ${total}/3 warnings and has been kicked.`,
-        mentions: [users]
-      });
-      await conn.groupParticipantsUpdate(m.chat, [users], 'remove');
+    if (total >= limit) {
+      if (isBotAdmins) {
+        await conn.groupParticipantsUpdate(m.chat, [users], 'remove').catch(() => {});
+        await conn.sendMessage(m.chat, {
+          text: `🚫 @${users.split('@')[0].split(':')[0]} reached ${total}/${limit} warnings and has been kicked.`,
+          contextInfo: { mentionedJid: [users] }
+        });
+      }
       delete db.data.chats[chatFrom].warn[users];
     }
 
@@ -35,7 +42,10 @@ let eagleplug = async (m, { isOwner, isAdmins, reply, text, conn, command, chatF
     }
     db.data.chats[chatFrom].warn[users] -= 1;
     const sisa = db.data.chats[chatFrom].warn[users];
-    await conn.sendMessage(m.chat, { text: `✅ Warning removed from @${users.split('@')[0]}\nRemaining: ${sisa}/3`, mentions: [users] }, { quoted: m });
+    await conn.sendMessage(m.chat, {
+      text: `✅ Warning removed from @${users.split('@')[0].split(':')[0]}\nRemaining: ${sisa}/${limit}`,
+      contextInfo: { mentionedJid: [users] }
+    }, { quoted: m });
     if (sisa === 0) delete db.data.chats[chatFrom].warn[users];
   }
 };

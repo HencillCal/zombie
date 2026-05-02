@@ -475,6 +475,58 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
                 }
             }
 
+            // Auto-Accept — approve pending join requests
+            if (action === 'add' && chat.autoaccept) {
+                try {
+                    const pending = await conn.groupRequestParticipantsList(id).catch(() => []);
+                    if (pending?.length) {
+                        await conn.groupRequestParticipantsUpdate(id, pending.map(p => p.jid), 'approve').catch(() => {});
+                    }
+                } catch (_) {}
+            }
+
+            // Member limit enforcement — kick newest member if group exceeds cap
+            if (action === 'add' && chat.memberlimit > 0) {
+                try {
+                    const meta = await conn.groupMetadata(id).catch(() => null);
+                    if (meta && meta.participants.length > chat.memberlimit) {
+                        for (const jid of participants) {
+                            if (jid.endsWith('@lid')) continue;
+                            await conn.groupParticipantsUpdate(id, [jid], 'remove').catch(() => {});
+                            await conn.sendMessage(id, {
+                                text: `👥 *Member Limit* (${chat.memberlimit}) reached!\n@${jid.split('@')[0]} was removed. This group is full.`,
+                                contextInfo: { mentionedJid: [jid] }
+                            }).catch(() => {});
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            // Anti-Raid — detect mass joins and lock/kick
+            if (action === 'add' && chat.antiraid) {
+                if (!global._raidMap) global._raidMap = new Map();
+                const rkey = id;
+                const now = Date.now();
+                const windowMs = (chat.antiraidWindow || 60) * 1000;
+                const threshold = chat.antiraidThreshold || 10;
+                const raidAction = chat.antiraidAction || 'lock';
+                const times = (global._raidMap.get(rkey) || []).filter(t => now - t < windowMs);
+                for (let i = 0; i < participants.length; i++) times.push(now);
+                global._raidMap.set(rkey, times);
+                if (times.length >= threshold) {
+                    global._raidMap.delete(rkey);
+                    conn.sendMessage(id, { text: `🛡️ *RAID DETECTED!* ${times.length} members joined in ${chat.antiraidWindow || 60}s. Taking action: *${raidAction}*` }).catch(() => {});
+                    if (raidAction === 'lock' || raidAction === 'lockandkick') {
+                        await conn.groupSettingUpdate(id, 'announcement').catch(() => {});
+                    }
+                    if (raidAction === 'kick' || raidAction === 'lockandkick') {
+                        for (const jid of participants) {
+                            if (!jid.endsWith('@lid')) await conn.groupParticipantsUpdate(id, [jid], 'remove').catch(() => {});
+                        }
+                    }
+                }
+            }
+
             // Antifake enforcement — remove members with foreign country codes on join
             if (action === 'add' && chat.antifake && chat.antifakeCode) {
                 for (const jid of participants) {
