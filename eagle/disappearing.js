@@ -20,8 +20,8 @@ let eagleplug = async (m, { isOwner, reply, conn, command }) => {
   }
 };
 
-eagleplug.command = ['disp-1', 'disp-7', 'disp-90', 'disp-off'];
+eagleplug.command = [];
 eagleplug.tags = ['group'];
-eagleplug.help = ['disp-1', 'disp-7', 'disp-90', 'disp-off'];
+eagleplug.help = [];
 
 module.exports = eagleplug;

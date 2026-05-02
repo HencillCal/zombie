@@ -160,7 +160,7 @@ let eagleplug = async (m, { conn, args, reply, isOwner, command }) => {
     }
 };
 
-eagleplug.command = ['dns', 'dnslookup', 'nslookup', 'portscan', 'portcheck', 'scanport', 'netping', 'httpcheck', 'httpping'];
+eagleplug.command = ['scanport', 'httpcheck'];
 eagleplug.tags = ['network'];
 eagleplug.help = ['dns <domain>', 'portscan <host> [port]', 'netping <host>'];
 

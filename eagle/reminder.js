@@ -37,8 +37,8 @@ let eagleplug = async (m, { conn, text, reply, prefix, command }) => {
   }, ms)
 }
 
-eagleplug.help = ['remind <time> <message>']
+eagleplug.help = ['remindme <time> <message>']
 eagleplug.tags = ['tools']
-eagleplug.command = ['remind', 'reminder', 'remin']
+eagleplug.command = ['remindme', 'setreminder']
 
 module.exports = eagleplug

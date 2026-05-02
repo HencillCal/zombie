@@ -175,5 +175,5 @@ let eagleplug = async (m, { conn, reply, sendBtn, command, args, q, prefix, isOw
 
 eagleplug.help = ['owner2'];
 eagleplug.tags = ['owner'];
-eagleplug.command = ['self', 'setdp', 'dp', 'setpp', 'setpfp', 'setprofile', 'getdp', 'pfp', 'unblock', 'anticall', 'autoread', 'autorecording', 'listgc', 'listpc', 'rename', 'ban', 'unban', 'buglog', 'clearbuglog', 'settag', 'setcallprivacy'];
+eagleplug.command = ['self', 'unblock', 'anticall', 'autoread', 'autorecording', 'listgc', 'listpc', 'rename', 'ban', 'unban', 'buglog', 'clearbuglog', 'settag', 'setcallprivacy'];
 module.exports = eagleplug;
