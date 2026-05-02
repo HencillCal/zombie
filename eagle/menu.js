@@ -39,7 +39,7 @@ const sections_data = {
     },
     'menu_converter': {
         short: 'conv', emoji: '🔄', title: '𝐂𝐎𝐍𝐕𝐄𝐑𝐓𝐄𝐑 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',
-        commands: ['sticker', 's', 'stickertoimg', 'stoi', 'toimg', 'tovideo', 'tovid', 'toaudio', 'toaud', 'todoc', 'todocument', 'tovoice', 'tovn', 'toptt', 'tomp3', 'tozip', 'urlconvert', 'steal']
+        commands: ['sticker', 's', 'stickertoimg', 'stoi', 'stickcmd', 'stickercmd', 'sc', 'stickadd', 'stickdel', 'sticklist', 'liststickers', 'toimg', 'tovideo', 'tovid', 'toaudio', 'toaud', 'todoc', 'todocument', 'tovoice', 'tovn', 'toptt', 'tomp3', 'tozip', 'urlconvert', 'steal']
     },
     'menu_game': {
         short: 'game', emoji: '🎮', title: '𝐆𝐀𝐌𝐄 𝐂𝐎𝐌𝐌𝐀𝐍𝐃𝐒',

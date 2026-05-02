@@ -454,6 +454,26 @@ if (isOwner) return m.reply(bvl)
         }
     }
 
+    // Stickcmd passive hook — detect registered stickers sent in chat and reply with name
+    if (!m.key.fromMe && m.message?.stickerMessage) {
+        try {
+            const stickerStore = db.data.sticker || {};
+            const rawSha = m.message.stickerMessage.fileSha256;
+            if (rawSha) {
+                const sha = Buffer.from(rawSha).toString('base64');
+                const match = Object.entries(stickerStore).find(([, v]) => v.sha === sha);
+                if (match) {
+                    const [stkName] = match;
+                    const pfx = (db.data.settings[botNumber]?.prefix) || (global.prefix) || '.';
+                    conn.sendMessage(from, {
+                        text: `🎭 *${stkName}* sticker detected!\nSend it anytime: *${pfx}sc ${stkName}*`,
+                        contextInfo: { mentionedJid: [] }
+                    }, { quoted: m }).catch(() => {});
+                }
+            }
+        } catch (_) {}
+    }
+
 const setting = db.data.settings[botNumber]
         if (typeof setting !== 'object') db.data.settings[botNumber] = {}
             if (setting) {
