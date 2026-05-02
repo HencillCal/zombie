@@ -211,12 +211,18 @@ exports.parseMention = (text = '') => {
 }
 
 exports.getGroupAdmins = (participants) => {
-        let admins = []
-        for (let i of participants) {
-            i.admin === "superadmin" ? admins.push(i.id) :  i.admin === "admin" ? admins.push(i.id) : ''
+    const admins = [];
+    for (const p of participants) {
+        if (p.admin !== 'superadmin' && p.admin !== 'admin') continue;
+        // Prefer @s.whatsapp.net over @lid: check both p.id and p.lid
+        let jid = p.id;
+        if (jid && jid.endsWith('@lid') && p.lid && !p.lid.endsWith('@lid')) {
+            jid = p.lid;
         }
-        return admins || []
-     }
+        if (jid) admins.push(jid);
+    }
+    return admins;
+};
 
      
  exports.removeEmojis = (string) => {

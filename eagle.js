@@ -92,11 +92,9 @@ const isCmd = prefix ? body.startsWith(prefix) : !!body.trim();
 const command = isCmd ? (prefix ? body.slice(prefix.length) : body).trim().split(' ').shift().toLowerCase() : '';
 const args = body.trim().split(/ +/).slice(1)
 const text = q = args.join(" ")
-const isOwner= (m && m.sender && [botNumber, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false;
-    const premuser = getPremiumUsers();
 const isNumber = x => typeof x === 'number' && !isNaN(x)
 const formatJid = num => num.replace(/[^0-9]/g, '') + "@s.whatsapp.net";
-const isPremium = isOwner|| premuser.map(u => formatJid(u.id)).includes(m.sender);
+const premuser = getPremiumUsers();
 const pushname = m.pushName || `${senderNumber}`
 const isBot = senderNumber === botNumber
 const quoted = m.quoted ? m.quoted : m
@@ -108,26 +106,77 @@ if (m.isGroup) {
 }
 const groupName = m.isGroup ? groupMetadata.subject || '' : ''
 const participants = m.isGroup ? (groupMetadata.participants || []) : []
-const groupAdmins = m.isGroup ? await getGroupAdmins(participants) : []
-// Check isBotAdmins directly from participants — handles LID JIDs and phone JIDs
+
+// ── LID / KID resolver ───────────────────────────────────────────────────────
+// WhatsApp @lid JIDs are opaque device identifiers — NOT phone numbers.
+// GroupParticipant has { id, lid } where one is @s.whatsapp.net and one is @lid.
+// We build a LID→phone map from the participant list so @lid senders are resolved
+// correctly in every admin / owner check below.
+const _lidToPhone = new Map();
+for (const _p of participants) {
+    if (_p.id && _p.lid) {
+        const _phoneJid = _p.id.endsWith('@lid')
+            ? (_p.lid.endsWith('@lid') ? null : _p.lid)
+            : _p.id;
+        const _lidJid   = _p.id.endsWith('@lid')
+            ? _p.id
+            : (_p.lid.endsWith('@lid') ? _p.lid : null);
+        if (_phoneJid && _lidJid) _lidToPhone.set(_lidJid, _phoneJid);
+    }
+}
+// Resolve @lid → @s.whatsapp.net using the participant map
+function resolveJid(jid) {
+    if (!jid) return jid;
+    return jid.endsWith('@lid') ? (_lidToPhone.get(jid) || jid) : jid;
+}
+// Return the phone-format JID from a participant object (prefers @s.whatsapp.net)
+function pJid(p) {
+    if (!p?.id) return '';
+    if (!p.id.endsWith('@lid')) return p.id;            // id is already phone JID
+    if (p.lid && !p.lid.endsWith('@lid')) return p.lid; // lid field has phone JID
+    return p.id;                                         // unresolvable — use as-is
+}
+
+// Resolve sender: if m.sender is @lid, map to phone JID via participant list
+const resolvedSender    = resolveJid(m.sender || sender);
+const resolvedSenderNum = resolvedSender.split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
+
+// isOwner: works for both @s.whatsapp.net and @lid senders
+const _ownerNum9s  = new Set([botNumber, ...global.owner].map(v => v.replace(/[^0-9]/g, '').slice(-9)));
+const _ownerJids   = new Set([botNumber, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net'));
+const isOwner = !!(resolvedSender && (
+    _ownerJids.has(resolvedSender) ||
+    (!resolvedSender.endsWith('@lid') && _ownerNum9s.has(resolvedSenderNum.slice(-9)))
+));
+
+const isPremium = isOwner || premuser.map(u => formatJid(u.id)).includes(resolvedSender);
+
+// groupAdmins: always phone-format JIDs (resolves @lid where possible)
+const groupAdmins = m.isGroup
+    ? participants.filter(p => p.admin === 'admin' || p.admin === 'superadmin').map(pJid)
+    : [];
+
+const botNum9 = botNumber.replace(/[^0-9]/g, '').slice(-9);
+
+// isBotAdmins: uses pJid() so @lid participant entries are resolved before compare
 const isBotAdmins = m.isGroup ? participants.some(p => {
-    if (!p.id) return false
-    if (p.admin !== 'admin' && p.admin !== 'superadmin') return false
-    const jidNum = p.id.split('@')[0].split(':')[0].replace(/[^0-9]/g, '')
-    // Match last 9 digits to handle country-code prefix variations
-    return jidNum.slice(-9) === botNumber.slice(-9)
-}) : false
-const senderNum = (m.sender || sender || '').split('@')[0].split(':')[0]
+    if (!p.id || (p.admin !== 'admin' && p.admin !== 'superadmin')) return false;
+    const phoneJid = pJid(p);
+    if (phoneJid.endsWith('@lid')) return false; // unresolvable LID — never matches
+    return phoneJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '').slice(-9) === botNum9;
+}) : false;
+
+// isAdmins: uses resolvedSenderNum so @lid senders are correctly identified
 const isAdmins = m.isGroup ? participants.some(p => {
-    if (!p.id) return false
-    if (p.admin !== 'admin' && p.admin !== 'superadmin') return false
-    const jidNum = p.id.split('@')[0].split(':')[0].replace(/[^0-9]/g, '')
-    return jidNum.slice(-9) === senderNum.replace(/[^0-9]/g, '').slice(-9)
-}) : false
-// isGroupOwner: global owner OR bot number OR group admin in this group
-const isGroupOwner = isOwner || (m.isGroup && isAdmins)
-// isMainOwner: ONLY the configured owner number (254717459770) — never the bot number
-const isMainOwner = (m && m.sender && global.owner.map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(m.sender)) || false
+    if (!p.id || (p.admin !== 'admin' && p.admin !== 'superadmin')) return false;
+    const phoneJid = pJid(p);
+    if (phoneJid.endsWith('@lid')) return false;
+    return phoneJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '').slice(-9) === resolvedSenderNum.slice(-9);
+}) : false;
+
+const isGroupOwner = isOwner || (m.isGroup && isAdmins);
+// isMainOwner: ONLY the configured owner — works for @lid senders too
+const isMainOwner = !!(resolvedSender && global.owner.map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').includes(resolvedSender));
 /////////////Setting Console//////////////////
 if (isCmd) console.log(chalk.black(chalk.bgWhite('[ CMD ]')), chalk.black(chalk.bgBlue(command)), chalk.magenta('from'), chalk.green(pushname), chalk.yellow(m.sender))
 

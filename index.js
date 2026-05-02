@@ -424,18 +424,41 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             const chat = global.db?.data?.chats?.[id];
             if (!chat) return;
 
-            const botJid = (conn.user?.id || '').replace(/:\d+@/, '@');
-            const ownerJids = (global.owner || []).map(n => `${n.replace(/[^0-9]/g, '')}@s.whatsapp.net`);
-            const actorJid = actor || '';
-            const isBotActor = actorJid === botJid;
-            const isOwnerActor = ownerJids.includes(actorJid);
+            // ── LID-aware actor detection ──────────────────────────────────────
+            // actor may be @lid on newer WhatsApp clients. We match by phone
+            // number (last 9 digits) for @s.whatsapp.net, and do a best-effort
+            // check for @lid by fetching group metadata for the participant map.
+            const botNum9   = (conn.user?.id || '').split('@')[0].split(':')[0].replace(/[^0-9]/g, '').slice(-9);
+            const botJid    = (conn.user?.id || '').split(':')[0].replace(/@.*/, '') + '@s.whatsapp.net';
+            const ownerNum9s = new Set((global.owner || []).map(n => n.replace(/[^0-9]/g, '').slice(-9)));
+            const actorJid  = actor || '';
+            const actorNum9 = actorJid.split('@')[0].split(':')[0].replace(/[^0-9]/g, '').slice(-9);
+
+            // For @lid actor: fetch group metadata to resolve to phone JID
+            let resolvedActorNum9 = actorNum9;
+            if (actorJid.endsWith('@lid')) {
+                try {
+                    const meta = await conn.groupMetadata(id).catch(() => null);
+                    if (meta?.participants) {
+                        const match = meta.participants.find(p => p.id === actorJid || p.lid === actorJid);
+                        if (match) {
+                            const phoneJid = (!match.id.endsWith('@lid')) ? match.id
+                                : (match.lid && !match.lid.endsWith('@lid')) ? match.lid : null;
+                            if (phoneJid) resolvedActorNum9 = phoneJid.split('@')[0].replace(/[^0-9]/g, '').slice(-9);
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            const isBotActor   = actorJid === botJid || resolvedActorNum9 === botNum9;
+            const isOwnerActor = ownerNum9s.has(resolvedActorNum9);
 
             if (action === 'promote' && chat.antipromote) {
                 if (isBotActor || isOwnerActor) return;
                 for (const jid of participants) {
                     await conn.groupParticipantsUpdate(id, [jid], 'demote').catch(() => {});
                     await conn.sendMessage(id, {
-                        text: `🛡️ *Anti-Promote* active!\n\n@${jid.split('@')[0]} was auto-demoted. Only the group owner can promote admins.`,
+                        text: `🛡️ *Anti-Promote* active!\n\n@${jid.split('@')[0].split(':')[0]} was auto-demoted. Only the group owner can promote admins.`,
                         contextInfo: { mentionedJid: [jid] }
                     }).catch(() => {});
                 }
@@ -446,7 +469,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
                 for (const jid of participants) {
                     await conn.groupParticipantsUpdate(id, [jid], 'promote').catch(() => {});
                     await conn.sendMessage(id, {
-                        text: `🛡️ *Anti-Demote* active!\n\n@${jid.split('@')[0]} was auto-promoted back. Only the group owner can demote admins.`,
+                        text: `🛡️ *Anti-Demote* active!\n\n@${jid.split('@')[0].split(':')[0]} was auto-promoted back. Only the group owner can demote admins.`,
                         contextInfo: { mentionedJid: [jid] }
                     }).catch(() => {});
                 }
@@ -455,8 +478,10 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             // Antifake enforcement — remove members with foreign country codes on join
             if (action === 'add' && chat.antifake && chat.antifakeCode) {
                 for (const jid of participants) {
-                    const num = jid.split('@')[0];
-                    if (!num.startsWith(chat.antifakeCode)) {
+                    // Skip @lid JIDs — we can't read country code from them
+                    if (jid.endsWith('@lid')) continue;
+                    const num = jid.split('@')[0].split(':')[0];
+                    if (num && !num.startsWith(chat.antifakeCode)) {
                         await conn.groupParticipantsUpdate(id, [jid], 'remove').catch(() => {});
                         await conn.sendMessage(id, {
                             text: `🌍 *Anti-Fake* active!\n\n@${num} was removed. Only numbers with country code *+${chat.antifakeCode}* are allowed.`,
