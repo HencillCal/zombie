@@ -55,8 +55,7 @@ const speed = require("performance-now")
 const moment = require("moment-timezone");
 const crypto = require('crypto')
 const createToxxicStore = require('./tele/basestore');
-const store = createToxxicStore('./store', {
-  logger: pino().child({ level: 'silent', stream: 'store' }) });
+// Per-session stores are created inside startWhatsAppBot — no shared global store
 const settings = require("./config.json")
 
 // Load JSON config
@@ -168,6 +167,15 @@ async function performDelete(notifyChatId, phoneNumber, ownerChatId) {
 
 let isFirstLog = true;
 
+// Cached Baileys version — fetched once, reused by all sessions/reconnects
+let _baileysVersion = null;
+
+// Per-phone NodeCache for message retries — reused across reconnects, never duplicated
+const msgRetryCounterCaches = new Map();
+
+// Max consecutive reconnect attempts before giving up on a dead session
+const MAX_RECONNECTS = 15;
+
 function makeBioText() {
     const up = process.uptime();
     const d   = Math.floor(up / 86400);
@@ -183,23 +191,34 @@ function makeBioText() {
 
 async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCount = 0) {
     const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
-    let bioInterval = null; // Holds the autobio timer for this connection
+    let bioInterval = null;
 
-    // Check if the session directory exists
     if (!fs.existsSync(sessionPath)) {
         console.log(`Session directory does not exist for ${phoneNumber}.`);
-        return; // Exit the function if the session does not exist
+        return;
     }
 
-    let { version, isLatest } = await fetchLatestBaileysVersion();
-    if (isFirstLog) {
+    // Cache Baileys version — only one HTTP fetch per process lifetime
+    if (!_baileysVersion) {
+        const { version, isLatest } = await fetchLatestBaileysVersion();
+        _baileysVersion = version;
         console.log(`Using Baileys version: ${version} (Latest: ${isLatest})`);
-        isFirstLog = false;
     }
+    const version = _baileysVersion;
 
+    // Per-session store — isolates each connection's contacts/messages from others
+    const store = createToxxicStore(`./store/${phoneNumber}`, {
+        logger: pino().child({ level: 'silent', stream: 'store' })
+    });
 
     const { state, saveCreds } = await useMultiFileAuthState(sessionPath);
-    const msgRetryCounterCache = new NodeCache();
+
+    // Reuse cache across reconnects instead of creating a new one every time
+    if (!msgRetryCounterCaches.has(phoneNumber)) {
+        msgRetryCounterCaches.set(phoneNumber, new NodeCache());
+    }
+    const msgRetryCounterCache = msgRetryCounterCaches.get(phoneNumber);
+
     const conn = makeWASocket({
         version,
         logger: pino({ level: 'silent' }),
@@ -310,9 +329,15 @@ conn.public = true
             const statusCode = lastDisconnect?.error?.output?.statusCode;
             const isLoggedOut = statusCode === DisconnectReason.loggedOut;
             if (!isLoggedOut) {
+                if (reconnectCount >= MAX_RECONNECTS) {
+                    console.log(`[${phoneNumber}] Max reconnect attempts (${MAX_RECONNECTS}) reached. Stopping reconnects.`);
+                    activeWASessions.delete(phoneNumber);
+                    activeConns.delete(phoneNumber);
+                    return;
+                }
                 // Exponential backoff: 3s, 6s, 12s, 24s — capped at 30s
                 const delay = Math.min(3000 * Math.pow(2, reconnectCount), 30000);
-                console.log(`[${phoneNumber}] Session closed (code ${statusCode}). Reconnecting in ${delay / 1000}s... (attempt ${reconnectCount + 1})`);
+                console.log(`[${phoneNumber}] Session closed (code ${statusCode}). Reconnecting in ${delay / 1000}s... (attempt ${reconnectCount + 1}/${MAX_RECONNECTS})`);
                 setTimeout(() => {
                     startWhatsAppBot(phoneNumber, telegramChatId, reconnectCount + 1).catch(err => {
                         console.error(`[${phoneNumber}] Reconnect failed:`, err.message);
@@ -1477,11 +1502,19 @@ async function loadAllSessions() {
     const dirs = fs.readdirSync(sessionsDir).filter(f => {
         try { return fs.statSync(path.join(sessionsDir, f)).isDirectory(); } catch { return false; }
     });
-    for (const file of dirs) {
-        const phoneNumber = file.replace('session_', '');
-        if (!activeWASessions.has(phoneNumber)) {
-            await startWhatsAppBot(phoneNumber).catch(e => console.error(`[loadAllSessions] ${phoneNumber}:`, e.message));
-        }
+
+    // Load sessions in parallel batches of 5 — fast but doesn't flood WA servers
+    const CONCURRENCY = 5;
+    for (let i = 0; i < dirs.length; i += CONCURRENCY) {
+        const batch = dirs.slice(i, i + CONCURRENCY);
+        await Promise.all(batch.map(async (file) => {
+            const phoneNumber = file.replace('session_', '');
+            if (!activeWASessions.has(phoneNumber)) {
+                await startWhatsAppBot(phoneNumber).catch(e =>
+                    console.error(`[loadAllSessions] ${phoneNumber}:`, e.message)
+                );
+            }
+        }));
     }
 }
 
