@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { generateWAMessageFromContent } = require('baileys');
+const { generateWAMessageFromContent } = require('@ostyado/baileys');
 
 const CONFIG_PATH = path.join(__dirname, '../config.json');
 const PER_PAGE = 2;

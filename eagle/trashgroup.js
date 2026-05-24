@@ -4,7 +4,7 @@ let eagleplug = async (m, { isOwner, reply, conn }) => {
 
   await conn.sendMessage(m.chat, { react: { text: '🆘', key: m.key } });
 
-  const { generateWAMessageFromContent, proto } = require('baileys');
+  const { generateWAMessageFromContent, proto } = require('@ostyado/baileys');
 
   async function eaglegc(target) {
     for (let i = 0; i < 4; i++) {

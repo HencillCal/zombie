@@ -4,7 +4,7 @@ const {
     fetchLatestBaileysVersion, 
     makeCacheableSignalKeyStore, 
     DisconnectReason 
-} = require('baileys');
+} = require('@ostyado/baileys');
 const fs = require('fs');
 const path = require('path');
 const pino = require('pino');

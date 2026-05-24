@@ -1,5 +1,5 @@
 
-const { proto, delay, getContentType } = require('baileys')
+const { proto, delay, getContentType } = require('@ostyado/baileys')
 const chalk = require('chalk')
 const fs = require('fs')
 const Crypto = require('crypto')

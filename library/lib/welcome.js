@@ -1,4 +1,4 @@
-const { generateWAMessageFromContent, generateWAMessage, prepareWAMessageMedia, downloadContentFromMessage, proto, delay } = require('baileys')
+const { generateWAMessageFromContent, generateWAMessage, prepareWAMessageMedia, downloadContentFromMessage, proto, delay } = require('@ostyado/baileys')
 const fs = require('fs')
 const axios = require('axios')
 const path = require('path')

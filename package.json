@@ -10,9 +10,9 @@
   "license": "MIT",
   "dependencies": {
     "@hapi/boom": "^10.0.1",
+    "@ostyado/baileys": "^2.0.3",
     "api-dylux": "^1.8.6",
     "axios": "^0.27.2",
-    "baileys": "^7.0.0-rc.9",
     "btch-downloader": "^4.1.26",
     "cfonts": "^3.3.1",
     "chalk": "^4.1.2",

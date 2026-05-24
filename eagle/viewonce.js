@@ -1,6 +1,6 @@
 const fs = require("fs")
 const path = require("path")
-const { downloadContentFromMessage } = require('baileys');
+const { downloadContentFromMessage } = require('@ostyado/baileys');
 
 let handler = async (m, { conn, isOwner, reply }) => {
   if (!isOwner) return reply('You are not authorized to use this command!')
