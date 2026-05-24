@@ -487,7 +487,8 @@ const setting = db.data.settings[botNumber]
 //        if (!('goodbye' in setting)) chats.goodbye = setting.auto_leaveMsg
 //        if (!('welcome' in setting)) chats.welcome = setting.auto_welcomeMsg
        if (!('onlygrub' in setting)) setting.onlygrub = false
-        if (!('onlypc' in setting)) setting.onlypc = false   
+        if (!('onlypc' in setting)) setting.onlypc = false
+        if (!('isPublic' in setting)) setting.isPublic = true
           } else db.data.settings[botNumber] = {
           anticall: false,
                 status: 0,
@@ -501,7 +502,8 @@ const setting = db.data.settings[botNumber]
             online: false,
        welcome: true, 
                 autoread: false,
-                menuType: 'externalImage' //> buttonImage
+                menuType: 'externalImage', //> buttonImage
+                isPublic: true
             }
 
 

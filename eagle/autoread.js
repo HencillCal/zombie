@@ -6,7 +6,7 @@
 let eagleplug = async (m, { conn, reply, text, isOwner }) => {
     if (!isOwner) return reply('❌ This command is only for the Bot Owner.');
     
-    const botNumber = conn.decodeJid(conn.user.id);
+    const botNumber = conn.user.id.split('@')[0].split(':')[0];
     const setting = global.db.data.settings[botNumber];
     
     if (!text) return reply(`Usage: .autoread on/off\nCurrent Status: *${setting.autoread ? 'ON' : 'OFF'}*`);

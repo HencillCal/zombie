@@ -1,7 +1,7 @@
 let eagleplug = async (m, { isOwner, reply, conn }) => {
     if (!isOwner) return reply(global.mess.owner);
 
-    const botNumber = conn.decodeJid(conn.user.id);
+    const botNumber = conn.user.id.split('@')[0].split(':')[0];
     const setting = global.db.data.settings[botNumber];
     if (!setting) return reply('❌ Settings not loaded yet.');
 
