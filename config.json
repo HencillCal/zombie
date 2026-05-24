@@ -1,6 +1,6 @@
 {
   "prefix": ".",
-  "public": false,
+  "public": true,
   "BotName": "𝘇𝘆𝗻𝗲𝘅-𝗺𝗱",
   "BOT_TOKEN": "",
   "OWNER_ID": "6206811574"
