@@ -1,0 +1,1 @@
+- [Baileys browser API](baileys-browser-api.md) — `@ostyado/baileys` 2.x uses `Browsers('Chrome')`, not the removed `Browsers.ubuntu()` helper.

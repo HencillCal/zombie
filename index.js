@@ -73,7 +73,7 @@ let OWNER_ID = settings.OWNER_ID
 const bot = new TelegramBot(BOT_TOKEN, { polling: false });
 (async () => {
     try {
-        await bot.deleteWebhook({ drop_pending_updates: true });
+        await bot.deleteWebHook({ drop_pending_updates: true });
         console.log('[Telegram] Webhook cleared. Starting polling...');
     } catch (e) {
         console.warn('[Telegram] Could not clear webhook (non-fatal):', e.message);
@@ -103,7 +103,7 @@ bot.on('polling_error', async (err) => {
         setTimeout(async () => {
             try {
                 const _c = new TelegramBot(BOT_TOKEN, { polling: false });
-                await _c.deleteWebhook({ drop_pending_updates: true });
+                await _c.deleteWebHook({ drop_pending_updates: true });
                 try { await _c.close(); } catch {}
             } catch {}
             await new Promise(r => setTimeout(r, 2000));
@@ -223,7 +223,8 @@ async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCou
         version,
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
-        browser: Browsers.ubuntu('Chrome'),
+        // Baileys 2.x exposes Browsers as a function, not Browsers.ubuntu().
+        browser: Browsers('Chrome'),
         auth: {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" })),
