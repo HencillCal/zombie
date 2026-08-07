@@ -3,7 +3,6 @@ const fs = require('fs')
 const axios = require('axios')
 const path = require('path')
 const chalk = require('chalk')
-require('../../wasettings/config')
 
 module.exports.welcome = async (iswel, isleft, trashcore, anu) => {
   try {

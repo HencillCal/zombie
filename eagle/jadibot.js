@@ -3,13 +3,16 @@ const {
     useMultiFileAuthState, 
     fetchLatestBaileysVersion, 
     makeCacheableSignalKeyStore, 
-    DisconnectReason 
+    DisconnectReason,
+    Browsers
 } = require('@ostyado/baileys');
 const fs = require('fs');
 const path = require('path');
 const pino = require('pino');
+const { getSessionDatabase, sessionDbContext } = require('../library/lib/sessiondb');
 if (!global.subBots) global.subBots = {};
 if (!global.subBotReconnectAttempts) global.subBotReconnectAttempts = {};
+const MAX_SUBBOT_RECONNECTS = 2;
 
 const SESSIONS_DIR = path.join(__dirname, '../library/database/eaglesessions');
 
@@ -39,6 +42,7 @@ let eagleplug = async (m, { conn, args, reply, isOwner }) => {
 
 async function startSubBot(phoneNumber, mainConn, replyChat) {
     global.subBots[phoneNumber] = 'starting';
+    const sessionDb = await getSessionDatabase(phoneNumber);
 
     if (!fs.existsSync(SESSIONS_DIR)) fs.mkdirSync(SESSIONS_DIR, { recursive: true });
 
@@ -55,7 +59,7 @@ async function startSubBot(phoneNumber, mainConn, replyChat) {
         version,
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
-        browser: ["Ubuntu", "Chrome", "20.0.04"],
+        browser: Browsers('Chrome'),
         auth: {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" })),
@@ -63,11 +67,12 @@ async function startSubBot(phoneNumber, mainConn, replyChat) {
         markOnlineOnConnect: true,
         connectTimeoutMs: 60000,
     });
+    subConn.sessionDb = sessionDb;
 
     subConn.public = true;
 
     let pairingTimer;
-    if (!subConn.authState.creds.registered) {
+    if (!state.creds.registered) {
         pairingTimer = setTimeout(async () => {
             try {
                 let code = await subConn.requestPairingCode(phoneNumber);
@@ -161,7 +166,7 @@ async function startSubBot(phoneNumber, mainConn, replyChat) {
                 const updateSubBio = async () => {
                     try {
                         const subBotNumber = subConn.decodeJid(subConn.user.id);
-                        const setting = global.db?.data?.settings?.[subBotNumber];
+                        const setting = sessionDb?.data?.settings?.[subBotNumber];
                         if (!setting?.autobio) return;
                         const secs = Math.floor(process.uptime());
                         const d = Math.floor(secs / 86400);
@@ -189,8 +194,13 @@ async function startSubBot(phoneNumber, mainConn, replyChat) {
                 global.subBots[phoneNumber] = 'reconnecting';
                 global.subBotReconnectAttempts[phoneNumber] = (global.subBotReconnectAttempts[phoneNumber] || 0) + 1;
                 const attempt = global.subBotReconnectAttempts[phoneNumber];
+                if (attempt > MAX_SUBBOT_RECONNECTS) {
+                    console.log(`[JADIBOT] +${phoneNumber} max reconnect attempts (${MAX_SUBBOT_RECONNECTS}) reached. Stopping reconnects.`);
+                    delete global.subBots[phoneNumber];
+                    return;
+                }
                 const delay = Math.min(5000 * Math.pow(2, attempt - 1), 300000);
-                console.log(`[JADIBOT] +${phoneNumber} disconnected, reconnecting in ${Math.round(delay / 1000)}s (attempt ${attempt})...`);
+                console.log(`[JADIBOT] +${phoneNumber} disconnected, reconnecting in ${Math.round(delay / 1000)}s (attempt ${attempt}/${MAX_SUBBOT_RECONNECTS})...`);
                 setTimeout(() => startSubBot(phoneNumber, mainConn, replyChat), delay);
             } else {
                 const notifyConn = mainConn || global.conn;
@@ -211,7 +221,7 @@ async function startSubBot(phoneNumber, mainConn, replyChat) {
     // Anticall — reject incoming calls if enabled in this session's settings
     subConn.ev.on('call', async (calls) => {
         const botJid  = subConn.decodeJid(subConn.user?.id || '') || (phoneNumber + '@s.whatsapp.net');
-        const setting = global.db?.data?.settings?.[botJid];
+        const setting = sessionDb?.data?.settings?.[botJid];
         if (setting && setting.anticall) {
             for (const call of calls) {
                 if (call.status === 'offer') {
@@ -240,8 +250,10 @@ async function startSubBot(phoneNumber, mainConn, replyChat) {
                     const { smsg } = require('../library/lib/function');
                     let m = smsg(subConn, mek, subStore);
                     if (!m) continue; // smsg couldn't parse — skip silently
-                    const eaglehandler = require('../eaglehandler.js');
-                    await eaglehandler(subConn, m, chatUpdate, subStore);
+                    const eaglehandler = require('../eagle.js');
+                    await sessionDbContext.run(sessionDb, () =>
+                        eaglehandler(subConn, m, chatUpdate, subStore)
+                    );
                 } catch (err) {
                     const errMsg = err?.message || String(err);
                     if (
@@ -267,7 +279,9 @@ async function startSubBot(phoneNumber, mainConn, replyChat) {
     subConn.ev.on('group-participants.update', async (anu) => {
         try {
             const { welcome } = require('../library/lib/welcome.js');
-            await welcome(true, true, subConn, anu);
+            await sessionDbContext.run(sessionDb, () =>
+                welcome(false, false, subConn, anu)
+            );
         } catch (err) {
             process.stdout.write(`[SUB-BOT ${phoneNumber}] Group update error: ${err.message}\n`);
         }

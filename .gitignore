@@ -12,6 +12,8 @@ store/
 
 # Database & user data
 library/database/database.json
+library/database/sessions/
+library/database/eaglesessions/
 cUsers.json
 
 # Logs

@@ -1,7 +1,6 @@
 
 
 const { makeWASocket, getContentType, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, makeCacheableSignalKeyStore, DisconnectReason,jidDecode ,makeInMemoryStore, generateWAMessageFromContent,downloadContentFromMessage } = require('@ostyado/baileys');
-const { Low, JSONFile } = require('./library/lib/lowdb')
 const pino = require('pino')
 const chalk = require('chalk')
 const { Telegraf, Markup } = require("telegraf");
@@ -17,30 +16,24 @@ const yargs = require('yargs/yargs');
 const listcolor = ['cyan', 'magenta', 'green', 'yellow', 'blue'];
 const randomcolor = listcolor[Math.floor(Math.random() * listcolor.length)];
 const { color, bgcolor } = require('./library/lib/color.js');
-global.db = new Low(new JSONFile(`library/database/database.json`))
+const {
+    databaseProxy,
+    sessionDbContext,
+    loadDefaultDatabase,
+    getSessionDatabase,
+    getAllSessionDatabases
+} = require('./library/lib/sessiondb');
+global.db = databaseProxy;
+global.DATABASE = global.db;
+global.loadDatabase = loadDefaultDatabase;
+loadDefaultDatabase();
 
-global.DATABASE = global.db
-global.loadDatabase = async function loadDatabase() {
-  if (global.db.READ) return new Promise((resolve) => setInterval(function () { (!global.db.READ ? (clearInterval(this), resolve(global.db.data == null ? global.loadDatabase() : global.db.data)) : null) }, 1 * 1000))
-  if (global.db.data !== null) return
-  global.db.READ = true
-  await global.db.read()
-  global.db.READ = false
-  global.db.data = {
-    users: {},
-    database: {},
-    chats: {},
-    game: {},
-    settings: {},
-    ...(global.db.data || {})
-  }
-  global.db.chain = _.chain(global.db.data)
-}
-loadDatabase()
-
-if (global.db) setInterval(async () => {
-   if (global.db.data) await global.db.write()
-}, 30 * 1000)
+setInterval(async () => {
+    const databases = [require('./library/lib/sessiondb').defaultDb, ...getAllSessionDatabases()];
+    await Promise.all(databases.map(async db => {
+        if (db?.data) await db.write().catch(() => {});
+    }));
+}, 30 * 1000);
 
 const { imageToWebp,
     videoToWebp,
@@ -174,7 +167,9 @@ let _baileysVersion = null;
 const msgRetryCounterCaches = new Map();
 
 // Max consecutive reconnect attempts before giving up on a dead session
-const MAX_RECONNECTS = 15;
+const MAX_RECONNECTS = 2;
+const startingWASessions = new Set();
+const scheduledWASessionStarts = new Set();
 
 function makeBioText() {
     const up = process.uptime();
@@ -190,12 +185,25 @@ function makeBioText() {
 }
 
 async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCount = 0) {
+    if (activeWASessions.has(phoneNumber) || startingWASessions.has(phoneNumber)) {
+        return activeConns.get(phoneNumber) || null;
+    }
+    startingWASessions.add(phoneNumber);
     const sessionPath = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
     let bioInterval = null;
 
     if (!fs.existsSync(sessionPath)) {
         console.log(`Session directory does not exist for ${phoneNumber}.`);
+        startingWASessions.delete(phoneNumber);
         return;
+    }
+
+    let sessionDb;
+    try {
+        sessionDb = await getSessionDatabase(phoneNumber);
+    } catch (error) {
+        startingWASessions.delete(phoneNumber);
+        throw error;
     }
 
     // Cache Baileys version — only one HTTP fetch per process lifetime
@@ -236,6 +244,7 @@ async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCou
         keepAliveIntervalMs: 10_000,
         retryRequestDelayMs: 2000,
     });
+    conn.sessionDb = sessionDb;
     store.bind(conn.ev);
 conn.decodeJid = (jid) => {
         if (!jid) return jid;
@@ -245,7 +254,7 @@ conn.decodeJid = (jid) => {
         } else return jid;
     };
     // Check if session credentials are already saved
-    if (conn.authState.creds.registered) {
+    if (state.creds.registered) {
         await saveCreds();
         console.log(`Session credentials reloaded successfully for ${phoneNumber}!`);
     } else {
@@ -276,12 +285,13 @@ conn.decodeJid = (jid) => {
         }
     }
 conn.public = true
-    const _savedSetting1 = global.db?.data?.settings?.[phoneNumber];
+    const _savedSetting1 = sessionDb?.data?.settings?.[phoneNumber];
     if (_savedSetting1 && 'isPublic' in _savedSetting1) conn.public = _savedSetting1.isPublic;
     conn.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect } = update;
         if (connection === 'open') {
             reconnectCount = 0; // Reset backoff counter on successful connect
+            startingWASessions.delete(phoneNumber);
             await saveCreds();
             activeWASessions.add(phoneNumber);
             activeConns.set(phoneNumber, conn);
@@ -306,7 +316,7 @@ conn.public = true
             if (bioInterval) clearInterval(bioInterval);
             bioInterval = setInterval(async () => {
                 try {
-                    const setting = global.db?.data?.settings?.[phoneNumber];
+                    const setting = sessionDb?.data?.settings?.[phoneNumber];
                     if (setting?.autobio) {
                         await conn.updateProfileStatus(makeBioText());
                     }
@@ -316,7 +326,7 @@ conn.public = true
             // Reload persistent scheduled jobs from database
             try {
                 const { reloadJobs } = require('./library/lib/schedulerdb');
-                setTimeout(() => reloadJobs(conn), 3000);
+                setTimeout(() => sessionDbContext.run(sessionDb, () => reloadJobs(conn)), 3000);
             } catch (_) {}
 
             // Send success messages to the user on Telegram
@@ -333,6 +343,7 @@ conn.public = true
             // Send a success message to the lord on WhatsApp
             
         } else if (connection === 'close') {
+            startingWASessions.delete(phoneNumber);
             activeWASessions.delete(phoneNumber);
             activeConns.delete(phoneNumber);
             // Stop autobio timer when disconnected
@@ -424,7 +435,18 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
     conn.ev.on('group-participants.update', async (update) => {
         try {
             const { id, participants, action, actor } = update;
-            const chat = global.db?.data?.chats?.[id];
+            const chat = sessionDb?.data?.chats?.[id];
+
+            // Run welcome/goodbye even when this is the first event for a
+            // group and no chat settings record exists yet.
+            try {
+                const { welcome } = require('./library/lib/welcome.js');
+                await sessionDbContext.run(sessionDb, () =>
+                    welcome(false, false, conn, update)
+                );
+            } catch (welcomeError) {
+                console.error(`[${phoneNumber}] Welcome handler:`, welcomeError.message);
+            }
             if (!chat) return;
 
             // ── LID-aware actor detection ──────────────────────────────────────
@@ -545,6 +567,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
                     }
                 }
             }
+
         } catch (e) {
             console.error('[group-participants.update]', e.message);
         }
@@ -568,7 +591,7 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
     };
     
     conn.public = true
-    const _savedSetting2 = global.db?.data?.settings?.[phoneNumber];
+    const _savedSetting2 = sessionDb?.data?.settings?.[phoneNumber];
     if (_savedSetting2 && 'isPublic' in _savedSetting2) conn.public = _savedSetting2.isPublic;
     
     conn.getName = (jid, withoutContact = false) => {
@@ -1011,7 +1034,10 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             mek.message = (Object.keys(mek.message)[0] === 'ephemeralMessage') ? mek.message.ephemeralMessage.message : mek.message;
             if (mek.key && mek.key.remoteJid === 'status@broadcast') return;
             let m = smsg(conn, mek, store);
-            require("./eagle.js")(conn, m, chatUpdate, store);
+            sessionDbContext.run(sessionDb, () => {
+                Promise.resolve(require("./eagle.js")(conn, m, chatUpdate, store))
+                    .catch(err => console.error(`[${phoneNumber}] Message handler:`, err.message));
+            });
         } catch (err) {
             console.log(err);
         }
@@ -1577,6 +1603,7 @@ async function startNewSession(chatId, tgId, phoneNumber, name) {
     pendingConnections.set(phoneNumber, connectTimeout);
 
     startWhatsAppBot(phoneNumber, chatId).catch(err => {
+        startingWASessions.delete(phoneNumber);
         bot.sendMessage(chatId,
             `❌ <b>Connection Error</b>\n\n${err.message}\n\nTap /start to try again.`,
             { parse_mode: 'HTML' }
@@ -1599,9 +1626,10 @@ async function loadAllSessions() {
         const batch = dirs.slice(i, i + CONCURRENCY);
         await Promise.all(batch.map(async (file) => {
             const phoneNumber = file.replace('session_', '');
-            if (!activeWASessions.has(phoneNumber)) {
+            if (!activeWASessions.has(phoneNumber) && !startingWASessions.has(phoneNumber)) {
                 await startWhatsAppBot(phoneNumber).catch(e =>
-                    console.error(`[loadAllSessions] ${phoneNumber}:`, e.message)
+                    (startingWASessions.delete(phoneNumber),
+                    console.error(`[loadAllSessions] ${phoneNumber}:`, e.message))
                 );
             }
         }));
@@ -1617,15 +1645,21 @@ function watchSessionsDir() {
         fs.watch(sessionsDir, (event, filename) => {
             if (!filename || !filename.startsWith('session_')) return;
             const phoneNumber = filename.replace('session_', '');
-            if (activeWASessions.has(phoneNumber)) return;
+            if (activeWASessions.has(phoneNumber) ||
+                startingWASessions.has(phoneNumber) ||
+                scheduledWASessionStarts.has(phoneNumber)) return;
             const sessionPath = path.join(sessionsDir, filename);
             try {
                 if (fs.existsSync(sessionPath) && fs.statSync(sessionPath).isDirectory()) {
+                    scheduledWASessionStarts.add(phoneNumber);
                     console.log(`[SESSION-WATCH] New session detected: ${phoneNumber} — auto-starting...`);
                     setTimeout(() => {
-                        if (!activeWASessions.has(phoneNumber)) {
-                            startWhatsAppBot(phoneNumber).catch(e => console.error(`[SESSION-WATCH] ${phoneNumber}:`, e.message));
-                        }
+                        scheduledWASessionStarts.delete(phoneNumber);
+                        if (activeWASessions.has(phoneNumber) || startingWASessions.has(phoneNumber)) return;
+                        startWhatsAppBot(phoneNumber).catch(e => {
+                            startingWASessions.delete(phoneNumber);
+                            console.error(`[SESSION-WATCH] ${phoneNumber}:`, e.message);
+                        });
                     }, 3000);
                 }
             } catch (_) {}

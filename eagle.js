@@ -23,17 +23,6 @@ const { igdl } = require("btch-downloader");
 const yts = require ('yt-search');
 const { sendButtons } = require('gifted-btns');
 const { appname,antidel, herokuapi} = require("./set.js");
-global.db.data = JSON.parse(fs.readFileSync('./library/database/database.json'))
-if (global.db.data) global.db.data = {
-sticker: {},
-database: {}, 
-game: {},
-others: {},
-users: {},
-chats: {},
-settings: {},
-...(global.db.data || {})
-}
 ///////////database access/////////////////
 const { addPremiumUser, delPremiumUser } = require("./library/lib/premiun");
 const { color, bgcolor } = require('./library/lib/color.js');

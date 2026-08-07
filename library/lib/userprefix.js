@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { sessionDbContext, defaultDb } = require('./sessiondb');
 
 const FILE = path.resolve(__dirname, '../database/userprefix.json');
 
@@ -28,17 +29,34 @@ function save() {
 // Returns the stored prefix string, or null if not set (never returns undefined)
 function getPrefix(number) {
     const key = String(number).trim();
+    const activeDb = sessionDbContext.getStore();
+    const sessionUser = global.db?.data?.users?.[key];
+    if (sessionUser && Object.prototype.hasOwnProperty.call(sessionUser, 'prefix')) {
+        return sessionUser.prefix;
+    }
+    if (activeDb && activeDb !== defaultDb) return null;
     return cache.has(key) ? cache.get(key) : null;
 }
 
 function setPrefix(number, prefix) {
     const key = String(number).trim();
+    const activeDb = sessionDbContext.getStore();
+    if (global.db?.data?.users) {
+        if (!global.db.data.users[key]) global.db.data.users[key] = {};
+        global.db.data.users[key].prefix = prefix;
+    }
+    if (activeDb && activeDb !== defaultDb) return;
     cache.set(key, prefix);
     save();
 }
 
 function resetPrefix(number) {
     const key = String(number).trim();
+    const activeDb = sessionDbContext.getStore();
+    if (global.db?.data?.users?.[key]) {
+        global.db.data.users[key].prefix = null;
+    }
+    if (activeDb && activeDb !== defaultDb) return;
     cache.delete(key);
     save();
 }
