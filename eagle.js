@@ -721,11 +721,11 @@ const reply = async (teks, mentionJids = null) => {
                     renderLargerThumbnail: false
                 }
             }
-        }, { quoted: m });
+        }, { quoted: fkontak });
     } catch (e) {
         console.error('[REPLY ERROR]', e.message);
         try {
-            await conn.sendMessage(m.chat, { text: teks }, { quoted: m });
+            await conn.sendMessage(m.chat, { text: teks }, { quoted: fkontak });
         } catch (e2) {
             console.error('[REPLY FALLBACK ERROR]', e2.message);
         }

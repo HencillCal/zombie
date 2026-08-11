@@ -285,7 +285,8 @@ conn.decodeJid = (jid) => {
         }
     }
 conn.public = true
-    const _savedSetting1 = sessionDb?.data?.settings?.[phoneNumber];
+    // Read public mode from global db (where .public/.private commands save to)
+    const _savedSetting1 = global.db?.data?.settings?.[phoneNumber];
     if (_savedSetting1 && 'isPublic' in _savedSetting1) conn.public = _savedSetting1.isPublic;
     conn.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect } = update;
@@ -600,7 +601,8 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
     };
     
     conn.public = true
-    const _savedSetting2 = sessionDb?.data?.settings?.[phoneNumber];
+    // Read public mode from global db (where .public/.private commands save to)
+    const _savedSetting2 = global.db?.data?.settings?.[phoneNumber];
     if (_savedSetting2 && 'isPublic' in _savedSetting2) conn.public = _savedSetting2.isPublic;
     
     conn.getName = (jid, withoutContact = false) => {
