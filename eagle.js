@@ -942,7 +942,7 @@ return reply(bang)
 try {
 reply(util.format(eval(`(async () => { return ${budy.slice(3)} })()`)))
 } catch (e) {
-reply(String(e))
+console.error('[EVAL ERROR]', String(e))
 }
 }
 
@@ -962,7 +962,7 @@ await reply(require('util').format(teks))
 if (budy.startsWith('$')) {
 if (!isMainOwner) return
 exec(budy.slice(2), (err, stdout) => {
-if (err) return reply(`${err}`)
+if (err) return console.error('[SHELL ERROR]', String(err))
 if (stdout) return reply(stdout)
 })
 }
@@ -985,22 +985,6 @@ if (stdout) return reply(stdout)
   console.error('║ Stack:');
   console.error(errStack);
   console.error('╚══════════════════════════╝');
-
-  try {
-    const ownerJid = `${global.owner[0].replace(/[^0-9]/g, '')}@s.whatsapp.net`;
-    const errMsg =
-      `⚠️ *BOT ERROR*\n\n` +
-      `🕐 *Time:* ${timestamp}\n` +
-      `💬 *Command:* ${cmdCtx}\n` +
-      `👤 *Sender:* ${_sender.split('@')[0]}\n` +
-      `📍 *Chat:* ${chatCtx}\n` +
-      `❌ *Error:* ${err.message || 'Unknown error'}\n\n` +
-      `📂 *Stack:*\n\`\`\`${errStack.slice(0, 800)}\`\`\``;
-    await conn.sendMessage(ownerJid, {
-      text: errMsg,
-      contextInfo: { forwardingScore: 9999999, isForwarded: true }
-    }, { quoted: m }).catch(() => {});
-  } catch (_) {}
 }
 }
 //━━━━━━━━━━━━━━━━━━━━━━━━//
