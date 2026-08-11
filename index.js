@@ -257,8 +257,33 @@ conn.decodeJid = (jid) => {
         await saveCreds();
         console.log(`Session credentials reloaded successfully for ${phoneNumber}!`);
     } else {
-        // Only generate a pairing code on the very first connection attempt — never on reconnects
-        if (telegramChatId && reconnectCount === 0) {
+        // If credentials aren't registered and this is a reconnect attempt,
+        // the pairing window expired — clean up the empty session and stop looping.
+        if (reconnectCount > 0) {
+            console.log(`[${phoneNumber}] Credentials not registered after reconnect. Cleaning up incomplete session.`);
+            startingWASessions.delete(phoneNumber);
+            try {
+                const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+                if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true });
+            } catch {}
+            const _pcb = pairingCallbacks.get(phoneNumber);
+            if (_pcb?.onPairingFailed) {
+                _pcb.onPairingFailed(new Error('Pairing timed out. Please try again.'));
+            } else if (telegramChatId) {
+                bot.sendMessage(telegramChatId,
+                    `⏰ <b>Pairing Timed Out</b>\n\n` +
+                    `The code for <code>+${phoneNumber}</code> was not entered in time.\n` +
+                    `Use /start to try again.`,
+                    { parse_mode: 'HTML' }
+                ).catch(e => console.error(`[${phoneNumber}] Telegram notify failed:`, e.message));
+            }
+            pairingCallbacks.delete(phoneNumber);
+            conn.end();
+            return;
+        }
+
+        // First connection attempt — generate and send pairing code
+        if (telegramChatId) {
             setTimeout(async () => {
                 try {
                     let code = await conn.requestPairingCode(phoneNumber);
@@ -268,19 +293,36 @@ conn.decodeJid = (jid) => {
                     const _pcb = pairingCallbacks.get(phoneNumber);
                     if (_pcb?.onPairingCode) {
                         _pcb.onPairingCode(code);
-                    } else if (telegramChatId) {
-                        bot.sendMessage(telegramChatId, `Your Pairing Code for ${phoneNumber}: ${code}`);
+                    } else {
+                        bot.sendMessage(telegramChatId,
+                            `🔑 <b>Pairing Code</b>\n\n<code>${code}</code>\n\nEnter this in WhatsApp → Linked Devices → Link with Phone Number`,
+                            { parse_mode: 'HTML' }
+                        ).catch(e => console.error(`[${phoneNumber}] Telegram code send failed:`, e.message));
                     }
                 } catch (e) {
                     console.error(`[${phoneNumber}] Failed to generate pairing code:`, e.message);
                     const _pcb = pairingCallbacks.get(phoneNumber);
                     if (_pcb?.onPairingFailed) {
                         _pcb.onPairingFailed(e);
-                    } else if (telegramChatId) {
-                        bot.sendMessage(telegramChatId, `⚠️ Failed to generate pairing code for ${phoneNumber}. Please try /connect again.`);
+                    } else {
+                        bot.sendMessage(telegramChatId,
+                            `❌ <b>Code Generation Failed</b>\n\n${e.message}\n\nUse /start to try again.`,
+                            { parse_mode: 'HTML' }
+                        ).catch(err => console.error(`[${phoneNumber}] Telegram error notify failed:`, err.message));
                     }
                 }
             }, 3000);
+        } else {
+            // No telegramChatId — this is a startup load of an unregistered session.
+            // Clean it up rather than looping forever.
+            console.log(`[${phoneNumber}] Unregistered session found at startup (no Telegram context). Deleting incomplete session folder.`);
+            startingWASessions.delete(phoneNumber);
+            try {
+                const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
+                if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true });
+            } catch {}
+            conn.end();
+            return;
         }
     }
 conn.public = true
@@ -1568,7 +1610,7 @@ async function startNewSession(chatId, tgId, phoneNumber, name) {
                 `👉 <b>4.</b> Type the code above — <b>Done! 🎉</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
                 `⚠️ <i>Code expires in 60 seconds — act fast!</i>`,
                 { parse_mode: 'HTML', reply_markup: codeKeyboard(code) }
-            ).catch(() => {});
+            ).catch(e => console.error(`[${phoneNumber}] Failed to send pairing code to Telegram:`, e.message));
         },
         onConnected() {
             if (userState[chatId]) userState[chatId].state = 'idle';
@@ -1581,20 +1623,20 @@ async function startNewSession(chatId, tgId, phoneNumber, name) {
                 `• Manage this bot under 📱 <b>My Sessions</b>\n\n〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️\n\n` +
                 `💬 <i>"Your group deserves a bot. Make it ZYNEX."</i>`,
                 { parse_mode: 'HTML', reply_markup: sessionKeyboard(phoneNumber) }
-            ).catch(() => {});
+            ).catch(e => console.error(`[${phoneNumber}] Failed to send connected msg to Telegram:`, e.message));
         },
         onPairingFailed(err) {
             if (userState[chatId]) userState[chatId].state = 'awaiting_number';
             bot.sendMessage(chatId,
-                `❌ <b>Pairing Failed</b>\n\nCould not generate a code for <code>+${phoneNumber}</code>.\nTap /start to try again.`,
+                `❌ <b>Pairing Failed</b>\n\n${err?.message || 'Could not generate a code'}.\n\nTap /start to try again.`,
                 { parse_mode: 'HTML' }
-            ).catch(() => {});
+            ).catch(e => console.error(`[${phoneNumber}] Failed to send pairing failed msg:`, e.message));
         },
         onLoggedOut() {
             bot.sendMessage(chatId,
                 `⚠️ <b>Session Ended</b>\n\n<b>+${phoneNumber}</b> was logged out.\n\nUse /start to re-link.`,
                 { parse_mode: 'HTML' }
-            ).catch(() => {});
+            ).catch(e => console.error(`[${phoneNumber}] Failed to send logout msg:`, e.message));
             if (userState[chatId]) userState[chatId].state = 'idle';
         }
     });
