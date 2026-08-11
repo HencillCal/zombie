@@ -1,6 +1,6 @@
 
 
-const { makeWASocket, getContentType, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, makeCacheableSignalKeyStore, DisconnectReason,jidDecode ,makeInMemoryStore, generateWAMessageFromContent,downloadContentFromMessage } = require('@ostyado/baileys');
+const { makeWASocket, getContentType, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, makeCacheableSignalKeyStore, DisconnectReason, jidDecode, generateWAMessageFromContent, downloadContentFromMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino')
 const chalk = require('chalk')
 const { Telegraf, Markup } = require("telegraf");
@@ -231,8 +231,7 @@ async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCou
         version,
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
-        // Baileys 2.x exposes Browsers as a function, not Browsers.ubuntu().
-        browser: Browsers('Chrome'),
+        browser: Browsers.ubuntu('Desktop'),
         auth: {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" })),

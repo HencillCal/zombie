@@ -5,7 +5,7 @@ const {
     makeCacheableSignalKeyStore, 
     DisconnectReason,
     Browsers
-} = require('@ostyado/baileys');
+} = require('@whiskeysockets/baileys');
 const fs = require('fs');
 const path = require('path');
 const pino = require('pino');

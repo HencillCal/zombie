@@ -1,4 +1,4 @@
-const { generateWAMessageFromContent, proto } = require('@ostyado/baileys');
+const { generateWAMessageFromContent, proto } = require('@whiskeysockets/baileys');
 let eagleplug = async (m, { conn, fkontak }) => {
   const namaown = '𝐋𝐎𝐑𝐃 𝐄𝐀𝐆𝐋𝐄';
   const NoOwn = '254717459770';

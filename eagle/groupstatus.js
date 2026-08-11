@@ -1,4 +1,4 @@
-const { generateWAMessageContent, generateWAMessageFromContent } = require('@ostyado/baileys');
+const { generateWAMessageContent, generateWAMessageFromContent } = require('@whiskeysockets/baileys');
 const crypto = require('crypto');
 
 async function sendGroupStatus(conn, jid, content) {

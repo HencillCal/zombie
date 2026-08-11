@@ -1,10 +1,19 @@
 ---
 name: Baileys browser API
-description: Compatibility note for the current @ostyado/baileys browser configuration.
+description: How to set the browser fingerprint in Baileys v7 (whiskeysockets).
 ---
 
-Use `Browsers('Chrome')` with the current `@ostyado/baileys` 2.x API. The older `Browsers.ubuntu('Chrome')` form is not available and causes the session watcher to fail before connecting.
+# Baileys Browser API
 
-**Why:** The package's current export is a callable function that builds the browser tuple from the runtime platform; it no longer exposes an `ubuntu` method.
+**Rule:** Use `Browsers.ubuntu('Desktop')` for the `browser` option in `makeWASocket`.
 
-**How to apply:** When upgrading Baileys, inspect the exported `Browsers` API and keep the connection configuration aligned with the installed package rather than copying examples for older Baileys releases.
+**Why:** The old `@ostyado/baileys` fork exposed `Browsers` as a plain function (`Browsers('Chrome')`). Official `@whiskeysockets/baileys` v7 uses an object with named presets: `Browsers.ubuntu()`, `Browsers.macOS()`, `Browsers.windows()`, `Browsers.baileys()`, `Browsers.android()`, `Browsers.appropriate()`.
+
+**How to apply:**
+```js
+const conn = makeWASocket({
+    browser: Browsers.ubuntu('Desktop'),
+    ...
+});
+```
+Never use `Browsers('Chrome')` or `Browsers.chrome()` — neither exists in v7.

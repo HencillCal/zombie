@@ -1,3 +1,5 @@
-- [Baileys browser API](baileys-browser-api.md) — `@ostyado/baileys` 2.x uses `Browsers('Chrome')`, not the removed `Browsers.ubuntu()` helper.
-- [Baileys firewall block](baileys-firewall.md) — `@whiskeysockets/baileys` and `protobufjs@7.5.4` are blocked by Replit's security firewall; use `@ostyado/baileys` with `overrides.protobufjs: "7.6.5"` in package.json.
+- [Baileys browser API](baileys-browser-api.md) — v7 uses `Browsers.ubuntu('Desktop')`, NOT `Browsers('Chrome')` from the old @ostyado fork.
+- [Baileys migration](baileys-migration.md) — Migrated from `@ostyado/baileys@2.x` to `@whiskeysockets/baileys@7.x`; key removals and caveats inside.
 - [API base URL](api-base-url.md) — All eagle plugin API calls use `https://api.brokenvzn.de5.net/api/` as the base; old `apiskeith.top` is fully replaced.
+- [Eagle.js cache busting](eagle-cache-busting.md) — eagle.js require cache is deleted before every message so live edits take effect immediately without restart.
+- [Universal send patch](universal-send-patch.md) — conn.sendMessage is monkey-patched in eagle.js to auto-inject footer + fkontak vcard quote on all outgoing messages.
