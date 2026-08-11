@@ -1,4 +1,4 @@
-const { generateWAMessageFromContent, proto } = require('@whiskeysockets/baileys');
+const { generateWAMessageFromContent, proto } = require('@ostyado/baileys');
 
 let eagleplug = async (m, { isOwner, reply, text, conn, from, command, prefix, fkontak }) => {
   if (!isOwner) return reply(global.mess.owner);

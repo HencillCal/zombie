@@ -1,5 +1,5 @@
 require("./zynex")
-const { downloadContentFromMessage, proto, generateWAMessage, getContentType, prepareWAMessageMedia, generateWAMessageFromContent, jidDecode, generateMessageID, generateMessageIDV2, jidNormalizedUser, generateForwardMessageContent, delay, WA_DEFAULT_EPHEMERAL, getAggregateVotesInPollMessage, generateWAMessageContent, areJidsSameUser, useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, WAMessageStatus, BufferJSON, URL_REGEX, WAProto, Browsers, DisconnectReason, getStream, downloadMediaMessage } = require('@whiskeysockets/baileys')
+const { downloadContentFromMessage, proto, generateWAMessage, getContentType, prepareWAMessageMedia, generateWAMessageFromContent, jidDecode, generateMessageID, generateMessageIDV2, jidNormalizedUser, generateForwardMessageContent, delay, WA_DEFAULT_EPHEMERAL, getAggregateVotesInPollMessage, generateWAMessageContent, areJidsSameUser, useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, WAMessageStatus, BufferJSON, URL_REGEX, WAProto, Browsers, DisconnectReason, getStream, downloadMediaMessage } = require('@ostyado/baileys')
 ///package depedencies///////////////
 const os = require('os')
 const fs = require('fs')

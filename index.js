@@ -1,6 +1,6 @@
 
 
-const { makeWASocket, getContentType, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, makeCacheableSignalKeyStore, DisconnectReason, jidDecode, generateWAMessageFromContent, downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { makeWASocket, getContentType, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, makeCacheableSignalKeyStore, DisconnectReason, jidDecode, generateWAMessageFromContent, downloadContentFromMessage } = require('@ostyado/baileys');
 const pino = require('pino')
 const chalk = require('chalk')
 const { Telegraf, Markup } = require("telegraf");
@@ -231,7 +231,7 @@ async function startWhatsAppBot(phoneNumber, telegramChatId = null, reconnectCou
         version,
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
-        browser: Browsers.ubuntu('Desktop'),
+        browser: Browsers('Chrome'),
         auth: {
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "fatal" }).child({ level: "fatal" })),
@@ -278,7 +278,8 @@ conn.decodeJid = (jid) => {
                 ).catch(e => console.error(`[${phoneNumber}] Telegram notify failed:`, e.message));
             }
             pairingCallbacks.delete(phoneNumber);
-            conn.end();
+            try { conn.ws?.removeAllListeners?.('error'); conn.ws?.on?.('error', () => {}); } catch {}
+            try { conn.end(); } catch {}
             return;
         }
 
@@ -321,7 +322,8 @@ conn.decodeJid = (jid) => {
                 const sp = path.join(__dirname, 'sessions', `session_${phoneNumber}`);
                 if (fs.existsSync(sp)) fs.rmSync(sp, { recursive: true, force: true });
             } catch {}
-            conn.end();
+            try { conn.ws?.removeAllListeners?.('error'); conn.ws?.on?.('error', () => {}); } catch {}
+            try { conn.end(); } catch {}
             return;
         }
     }

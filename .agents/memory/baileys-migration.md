@@ -1,25 +1,24 @@
 ---
 name: Baileys migration
-description: Migration from @ostyado/baileys@2.x to @whiskeysockets/baileys@7.x — what changed, what was removed, and how to handle it.
+description: History of the Baileys package switch and why we reverted back to @ostyado/baileys.
 ---
 
-# Baileys Migration: @ostyado → @whiskeysockets v7
+# Baileys: Stay on @ostyado/baileys@2.0.5
 
-**Rule:** Use `@whiskeysockets/baileys` (v7.x). The `@ostyado/baileys` fork is gone from the project.
+**Rule:** Use `@ostyado/baileys@2.0.5`. Do NOT switch to `@whiskeysockets/baileys` v7.
 
-**Why:** The old `@ostyado/baileys` was a fork needed because `@whiskeysockets/baileys` was temporarily blocked by Replit's security firewall (CVE on `protobufjs@7.5.4`). v7 no longer carries that dependency issue and is now installable cleanly.
+**Why:** `@whiskeysockets/baileys` v7 generates pairing codes that WhatsApp rejects with "incorrect code" errors. The `@ostyado/baileys@2.0.5` fork has a patched pairing code flow that works reliably with the current WhatsApp pairing API.
 
-## Key API changes v6→v7
+## @ostyado/baileys API specifics
 
-| Old | New |
-|-----|-----|
-| `Browsers('Chrome')` | `Browsers.ubuntu('Desktop')` |
-| `makeInMemoryStore` | Removed — project uses `createToxxicStore` from `./tele/basestore` instead |
-| `downloadAndSaveMediaMessage` | Removed from package — defined manually on `conn` in index.js |
-| `makeWaconnet` | Not in v7, use `makeWASocket` |
-| `WAconnet` / `isBaileys` / etc. | Legacy types removed; strip from imports |
+| Setting | Value |
+|---------|-------|
+| `browser` | `Browsers('Chrome')` — plain function call, NOT `Browsers.ubuntu('Desktop')` |
+| Package | `@ostyado/baileys@^2.0.5` |
+| `makeInMemoryStore` | Available and importable from this package |
 
-## What still works
-All core functions exist: `makeWASocket`, `proto`, `Browsers`, `getContentType`, `useMultiFileAuthState`, `fetchLatestBaileysVersion`, `makeCacheableSignalKeyStore`, `DisconnectReason`, `jidDecode`, `generateWAMessageFromContent`, `downloadContentFromMessage`, `generateWAMessage`, `generateWAMessageContent`, `generateForwardMessageContent`, `generateMessageID`, `generateMessageIDV2`, `delay`, `areJidsSameUser`, `prepareWAMessageMedia`, `jidNormalizedUser`, `WA_DEFAULT_EPHEMERAL`, `getAggregateVotesInPollMessage`, `WAMessageStatus`, `WAProto`, `BufferJSON`, `URL_REGEX`, `getStream`, `downloadMediaMessage`.
+## What to avoid
+- `@whiskeysockets/baileys` any version — pairing codes fail with "incorrect code" on WhatsApp
+- `Browsers.ubuntu()` / `Browsers.macOS()` / `Browsers.windows()` — these are v7 API, not in @ostyado fork
 
-**How to apply:** When adding new Baileys imports, destructure only from `require('@whiskeysockets/baileys')`. Never add back `@ostyado/baileys`.
+**How to apply:** Every `require('baileys')` in the project must use `require('@ostyado/baileys')`. The `Browsers` import must be called as `Browsers('Chrome')`.

@@ -1,4 +1,4 @@
-const { generateWAMessageFromContent } = require('@whiskeysockets/baileys');
+const { generateWAMessageFromContent } = require('@ostyado/baileys');
 
 const sendButtons = async (conn, chat, quoted, bodyText, buttons, footer = '𝐙𝐘𝐍𝐄𝐗-𝐌𝐃') => {
     const msg = generateWAMessageFromContent(chat, {

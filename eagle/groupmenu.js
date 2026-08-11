@@ -1,4 +1,4 @@
-const { generateWAMessageFromContent } = require('@whiskeysockets/baileys');
+const { generateWAMessageFromContent } = require('@ostyado/baileys');
 
 const PER_PAGE = 2;
 
