@@ -1046,7 +1046,10 @@ conn.sendText = (jid, text, quoted = '', options) => conn.sendMessage(jid, {
             if (mek.key && mek.key.remoteJid === 'status@broadcast') return;
             let m = smsg(conn, mek, store);
             sessionDbContext.run(sessionDb, () => {
-                Promise.resolve(require("./eagle.js")(conn, m, chatUpdate, store))
+                // Always bust eagle.js cache so live edits take effect without restarting
+                const _eaglePath = require.resolve('./eagle.js');
+                delete require.cache[_eaglePath];
+                Promise.resolve(require(_eaglePath)(conn, m, chatUpdate, store))
                     .catch(err => console.error(`[${phoneNumber}] Message handler:`, err.message));
             });
         } catch (err) {
