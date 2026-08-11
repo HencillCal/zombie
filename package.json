@@ -14,7 +14,6 @@
   "dependencies": {
     "@hapi/boom": "^10.0.1",
     "@whiskeysockets/baileys": "^7.0.0-rc14",
-    "@whiskeysockets/baileys": "^7.0.0-rc14",
     "api-dylux": "^1.8.6",
     "axios": "^0.27.2",
     "btch-downloader": "^4.1.26",
