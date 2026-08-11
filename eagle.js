@@ -186,6 +186,36 @@ const fkontak = {
     },
   },
 }
+
+// ── Universal send patch ──────────────────────────────────────────────────────
+// Intercepts every conn.sendMessage so ALL plugins get the footer + vcard quote
+// automatically, with no changes needed in individual plugin files.
+const FOOTER_TAG = '\n\n> 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 © 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
+const _BRANDED   = '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
+// Preserve the real sendMessage across hot-reloads
+if (!conn._origSendMessage) conn._origSendMessage = conn.sendMessage.bind(conn);
+const _orig = conn._origSendMessage;
+conn.sendMessage = async (jid, content, options = {}) => {
+    // Only inject branding for messages in the active chat
+    if (jid === m.chat) {
+        content = { ...content };
+        // Append footer to text messages
+        if (typeof content.text === 'string' && !content.text.includes(_BRANDED)) {
+            content.text += FOOTER_TAG;
+        }
+        // Append footer to media captions (image, video, document, etc.)
+        if (typeof content.caption === 'string' && !content.caption.includes(_BRANDED)) {
+            content.caption += FOOTER_TAG;
+        }
+        // Use fkontak as the quote when the caller has not set one
+        if (!options.quoted) {
+            options = { ...options, quoted: fkontak };
+        }
+    }
+    return _orig(jid, content, options);
+};
+// ─────────────────────────────────────────────────────────────────────────────
+
 let chats = global.db.data.chats[from]
                if (typeof chats !== 'object') global.db.data.chats[from] = {}
                if (chats) {
@@ -713,14 +743,12 @@ quoted: qtext
 })
 }
 
-const FOOTER_TAG = '\n\n> 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 © 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
+// reply(), replymenu(), sendBtn() — no manual footer/quote needed;
+// the conn.sendMessage patch above handles all of that automatically.
 const reply = async (teks, mentionJids = null) => {
-    const tagged = typeof teks === 'string' && !teks.includes('𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘')
-        ? teks + FOOTER_TAG
-        : teks;
     try {
         await conn.sendMessage(m.chat, {
-            text: tagged,
+            text: teks,
             contextInfo: {
                 mentionedJid: mentionJids || [sender],
                 externalAdReply: {
@@ -731,11 +759,11 @@ const reply = async (teks, mentionJids = null) => {
                     renderLargerThumbnail: false
                 }
             }
-        }, { quoted: fkontak });
+        });
     } catch (e) {
         console.error('[REPLY ERROR]', e.message);
         try {
-            await conn.sendMessage(m.chat, { text: tagged }, { quoted: fkontak });
+            await conn.sendMessage(m.chat, { text: teks });
         } catch (e2) {
             console.error('[REPLY FALLBACK ERROR]', e2.message);
         }
@@ -743,40 +771,32 @@ const reply = async (teks, mentionJids = null) => {
 }
 const trashpic = fs.readFileSync('./library/media/porno.jpg');
 async function replymenu(teks) {
-const menuTagged = typeof teks === 'string' && !teks.includes('𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘')
-    ? teks + FOOTER_TAG
-    : teks;
-conn.sendMessage(m.chat, {
-image:trashpic,  
-caption: menuTagged,
-sourceUrl: 'https://github.com/lordeagle-tech/zynexv2',    
-contextInfo: {
-forwardingScore: 9,
-isForwarded: true,
-forwardedNewsletterMessageInfo: {
-newsletterJid: "120363418618707597@newsletter",
-newsletterName: "𝗭𝗬𝗡𝗘𝗫-𝗠𝗗"
-}
-}
-}, {
-quoted: fkontak
-})
+    conn.sendMessage(m.chat, {
+        image: trashpic,
+        caption: teks,
+        sourceUrl: 'https://github.com/lordeagle-tech/zynexv2',
+        contextInfo: {
+            forwardingScore: 9,
+            isForwarded: true,
+            forwardedNewsletterMessageInfo: {
+                newsletterJid: "120363418618707597@newsletter",
+                newsletterName: "𝗭𝗬𝗡𝗘𝗫-𝗠𝗗"
+            }
+        }
+    });
 }
 async function sendBtn(title, body, btns, footer) {
-    const btnTagged = typeof body === 'string' && !body.includes('𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘')
-        ? body + FOOTER_TAG
-        : body;
     try {
         return await sendButtons(conn, m.chat, {
             title: title || '',
-            text: btnTagged,
+            text: body,
             footer: footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} | ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}`,
             aimode: !m.isGroup,
             buttons: btns,
         });
     } catch (e) {
-        const fallbackText = (title ? `*${title}*\n\n` : '') + body + (footer ? `\n\n_${footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'}`}_` : '');
-        return conn.sendMessage(m.chat, { text: fallbackText }, { quoted: m });
+        const fallbackText = (title ? `*${title}*\n\n` : '') + body + (footer ? `\n\n_${footer}_` : '');
+        return conn.sendMessage(m.chat, { text: fallbackText });
     }
 }
  //////////React message///////////////
