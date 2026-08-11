@@ -171,12 +171,18 @@ if (isCmd) console.log(chalk.black(chalk.bgWhite('[ CMD ]')), chalk.black(chalk.
 
         
 /////////quoted functions//////////////////
+const _senderNum = sender?.split('@')[0] ?? 'unknown';
 const fkontak = {
-  key: { fromMe: false, participant: "0@s.whatsapp.net", remoteJid: "status@broadcast" },
+  key: {
+    fromMe: false,
+    participant: sender,
+    remoteJid: from,
+    id: 'ZXMD' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(),
+  },
   message: {
     contactMessage: {
       displayName: pushname,
-      vcard: `BEGIN:VCARD\nVERSION:3.0\nN:;${pushname};;;;\nFN:${pushname}\nitem1.TEL;waid=${sender?.split('@')[0] ?? 'unknown'}:${sender?.split('@')[0] ?? 'unknown'}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`,
+      vcard: `BEGIN:VCARD\nVERSION:3.0\nN:;${pushname};;;;\nFN:${pushname}\nitem1.TEL;waid=${_senderNum}:${_senderNum}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`,
     },
   },
 }
@@ -737,9 +743,12 @@ const reply = async (teks, mentionJids = null) => {
 }
 const trashpic = fs.readFileSync('./library/media/porno.jpg');
 async function replymenu(teks) {
+const menuTagged = typeof teks === 'string' && !teks.includes('𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘')
+    ? teks + FOOTER_TAG
+    : teks;
 conn.sendMessage(m.chat, {
 image:trashpic,  
-caption: teks,
+caption: menuTagged,
 sourceUrl: 'https://github.com/lordeagle-tech/zynexv2',    
 contextInfo: {
 forwardingScore: 9,
@@ -754,10 +763,13 @@ quoted: fkontak
 })
 }
 async function sendBtn(title, body, btns, footer) {
+    const btnTagged = typeof body === 'string' && !body.includes('𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘')
+        ? body + FOOTER_TAG
+        : body;
     try {
         return await sendButtons(conn, m.chat, {
             title: title || '',
-            text: body,
+            text: btnTagged,
             footer: footer || `${global.botname || '𝗭𝗬𝗡𝗘𝗫-𝗠𝗗'} | ${global.ownername || '𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘'}`,
             aimode: !m.isGroup,
             buttons: btns,
