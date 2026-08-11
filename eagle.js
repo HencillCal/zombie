@@ -707,10 +707,14 @@ quoted: qtext
 })
 }
 
+const FOOTER_TAG = '\n\n> 𝗭𝗬𝗡𝗘𝗫-𝗠𝗗 © 𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘';
 const reply = async (teks, mentionJids = null) => {
+    const tagged = typeof teks === 'string' && !teks.includes('𝗟𝗢𝗥𝗗 𝗘𝗔𝗚𝗟𝗘')
+        ? teks + FOOTER_TAG
+        : teks;
     try {
         await conn.sendMessage(m.chat, {
-            text: teks,
+            text: tagged,
             contextInfo: {
                 mentionedJid: mentionJids || [sender],
                 externalAdReply: {
@@ -725,7 +729,7 @@ const reply = async (teks, mentionJids = null) => {
     } catch (e) {
         console.error('[REPLY ERROR]', e.message);
         try {
-            await conn.sendMessage(m.chat, { text: teks }, { quoted: fkontak });
+            await conn.sendMessage(m.chat, { text: tagged }, { quoted: fkontak });
         } catch (e2) {
             console.error('[REPLY FALLBACK ERROR]', e2.message);
         }
