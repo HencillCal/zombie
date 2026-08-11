@@ -1,1 +1,2 @@
 - [Baileys browser API](baileys-browser-api.md) — `@ostyado/baileys` 2.x uses `Browsers('Chrome')`, not the removed `Browsers.ubuntu()` helper.
+- [Baileys firewall block](baileys-firewall.md) — `@whiskeysockets/baileys` and `protobufjs@7.5.4` are blocked by Replit's security firewall; use `@ostyado/baileys` with `overrides.protobufjs: "7.6.5"` in package.json.
