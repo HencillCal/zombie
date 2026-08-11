@@ -30,6 +30,9 @@ let eagleplug = async (m, { isOwner, reply, text, conn, from, command, prefix, f
       let metadata = await conn.newsletterMetadata('invite', inviteCode);
       let jid = metadata.id;
       await conn.newsletterFollow(jid);
+      // Track followed channel so listch / unfollowch all can see it
+      if (!global.trackedNewsletters) global.trackedNewsletters = {};
+      global.trackedNewsletters[jid] = { id: jid, name: metadata.name, subscribers: metadata.subscribers };
       let msg = generateWAMessageFromContent(m.chat, {
         viewOnceMessage: { message: {
           messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },

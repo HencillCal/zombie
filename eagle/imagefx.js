@@ -55,8 +55,8 @@ let eagleplug = async (m, { conn, reply, command, q, prefix, quoted, mime }) => 
         }
 
         const params = { url: uploadedUrl || '', image: uploadedUrl || '', prompt: q || command };
-        const res = await axios.post(`https://apiskeith.top/ai/${fx.api}`, params, { timeout: 120000 }).catch(() =>
-            axios.get(`https://apiskeith.top/ai/${fx.api}`, { params, timeout: 120000 })
+        const res = await axios.post(`https://api.brokenvzn.de5.net/api/ai/${fx.api}`, params, { timeout: 120000 }).catch(() =>
+            axios.get(`https://api.brokenvzn.de5.net/api/ai/${fx.api}`, { params, timeout: 120000 })
         );
 
         imgUrl = res.data?.result?.url || res.data?.url || res.data?.image || res.data?.result;

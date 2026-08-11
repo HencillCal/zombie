@@ -46,7 +46,7 @@ const uploadImage = async (buffer) => {
 
 // ── call the imageedit API and return result image buffer / url ───────────────
 const callEditApi = async (imageUrl, prompt) => {
-    const apiUrl = `https://apiskeith.top/ai/imageedit?url=${encodeURIComponent(imageUrl)}&prompt=${encodeURIComponent(prompt)}`;
+    const apiUrl = `https://api.brokenvzn.de5.net/api/ai/edit?url=${encodeURIComponent(imageUrl)}&prompt=${encodeURIComponent(prompt)}`;
     const res = await axios.get(apiUrl, { timeout: 90000, responseType: 'arraybuffer' });
     const buf = Buffer.from(res.data);
 

@@ -52,7 +52,7 @@ let eagleplug = async (m, { conn, text, reply, prefix, command, quoted, mime }) 
 
     try {
         const response = await axios.get(
-            `https://apiskeith.top/ai/hd?url=${encodeURIComponent(imageUrl)}`,
+            `https://api.brokenvzn.de5.net/api/ai/hd?url=${encodeURIComponent(imageUrl)}`,
             { timeout: 120000, responseType: 'arraybuffer' }
         );
 

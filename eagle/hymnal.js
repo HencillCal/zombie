@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const BASE = 'https://apiskeith.top/adventist/hymnal';
+const BASE = 'https://api.brokenvzn.de5.net/api/religion/hymnal';
 
 let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
     if (!text) return reply(

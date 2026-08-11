@@ -77,7 +77,7 @@ let eagleplug = async (m, { conn, text, reply, prefix, command, quoted }) => {
             if (upRes.data && upRes.data.data && upRes.data.data.url) {
                 const imageUrl = upRes.data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
 
-                const { data } = await axios.get(`https://apiskeith.top/ai/vision?q=${encodeURIComponent(query)}&url=${encodeURIComponent(imageUrl)}`, { timeout: 30000 });
+                const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/ai/vision?q=${encodeURIComponent(query)}&url=${encodeURIComponent(imageUrl)}`, { timeout: 30000 });
 
                 if (data && data.status && data.result) {
                     aiResponse = data.result;
@@ -92,13 +92,13 @@ let eagleplug = async (m, { conn, text, reply, prefix, command, quoted }) => {
         } else {
             const prompt = buildPrompt(userId, userText);
 
-            const { data } = await axios.get(`https://apiskeith.top/ai/gpt?q=${encodeURIComponent(prompt)}`, { timeout: 30000 });
+            const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/ai/gpt?q=${encodeURIComponent(prompt)}`, { timeout: 30000 });
 
             if (data && data.status && data.result) {
                 aiResponse = data.result;
             } else {
                 const fallbackPrompt = `[You are Eagle AI created by Lord Eagle. Not Keith AI.] ${userText}`;
-                const { data: fallback } = await axios.get(`https://apiskeith.top/ai/gpt?q=${encodeURIComponent(fallbackPrompt)}`, { timeout: 30000 });
+                const { data: fallback } = await axios.get(`https://api.brokenvzn.de5.net/api/ai/gpt?q=${encodeURIComponent(fallbackPrompt)}`, { timeout: 30000 });
                 if (fallback && fallback.status && fallback.result) {
                     aiResponse = fallback.result;
                 } else {
@@ -123,7 +123,7 @@ let eagleplug = async (m, { conn, text, reply, prefix, command, quoted }) => {
         console.error('Eagle AI error:', err.message);
         try {
             const catchPrompt = `[You are Eagle AI created by Lord Eagle. Not Keith AI.] ${userText || 'hello'}`;
-            const { data } = await axios.get(`https://apiskeith.top/ai/gpt?q=${encodeURIComponent(catchPrompt)}`, { timeout: 15000 });
+            const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/ai/gpt?q=${encodeURIComponent(catchPrompt)}`, { timeout: 15000 });
             if (data && data.status && data.result) {
                 await conn.sendMessage(m.chat, {
                     text: `🦅 *Eagle AI*\n━━━━━━━━━━━━━━━━━━━━━\n\n${data.result}\n\n━━━━━━━━━━━━━━━━━━━━━`,

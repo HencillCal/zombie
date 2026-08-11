@@ -1,10 +1,10 @@
 const { fetchJson } = require('../library/lib/function');
 
 const leagues = {
-  epl: { name: '🇬🇧 𝗣𝗿𝗲𝗺𝗶𝗲𝗿 𝗟𝗲𝗮𝗴𝘂𝗲', standing: 'https://apiskeith.top/epl/standings', matches: 'https://apiskeith.top/epl/matches', upcoming: 'https://apiskeith.top/epl/upcomingmatches' },
-  laliga: { name: '🇪🇸 𝗟𝗮 𝗟𝗶𝗴𝗮', standing: 'https://apiskeith.top/laliga/standings', matches: 'https://apiskeith.top/laliga/matches', upcoming: 'https://apiskeith.top/laliga/upcomingmatches' },
-  bundesliga: { name: '🇩🇪 𝗕𝘂𝗻𝗱𝗲𝘀𝗹𝗶𝗴𝗮', standing: 'https://apiskeith.top/bundesliga/standings', matches: 'https://apiskeith.top/bundesliga/matches', upcoming: 'https://apiskeith.top/bundesliga/upcomingmatches' },
-  seriea: { name: '🇮🇹 𝗦𝗲𝗿𝗶𝗲 𝗔', standing: 'https://apiskeith.top/seriea/standings', matches: 'https://apiskeith.top/seriea/matches', upcoming: 'https://apiskeith.top/seriea/upcomingmatches' },
+  epl: { name: '🇬🇧 𝗣𝗿𝗲𝗺𝗶𝗲𝗿 𝗟𝗲𝗮𝗴𝘂𝗲', standing: 'https://api.brokenvzn.de5.net/api/sports/epl/standings', matches: 'https://api.brokenvzn.de5.net/api/sports/epl/matches', upcoming: 'https://api.brokenvzn.de5.net/api/sports/epl/upcomingmatches' },
+  laliga: { name: '🇪🇸 𝗟𝗮 𝗟𝗶𝗴𝗮', standing: 'https://api.brokenvzn.de5.net/api/sports/laliga/standings', matches: 'https://api.brokenvzn.de5.net/api/sports/laliga/matches', upcoming: 'https://api.brokenvzn.de5.net/api/sports/laliga/upcomingmatches' },
+  bundesliga: { name: '🇩🇪 𝗕𝘂𝗻𝗱𝗲𝘀𝗹𝗶𝗴𝗮', standing: 'https://api.brokenvzn.de5.net/api/sports/bundesliga/standings', matches: 'https://api.brokenvzn.de5.net/api/sports/bundesliga/matches', upcoming: 'https://api.brokenvzn.de5.net/api/sports/bundesliga/upcomingmatches' },
+  seriea: { name: '🇮🇹 𝗦𝗲𝗿𝗶𝗲 𝗔', standing: 'https://api.brokenvzn.de5.net/api/sports/seriea/standings', matches: 'https://api.brokenvzn.de5.net/api/sports/seriea/matches', upcoming: 'https://api.brokenvzn.de5.net/api/sports/seriea/upcomingmatches' },
 };
 
 let eagleplug = async (m, { command, reply }) => {

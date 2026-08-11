@@ -120,7 +120,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         const subject = q?.toLowerCase() || '';
         await reply(S('⏳ Searching KCSE...', []));
         try {
-            const res = await axios.get(`https://apiskeith.top/search/kcse?q=${encodeURIComponent(q || 'math')}`, { timeout: 15000 });
+            const res = await axios.get(`https://api.brokenvzn.de5.net/api/search/kcse?q=${encodeURIComponent(q || 'math')}`, { timeout: 15000 });
             const data = res.data?.result || res.data;
             if (!data) throw new Error('no data');
             return reply(S('📚 KCSE Results', [

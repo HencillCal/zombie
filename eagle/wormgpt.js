@@ -1,12 +1,12 @@
 const axios = require('axios');
 
-const BASE = 'https://apiskeith.top/ai/wormgpt';
+const API_BASE = 'https://api.brokenvzn.de5.net/api';
 
 let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
     if (!text) return reply(
         `╭══〘 *🪱 WORMGPT* 〙═⊷\n` +
         `┃ Uncensored AI assistant\n` +
-        `┃ powered by Venice Uncensored.\n` +
+        `┃ powered by Zynex AI.\n` +
         `╰══════════════════⊷\n\n` +
         `*Usage:*\n` +
         `• ${prefix}${command} <your question>\n\n` +
@@ -20,33 +20,30 @@ let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
     await reply(`⏳ WormGPT is thinking...`);
 
     try {
-        const { data } = await axios.get(`${BASE}?q=${encodeURIComponent(text)}`, { timeout: 30000 });
+        const { data } = await axios.get(`${API_BASE}/ai/gpt?q=${encodeURIComponent(text)}`, { timeout: 30000 });
 
-        if (!data?.status) return reply('❌ WormGPT failed. Try again.');
+        if (!data?.ok && data?.ok !== 'True') return reply('❌ WormGPT failed. Try again.');
 
-        const result = data.result;
+        const result = data.answer;
         if (!result) return reply('❌ No response received. Try again.');
 
         const msg =
             `╭══〘 *🪱 WORMGPT* 〙═⊷\n` +
-            `┃ _Venice Uncensored AI_\n` +
-            `╰══════════════════⊷\n\n` +
-            `*You:* ${text}\n\n` +
-            `*WormGPT:*\n${result.trim()}\n\n` +
-            `> 🪱 _𝐙𝐘𝐍𝐄𝐗-𝐌𝐃 WormGPT_`;
+            `┃ _Zynex Uncensored AI_\n` +
+            `┃\n` +
+            `┃ ${result.split('\n').join('\n┃ ')}\n` +
+            `╰══════════════════⊷`;
 
-        await conn.sendMessage(m.chat, { text: msg }, { quoted: m });
+        await reply(msg);
         await conn.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
 
     } catch (err) {
         console.error('[WORMGPT]', err?.message || err);
-        await conn.sendMessage(m.chat, { react: { text: '❌', key: m.key } }).catch(() => {});
         reply('❌ WormGPT error: ' + (err?.message || 'Unknown error'));
     }
 };
 
-eagleplug.command = ['wormgpt', 'darkgpt', 'uncensored', 'veniceai', 'worm'];
+eagleplug.command = ['wormgpt', 'darkgpt', 'uncensored'];
 eagleplug.tags = ['ai'];
-eagleplug.help = ['wormgpt <question>', 'darkgpt explain something'];
-
+eagleplug.help = ['wormgpt <query>'];
 module.exports = eagleplug;

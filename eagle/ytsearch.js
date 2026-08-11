@@ -1,26 +1,29 @@
 const axios = require('axios');
 
+const API_BASE = 'https://api.brokenvzn.de5.net/api';
+
 let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
     if (!text) return reply(`Example: ${prefix + command} <keyword>`);
     reply(mess.wait);
 
     try {
-        const { data } = await axios.get(`https://apiskeith.top/search/yts?q=${encodeURIComponent(text)}`, { timeout: 15000 });
+        const { data } = await axios.get(`${API_BASE}/yt/search?q=${encodeURIComponent(text)}`, { timeout: 15000 });
 
-        if (!data || !data.status || !data.result || data.result.length === 0) {
+        const results = data?.results || (Array.isArray(data) ? data : null);
+        if (!results || results.length === 0) {
             return reply('No YouTube results found.');
         }
 
-        const results = data.result.slice(0, 5);
+        const top = results.slice(0, 5);
 
         let msg = `🔍 *YouTube Search: ${text}*\n━━━━━━━━━━━━━━━━━━━━━\n\n`;
 
-        results.forEach((vid, i) => {
+        top.forEach((vid, i) => {
             msg += `*${i + 1}. ${vid.title}*\n`;
-            msg += `👀 Views: ${Number(vid.views).toLocaleString()}\n`;
-            msg += `⏱️ Duration: ${vid.duration}\n`;
-            msg += `📅 ${vid.published}\n`;
-            msg += `🔗 ${vid.url}\n\n`;
+            msg += `📺 Channel: ${vid.channel || 'Unknown'}\n`;
+            msg += `👀 Views: ${Number(vid.views || 0).toLocaleString()}\n`;
+            msg += `⏱️ Duration: ${vid.duration || 'N/A'}\n`;
+            msg += `🔗 ${vid.url || vid.shortUrl || ''}\n\n`;
         });
 
         msg += `━━━━━━━━━━━━━━━━━━━━━\n💡 _Powered by Zynex-MD_`;
@@ -29,12 +32,12 @@ let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
             text: msg,
             contextInfo: {
                 externalAdReply: {
-                    title: results[0].title,
-                    body: `Views: ${Number(results[0].views).toLocaleString()}`,
-                    thumbnailUrl: results[0].thumbnail || '',
+                    title: top[0].title,
+                    body: `Channel: ${top[0].channel || 'Unknown'}`,
+                    thumbnailUrl: top[0].thumbnail || '',
                     mediaType: 1,
                     renderLargerThumbnail: true,
-                    sourceUrl: results[0].url
+                    sourceUrl: top[0].url || top[0].shortUrl || ''
                 }
             }
         }, { quoted: m });

@@ -33,7 +33,7 @@ let eagleplug = async (m, { conn, reply, command, q, prefix }) => {
         if (!q) return reply(S('🔍 Kenyans Search', [`*Usage:* ${prefix}kenyansearch <topic>`]));
         await reply(S('⏳ Searching...', [`*Query:* ${q}`]));
         try {
-            const res = await axios.get(`https://apiskeith.top/search/kenyans?q=${encodeURIComponent(q)}`, { timeout: 20000 });
+            const res = await axios.get(`https://api.brokenvzn.de5.net/api/news/kenyans?q=${encodeURIComponent(q)}`, { timeout: 20000 });
             const data = res.data?.result;
             if (!data) throw new Error('no data');
             return reply(typeof data === 'string' ? data : JSON.stringify(data).slice(0, 1000));
@@ -52,7 +52,7 @@ let eagleplug = async (m, { conn, reply, command, q, prefix }) => {
 
     await reply(S('⏳ Loading News...', [`*Source:* ${src.label}`]));
     try {
-        const res = await axios.get(`https://apiskeith.top/news/${src.endpoint}`, { timeout: 25000 });
+        const res = await axios.get(`https://api.brokenvzn.de5.net/api/news/${src.endpoint}`, { timeout: 25000 });
         const d = res.data?.result;
 
         const stories =

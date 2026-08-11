@@ -36,7 +36,7 @@ let eagleplug = async (m, { conn, text, reply, prefix, command, quoted }) => {
     if (!imageUrl) return reply('❌ Failed to get image URL.');
 
     try {
-        const { data } = await axios.get(`https://apiskeith.top/ai/imageedit?url=${encodeURIComponent(imageUrl)}&prompt=${encodeURIComponent(prompt)}`, {
+        const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/ai/edit?url=${encodeURIComponent(imageUrl)}&prompt=${encodeURIComponent(prompt)}`, {
             timeout: 60000,
             responseType: 'arraybuffer'
         });

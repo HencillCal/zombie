@@ -7,7 +7,7 @@ let eagleplug = async (m, { conn, reply, text }) => {
         await conn.sendMessage(m.chat, { react: { text: '🔍', key: m.key } });
         reply(`🔎 Searching lyrics for: *${text}*...`);
         
-        const { data } = await axios.get(`https://apiskeith.top/search/lyrics?q=${encodeURIComponent(text)}`, { timeout: 15000 });
+        const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/lyrics/search?q=${encodeURIComponent(text)}`, { timeout: 15000 });
 
         if (!data || !data.status || !data.result || data.result.length === 0) {
             return reply('❌ Lyrics not found. Try a more specific song name.');

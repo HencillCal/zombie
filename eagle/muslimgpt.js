@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const BASE = 'https://apiskeith.top/ai/muslim';
+const BASE = 'https://api.brokenvzn.de5.net/api/ai/gpt';
 
 let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
     if (!text) return reply(

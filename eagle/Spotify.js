@@ -1,26 +1,30 @@
 const axios = require('axios');
 
+const API_BASE = 'https://api.brokenvzn.de5.net/api';
+
 let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
     if (!text) return reply(`Example: ${prefix + command} <song name>`);
     reply(mess.wait);
 
     try {
-        const { data } = await axios.get(`https://apiskeith.top/search/spotify?q=${encodeURIComponent(text)}`, { timeout: 15000 });
+        const { data } = await axios.get(`${API_BASE}/music/search?q=${encodeURIComponent(text)}`, { timeout: 15000 });
 
-        if (!data || !data.status || !data.result || data.result.length === 0) {
+        const results = data?.spotify?.results || data?.results || [];
+        if (!results || results.length === 0) {
             return reply('No results found.');
         }
 
-        const results = data.result.slice(0, 5);
+        const top = results.slice(0, 5);
 
         let msg = `🎵 *Spotify Search: ${text}*\n━━━━━━━━━━━━━━━━━━━━━\n\n`;
 
-        results.forEach((track, i) => {
+        top.forEach((track, i) => {
+            const dur = track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2, '0') : 'N/A';
             msg += `*${i + 1}. ${track.title}*\n`;
-            msg += `👤 Artist: ${track.artist}\n`;
-            msg += `⏱️ Duration: ${track.duration}\n`;
-            msg += `🔥 Popularity: ${track.popularity}\n`;
-            msg += `🔗 ${track.url}\n\n`;
+            msg += `👤 Artist: ${track.artist || track.artistName || 'N/A'}\n`;
+            msg += `💿 Album: ${track.album || 'N/A'}\n`;
+            msg += `⏱️ Duration: ${dur}\n`;
+            msg += `🔗 ${track.url || ''}\n\n`;
         });
 
         msg += `━━━━━━━━━━━━━━━━━━━━━\n💡 _Powered by Zynex-MD_`;
@@ -29,12 +33,12 @@ let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
             text: msg,
             contextInfo: {
                 externalAdReply: {
-                    title: results[0].title,
-                    body: results[0].artist,
-                    thumbnailUrl: results[0].thumbnail || '',
+                    title: top[0].title,
+                    body: top[0].artist || top[0].artistName || '',
+                    thumbnailUrl: top[0].artwork || top[0].thumbnail || '',
                     mediaType: 1,
                     renderLargerThumbnail: true,
-                    sourceUrl: results[0].url
+                    sourceUrl: top[0].url || ''
                 }
             }
         }, { quoted: m });

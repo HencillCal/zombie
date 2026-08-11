@@ -171,7 +171,15 @@ if (isCmd) console.log(chalk.black(chalk.bgWhite('[ CMD ]')), chalk.black(chalk.
 
         
 /////////quoted functions//////////////////
-const fkontak = { key: {fromMe: false,participant: `0@s.whatsapp.net`, ...(from ? { remoteJid: "status@broadcast" } : {}) }, message: { 'contactMessage': { 'displayName': `𝗭𝗬𝗡𝗘𝗫-𝗠𝗗`, 'vcard': `BEGIN:VCARD\nVERSION:3.0\nN:XL;Vinzx,;;;\nFN:${pushname},\nitem1.TEL;waid=${sender.split('@')[0]}:${sender.split('@')[0]}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`, 'jpegThumbnail': { url: 'https://files.catbox.moe/xwugjv.jpg' }}}}
+const fkontak = {
+  key: { fromMe: false, participant: "0@s.whatsapp.net", remoteJid: "status@broadcast" },
+  message: {
+    contactMessage: {
+      displayName: pushname,
+      vcard: `BEGIN:VCARD\nVERSION:3.0\nN:;${pushname};;;;\nFN:${pushname}\nitem1.TEL;waid=${sender?.split('@')[0] ?? 'unknown'}:${sender?.split('@')[0] ?? 'unknown'}\nitem1.X-ABLabel:Ponsel\nEND:VCARD`,
+    },
+  },
+}
 let chats = global.db.data.chats[from]
                if (typeof chats !== 'object') global.db.data.chats[from] = {}
                if (chats) {

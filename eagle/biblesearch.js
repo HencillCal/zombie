@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const BASE = 'https://apiskeith.top/bible/search';
+const BASE = 'https://bible-api.com';
 
 let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
     if (!text) return reply(
@@ -23,38 +23,26 @@ let eagleplug = async (m, { text, reply, conn, prefix, command }) => {
     await reply(`⏳ Searching Bible for *"${text}"*...`);
 
     try {
-        const { data } = await axios.get(`${BASE}?q=${encodeURIComponent(text)}`, { timeout: 20000 });
+        // bible-api.com: GET /john+3:16 or /john+3:16-20
+        const query = encodeURIComponent(text.replace(/\s+/g, '+'));
+        const { data } = await axios.get(`${BASE}/${query}`, { timeout: 20000 });
 
-        if (!data?.status) return reply('❌ Bible search failed. Try again.');
+        if (!data?.verses?.length && !data?.text) return reply(`❌ No Bible verses found for *"${text}"*.\n\nTry a reference like: *John 3:16* or *Psalm 23*`);
 
-        const res = data.result;
-        const verses = res?.verses || [];
-
-        if (!verses.length) return reply(`❌ No Bible verses found for *"${text}"*.`);
-
-        const total = res.totalResults || verses.length;
-        const version = res.version === 'K' ? 'KJV' : (res.version || 'KJV');
+        const verses = data.verses || [{ book_name: data.reference, chapter: '', verse: '', text: data.text }];
 
         let msg =
             `╭══〘 *📖 BIBLE SEARCH* 〙═⊷\n` +
             `┃🔍 Query: *${text}*\n` +
-            `┃📚 Version: *${version}*\n` +
-            `┃📊 Found: *${total} verse${total !== 1 ? 's' : ''}*\n` +
+            `┃📚 Version: *${data.translation_name || 'KJV'}*\n` +
+            `┃📊 Found: *${verses.length} verse${verses.length !== 1 ? 's' : ''}*\n` +
             `╰══════════════════⊷\n\n`;
 
-        // show up to 5 results
-        const shown = verses.slice(0, 5);
-        shown.forEach((v, i) => {
-            msg += `*${i + 1}. ${v.reference}*\n`;
-            if (v.preview?.trim()) {
-                msg += `_"${v.preview.trim().replace(/…$/, '').trim()}"_\n`;
-            }
-            msg += '\n';
+        verses.slice(0, 5).forEach((v, i) => {
+            const ref = v.book_name ? `${v.book_name} ${v.chapter}:${v.verse}` : data.reference;
+            msg += `*${i + 1}. ${ref}*\n`;
+            msg += `_"${(v.text || '').trim()}"_\n\n`;
         });
-
-        if (total > 5) {
-            msg += `> _Showing 5 of ${total} results. Use a more specific query to narrow down._`;
-        }
 
         msg += `\n> 📖 _𝐙𝐘𝐍𝐄𝐗-𝐌𝐃 Bible Search_`;
 

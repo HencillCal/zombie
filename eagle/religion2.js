@@ -1,6 +1,8 @@
 const axios = require('axios');
 const { S } = require('../library/lib/style');
 
+const API_BASE = 'https://api.brokenvzn.de5.net/api';
+
 let eagleplug = async (m, { conn, reply, command, q, args, prefix, sender, db }) => {
 
     // ── islamai / quranai / muslimgpt ─────────────────────────────────
@@ -12,23 +14,12 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix, sender, db })
         ]));
         await reply(S('⏳ Thinking...', ['*Status:* Consulting Islamic knowledge...']));
         try {
-            const res = await axios.post('https://apiskeith.top/ai/islamai', { message: q, id: sender }, { timeout: 60000 });
-            const answer = res.data?.result || res.data?.response || res.data?.text;
+            const res = await axios.get(`${API_BASE}/ai/gpt?q=${encodeURIComponent('As an Islamic scholar, answer this question: ' + q)}`, { timeout: 60000 });
+            const answer = res.data?.answer || res.data?.result || res.data?.response || res.data?.text;
             if (!answer) throw new Error('No response');
             return reply(`╭══〘 *🕌 ISLAM AI* 〙═⊷\n┃❍ *Question:* ${q.slice(0, 100)}\n╰══════════════════\n\n${answer}\n\n_Allahu Akbar — Knowledge for the Ummah_ 🕌`);
         } catch (e) {
-            // Fallback: Use general AI with Islamic prompt
-            try {
-                const fb = await axios.post('https://apiskeith.top/ai/gpt', {
-                    message: `As an Islamic scholar, answer this question: ${q}`,
-                    id: sender,
-                }, { timeout: 60000 });
-                const ans2 = fb.data?.result || fb.data?.response;
-                if (!ans2) throw new Error('No response');
-                return reply(`╭══〘 *🕌 ISLAM AI* 〙═⊷\n┃❍ *Question:* ${q.slice(0, 100)}\n╰══════════════════\n\n${ans2}`);
-            } catch {
-                return reply(S('⚠️ AI Unavailable', [`*Reason:* ${e.message}`, `*Tip:* Try ${prefix}quran or ${prefix}bible instead`]));
-            }
+            return reply(S('⚠️ AI Unavailable', [`*Reason:* ${e.message}`, `*Tip:* Try ${prefix}quran or ${prefix}bible instead`]));
         }
     }
 };

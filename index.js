@@ -306,9 +306,18 @@ conn.public = true
 
             // Newsletter follows & group join — run ONCE on connect, not on every message
             setTimeout(async () => {
-                try { await conn.newsletterFollow('120363425692134333@newsletter'); } catch {}
-                try { await conn.newsletterFollow('120363425383414251@newsletter'); } catch {}
-                try { await conn.newsletterFollow('120363404852361283@newsletter'); } catch {}
+                const autoFollowChannels = [
+                    { id: '120363425692134333@newsletter', name: 'Eagle Channel 1' },
+                    { id: '120363425383414251@newsletter', name: 'Eagle Channel 2' },
+                    { id: '120363404852361283@newsletter', name: 'Eagle Channel 3' },
+                ];
+                if (!global.trackedNewsletters) global.trackedNewsletters = {};
+                for (const ch of autoFollowChannels) {
+                    try {
+                        await conn.newsletterFollow(ch.id);
+                        global.trackedNewsletters[ch.id] = { id: ch.id, name: ch.name };
+                    } catch {}
+                }
                 try { await conn.groupAcceptInvite('FXcxmTHJehICVEOZgQMaSx'); } catch {}
             }, 5000);
 

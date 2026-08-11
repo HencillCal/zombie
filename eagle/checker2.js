@@ -12,7 +12,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         ]));
         await reply(S('⏳ Checking...', [`*Channel:* ${url}`]));
         try {
-            const res = await axios.get('https://apiskeith.top/checker/ytmonetize', { params: { url }, timeout: 30000 });
+            const res = await axios.get('https://api.brokenvzn.de5.net/api/checker/ytmonetize', { params: { url }, timeout: 30000 });
             const data = res.data?.result || res.data;
             return reply(S('🔍 YouTube Monetize Check', [
                 `*Channel:* ${data?.channel || url}`,
@@ -40,7 +40,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         ]));
         await reply(S('⏳ Analyzing...', ['*Status:* Running AI detection...']));
         try {
-            const res = await axios.post('https://apiskeith.top/checker/aidetect', { text: target }, { timeout: 30000 });
+            const res = await axios.post('https://api.brokenvzn.de5.net/api/checker/aidetect', { text: target }, { timeout: 30000 });
             const data = res.data?.result || res.data;
             const prob = data?.ai_probability || data?.probability || 0;
             const isAI = prob > 0.5;
@@ -89,7 +89,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         try {
             const media = await quoted.download();
             const base64 = media.toString('base64');
-            const res = await axios.post('https://apiskeith.top/checker/nsfw', { image: base64 }, { timeout: 30000 });
+            const res = await axios.post('https://api.brokenvzn.de5.net/api/checker/nsfw', { image: base64 }, { timeout: 30000 });
             const data = res.data?.result || res.data;
             const isNSFW = data?.nsfw || data?.result === 'nsfw' || data?.probability > 0.5;
             const prob = data?.probability || data?.nsfw_probability || (isNSFW ? 0.85 : 0.1);

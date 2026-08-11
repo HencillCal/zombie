@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const API = 'https://apiskeith.top/download/tiktoktrend';
+const API = 'https://api.brokenvzn.de5.net/api/tiktok/trending';
 
 // Default region — Kenya; user can override with e.g. ptttrend us
 const DEFAULT_REGION = 'ke';

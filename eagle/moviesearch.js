@@ -9,7 +9,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         if (!q) return reply(S('🎬 Movie Search', [`*Usage:* ${prefix}${command} <movie name>`, `*Example:* ${prefix}${command} avengers`]));
         await reply(S('⏳ Searching...', [`*Query:* ${q}`]));
         try {
-            const res = await axios.get(`https://apiskeith.top/search/movie?q=${encodeURIComponent(q)}`, { timeout: 20000 });
+            const res = await axios.get(`https://api.brokenvzn.de5.net/api/movie/search?q=${encodeURIComponent(q)}`, { timeout: 20000 });
             const d = res.data?.result;
             if (!d || d.Response === 'False') throw new Error('Not found');
             let msg =
@@ -95,7 +95,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         ]));
         await reply(S('⏳ Searching Drama...', [`*Query:* ${q}`]));
         try {
-            const res = await axios.get(`https://apiskeith.top/search/movie?q=${encodeURIComponent(q + ' drama')}`, { timeout: 20000 });
+            const res = await axios.get(`https://api.brokenvzn.de5.net/api/movie/search?q=${encodeURIComponent(q + ' drama')}`, { timeout: 20000 });
             const d = res.data?.result;
             if (!d || d.Response === 'False') throw new Error('Not found');
             return reply(S(`🎭 ${d.Title}`, [

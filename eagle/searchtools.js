@@ -87,7 +87,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         if (!q) return reply(S('📦 APK Search', [`*Usage:* ${prefix}apksearch <app name>`]));
         await reply(S('⏳ Searching APK...', [`*App:* ${q}`]));
         try {
-            const res = await axios.get(`https://apiskeith.top/search/apk?q=${encodeURIComponent(q)}`, { timeout: 15000 });
+            const res = await axios.get(`https://api.brokenvzn.de5.net/api/apk/search?q=${encodeURIComponent(q)}`, { timeout: 15000 });
             const data = res.data?.result;
             if (!data) throw new Error('not found');
             return reply(S(`📦 ${data.name || q}`, [
@@ -123,7 +123,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix }) => {
         const user = q.replace('@', '');
         await reply(S('⏳ Looking up...', [`*User:* @${user}`]));
         try {
-            const res = await axios.get(`https://apiskeith.top/social/instagram?q=${encodeURIComponent(user)}`, { timeout: 15000 });
+            const res = await axios.get(`https://api.brokenvzn.de5.net/api/social/instagram?q=${encodeURIComponent(user)}`, { timeout: 15000 });
             const d = res.data?.result;
             if (!d) throw new Error('not found');
             return reply(S(`📸 @${user}`, [

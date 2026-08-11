@@ -3,7 +3,7 @@ const { S } = require('../library/lib/style');
 
 let eagleplug = async (m, { reply, sendBtn, prefix }) => {
     try {
-        const res = await axios.get('https://apiskeith.top/fun/jokes', { timeout: 15000 });
+        const res = await axios.get('https://api.brokenvzn.de5.net/api/fun/jokes', { timeout: 15000 });
         const data = res.data?.result;
         if (!data) return reply(S('⚠️ Joke Error', ['*Reason:* No joke found, try again!']));
         const body = `╭══〘 *😂 Joke* 〙═⊷\n┃❍ *Setup:* ${data.setup || ''}\n┃❍ *Punchline:* ${data.punchline || ''}\n╰══════════════════⊷`;

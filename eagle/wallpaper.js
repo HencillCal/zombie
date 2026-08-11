@@ -6,7 +6,7 @@ let eagleplug = async (m, { conn, text, reply, prefix, command }) => {
     try {
         await conn.sendMessage(m.chat, { react: { text: '🖼️', key: m.key } });
 
-        const { data } = await axios.get(`https://apiskeith.top/download/wallpaper?q=${encodeURIComponent(text)}&page=1`, { timeout: 15000 });
+        const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/wallpaper?q=${encodeURIComponent(text)}`, { timeout: 15000 });
 
         if (!data || !data.status || !data.result || data.result.length === 0) {
             return reply(`❌ No wallpapers found for "${text}".`);

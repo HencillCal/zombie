@@ -5,7 +5,7 @@ let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
     reply(mess.wait);
 
     try {
-        const { data } = await axios.get(`https://apiskeith.top/search/tiktoksearch?q=${encodeURIComponent(text)}`, { timeout: 15000 });
+        const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/tiktok/search?q=${encodeURIComponent(text)}`, { timeout: 15000 });
 
         if (!data || !data.status || !data.result || data.result.length === 0) {
             return reply('No TikTok results found.');

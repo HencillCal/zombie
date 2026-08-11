@@ -63,7 +63,7 @@ let eagleplug = async (m, { conn, reply, command, q, args, prefix, quoted, mime 
             params = { text: q, q };
         }
 
-        const res = await axios.get(`https://apiskeith.top/ephoto/${effect.endpoint}`, { params, timeout: 60000 });
+        const res = await axios.get(`https://api.brokenvzn.de5.net/api/ephoto/${effect.endpoint}`, { params, timeout: 60000 });
         imgUrl = res.data?.result?.url || res.data?.url || res.data?.image || res.data?.link;
 
         if (!imgUrl) throw new Error('No result from API');

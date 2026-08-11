@@ -5,7 +5,7 @@ let eagleplug = async (m, { text, conn, reply, prefix, command }) => {
     reply(mess.wait);
 
     try {
-        const { data } = await axios.get(`https://apiskeith.top/search/tgs?q=${encodeURIComponent(text)}`, { timeout: 15000 });
+        const { data } = await axios.get(`https://api.brokenvzn.de5.net/api/sticker/tgs?q=${encodeURIComponent(text)}`, { timeout: 15000 });
 
         if (!data || !data.status || !data.result || data.result.length === 0) {
             return reply('No Telegram sticker packs found.');

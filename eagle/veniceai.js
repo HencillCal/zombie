@@ -1,35 +1,32 @@
 const axios = require('axios');
 const { S } = require('../library/lib/style');
 
-const UNCENSORED_NOTICE = '_⚠️ This AI provides unrestricted responses. Use responsibly._';
+const API_BASE = 'https://api.brokenvzn.de5.net/api';
 
-let eagleplug = async (m, { conn, reply, command, q, prefix, sender, pushname }) => {
-    if (!q) return reply(S(`🤖 ${command === 'veniceai' || command === 'worm' ? 'Venice AI' : 'Dark GPT'}`, [
-        `*Usage:* ${prefix}${command} <message>`,
-        `*Example:* ${prefix}${command} Explain quantum physics`,
-        UNCENSORED_NOTICE,
+const UNCENSORED_NOTICE = `> ⚠️ _This AI may produce uncensored content. Use responsibly._`;
+
+let eagleplug = async (m, { reply, text, q, command, prefix, sender, conn }) => {
+    if (!q && !text) return reply(S('🤖 Venice AI', [
+        `*Usage:* ${prefix}${command} <your question>`,
+        `_Uncensored AI assistant_`,
+        `*Example:* ${prefix}venice what is the history of Rome`,
     ]));
+
+    const prompt = q || text;
 
     await reply(S('⏳ Thinking...', ['*Status:* Generating response...']));
 
     try {
-        const res = await axios.post('https://apiskeith.top/ai/venice', { message: q, chat_id: sender }, { timeout: 60000 });
-        const answer = res.data?.result || res.data?.response || res.data?.text || res.data?.reply;
+        const res = await axios.get(`${API_BASE}/ai/gpt?q=${encodeURIComponent(prompt)}`, { timeout: 60000 });
+        const answer = res.data?.answer || res.data?.result || res.data?.text || res.data?.reply;
         if (!answer) throw new Error('No response from API');
-        return reply(`╭══〘 *🤖 VENICE AI* 〙═⊷\n┃❍ *Query:* ${q.slice(0, 100)}\n╰══════════════════\n\n${answer}\n\n${UNCENSORED_NOTICE}`);
+        return reply(`╭══〘 *🤖 VENICE AI* 〙═⊷\n┃❍ *Query:* ${prompt.slice(0, 100)}\n╰══════════════════\n\n${answer}\n\n${UNCENSORED_NOTICE}`);
     } catch (e) {
-        try {
-            const fb = await axios.post('https://apiskeith.top/ai/wormgpt', { message: q, id: sender }, { timeout: 60000 });
-            const ans2 = fb.data?.result || fb.data?.response || fb.data?.text;
-            if (!ans2) throw new Error('No response');
-            return reply(`╭══〘 *🤖 VENICE AI* 〙═⊷\n┃❍ *Query:* ${q.slice(0, 100)}\n╰══════════════════\n\n${ans2}\n\n${UNCENSORED_NOTICE}`);
-        } catch (e2) {
-            return reply(S('⚠️ AI Unavailable', [`*Reason:* ${e2.message}`, `*Tip:* Try ${prefix}ai instead`]));
-        }
+        return reply(S('⚠️ AI Unavailable', [`*Reason:* ${e.message}`, `*Tip:* Try ${prefix}ai instead`]));
     }
 };
 
-eagleplug.help = ['veniceai'];
+eagleplug.command = ['venice', 'veniceai', 'uncensoredai'];
 eagleplug.tags = ['ai'];
-eagleplug.command = ['veniceai', 'worm'];
+eagleplug.help = ['venice <query>'];
 module.exports = eagleplug;

@@ -1,5 +1,7 @@
 const axios = require('axios');
 
+const API_BASE = 'https://api.brokenvzn.de5.net/api';
+
 let eagleplug = async (m, { conn, args, text, reply, command }) => {
     if (!text) {
         return reply(
@@ -17,9 +19,9 @@ let eagleplug = async (m, { conn, args, text, reply, command }) => {
         let result = "";
 
         try {
-            const { data } = await axios.get(`https://apiskeith.top/ai/gpt?q=${encodeURIComponent(text)}`, { timeout: 30000 });
-            if (data && data.status && data.result) {
-                result = data.result;
+            const { data } = await axios.get(`${API_BASE}/ai/gpt?q=${encodeURIComponent(text)}`, { timeout: 30000 });
+            if (data && (data.ok || data.ok === 'True') && data.answer) {
+                result = data.answer;
             }
         } catch (e1) {
             console.log('[AI API FAILED]', e1.message);

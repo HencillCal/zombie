@@ -6,7 +6,7 @@ let eagleplug = async (m, { reply, sendBtn, command, prefix }) => {
     const emoji = command === 'truth' ? '🎯' : '🔥';
     const title = command === 'truth' ? 'Truth' : 'Dare';
     try {
-        const res = await axios.get(`https://apiskeith.top/fun/${endpoint}`, { timeout: 15000 });
+        const res = await axios.get(`https://api.brokenvzn.de5.net/api/fun/${endpoint}`, { timeout: 15000 });
         const result = res.data?.result;
         if (!result) return reply(S(`⚠️ ${title} Error`, ['*Reason:* No result, try again!']));
         const body = `╭══〘 *${emoji} ${title}* 〙═⊷\n┃❍ *Challenge:* ${result}\n╰══════════════════⊷`;
